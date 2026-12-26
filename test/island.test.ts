@@ -51,8 +51,9 @@ test.each([
   ['atoll', 1.9, -0.075, -0.0601, 0.00072],
   ['islets', 6.6, 0.34661, 0.30354, 0.11146],
   ['islets', 2.8, -0.06998, 0.44067, 0.18015],
-] as const)('%s %d is the same island as before the move to TypeScript', (kind, seed, ...expected) => {
+] as const)('%s %d is the same island as before the move to TypeScript', (kind, seed, middle, east, west) => {
   const island = createIsland(kind, seed, 256, 34000);
-  const found = [heightAt(island, 0, 0), heightAt(island, 0.3, -0.2), heightAt(island, -0.45, 0.1)];
-  found.forEach((height, i) => expect(height).toBeCloseTo(expected[i], 2));
+  expect(heightAt(island, 0, 0)).toBeCloseTo(middle, 2);
+  expect(heightAt(island, 0.3, -0.2)).toBeCloseTo(east, 2);
+  expect(heightAt(island, -0.45, 0.1)).toBeCloseTo(west, 2);
 });
