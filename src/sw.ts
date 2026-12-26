@@ -27,8 +27,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
   const answer = async () => {
     const cache = await caches.open(CACHE);
-    const kept =
-      request.mode === 'navigate' ? await cache.match('./') : await cache.match(request, { ignoreSearch: true });
+    /* Servers may mark files as different for each origin, but here they never are */
+    const kept = await cache.match(request.mode === 'navigate' ? './' : request, { ignoreSearch: true, ignoreVary: true });
     return kept ?? fetch(request);
   };
   event.respondWith(answer());

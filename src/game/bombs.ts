@@ -5,7 +5,7 @@ import { hullDistance, nearestOnDeck } from './ships';
 import { type Game, SEA, surface } from './state';
 import { alive, type Bomb, type Ship } from './things';
 
-const SECONDS_TO_FALL = 1.15;
+export const SECONDS_TO_FALL = 1.15;
 const FULL_STOCK = 3;
 const SECONDS_TO_LOAD = 4.5;
 

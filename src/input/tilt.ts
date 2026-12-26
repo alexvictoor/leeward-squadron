@@ -20,8 +20,13 @@ export class Tilt {
   side = 0;
   private held: { lean: number; pitch: number } | null = null;
   private centre: { lean: number; pitch: number } | null = null;
-  private settling = SETTLE_SECONDS;
+  private settleTime = SETTLE_SECONDS;
   private waited = 0;
+
+  /** The centre still follows the hand. */
+  get settling() {
+    return this.settleTime > 0;
+  }
 
   /** No reading has come for so long that there cannot be a sensor. */
   get missing() {
@@ -31,7 +36,7 @@ export class Tilt {
   /** Take the way the phone is held now as straight ahead. */
   recenter() {
     this.centre = null;
-    this.settling = SETTLE_SECONDS;
+    this.settleTime = SETTLE_SECONDS;
   }
 
   /** A reading of the motion sensor. `angle` is how far the picture is turned on the device, in degrees. */
@@ -52,8 +57,8 @@ export class Tilt {
       return null;
     }
     const centre = (this.centre ??= { ...held });
-    if (this.settling > 0) {
-      this.settling -= dt;
+    if (this.settling) {
+      this.settleTime -= dt;
       centre.lean = lerp(centre.lean, held.lean, 0.2);
       centre.pitch += wrap(held.pitch - centre.pitch) * 0.2;
     }
