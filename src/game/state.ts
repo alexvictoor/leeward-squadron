@@ -71,7 +71,13 @@ export interface Area {
   HIGH: number;
 }
 
+/** Things worth showing or hearing. They are collected in `game.events`, which whoever draws the game empties. */
+export type GameEvent =
+  | { type: 'notice'; title: string; detail?: string; seconds?: number }
+  | { type: 'rolled' };
+
 export interface Game {
+  events: GameEvent[];
   run: Run;
   plane: Plane;
   area: Area;
@@ -85,6 +91,7 @@ export const surface = (game: Game, x: number, z: number) => SEA + Math.max(game
 
 export function createGame({ random, islands, best = 0 }: { random: Random; islands: Archipelago; best?: number }): Game {
   return {
+    events: [],
     run: {
       mode: 'title', stage: 0, loop: 0, distance: 0, speed: 80, score: 0, best, chain: 0,
       armor: 5, power: 1, bombs: 3, stunt: 100, roll: 0, rollDir: 1, wave: 0, safe: 0,

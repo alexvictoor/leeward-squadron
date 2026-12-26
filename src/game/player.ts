@@ -39,10 +39,16 @@ const ROLL_COST = 50;
 const ROLL_SECONDS = 0.95;
 
 /** Start a barrel roll, during which nothing can touch the aircraft. */
-export function roll({ run, plane }: Game) {
+export function roll({ run, plane, events }: Game) {
+  if (run.mode !== 'play' || run.roll > 0) return;
+  if (run.stunt < ROLL_COST) {
+    events.push({ type: 'notice', title: 'Roll needs half a bar', seconds: 1 });
+    return;
+  }
   run.stunt -= ROLL_COST;
   run.roll = 1;
   run.rollDir = plane.vx < 0 ? -1 : 1;
+  events.push({ type: 'rolled' });
 }
 
 export function restoreRoll({ run }: Game, dt: number) {

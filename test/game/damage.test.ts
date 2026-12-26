@@ -41,3 +41,15 @@ test('a barrel roll dodges everything and costs half the bar', () => {
   play(game, 0.4);
   expect(game.run.armor).toBe(4);
 });
+
+test('a barrel roll needs half a bar and cannot start during another one', () => {
+  const game = quietGame();
+  roll(game);
+  roll(game);
+  expect(game.run.stunt).toBe(50);
+  game.run.roll = 0;
+  game.run.stunt = 49;
+  roll(game);
+  expect(game.run).toMatchObject({ roll: 0, stunt: 49 });
+  expect(game.events).toContainEqual({ type: 'notice', title: 'Roll needs half a bar', seconds: 1 });
+});
