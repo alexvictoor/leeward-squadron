@@ -16,7 +16,7 @@ It works on computers and phones, and can be installed to play offline.
 | Barrel roll out of danger | E | Roll button |
 | Pause | P | Pause button |
 
-Guns are led on to the target you point near. Mountains are solid, so climb over or steer around them. The menu can invert pitch. Gamepads work too. To install on Android, tap Install in the menu. On iPhone, open the page in Safari, tap Share, then Add to Home Screen.
+Guns are led on to the target you point near. Mountains are solid, so climb over or steer around them. The menu can invert pitch. On a phone, the Screen button in the menu locks the game to portrait or landscape. Gamepads work too. To install on Android, tap Install in the menu. On iPhone, open the page in Safari, tap Share, then Add to Home Screen.
 
 ## How the scenery works
 

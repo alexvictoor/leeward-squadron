@@ -162,7 +162,7 @@ function bombModel() { const g = new THREE.Group(), m = new THREE.MeshStandardMa
 /* ---------- Game flow ---------- */
 function ui() {
   $('ttl').textContent = S.mode === 'pause' ? 'Paused' : S.mode === 'over' ? 'Shot down' : 'Leeward Squadron'; $('go').textContent = S.mode === 'pause' ? 'Resume' : S.mode === 'over' ? 'Fly again from ' + stage().name : 'Take off';
-  $('again').hidden = S.mode === 'title'; $('inv').textContent = 'Pitch: ' + (S.flip ? 'inverted' : 'normal'); $('snd').textContent = 'Sound: ' + (A.on ? 'on' : 'off'); $('str').textContent = 'Steer: ' + {tilt: 'tilt', light: 'light tilt', drag: 'drag'}[TILT.mode];
+  $('again').hidden = S.mode === 'title'; $('inv').textContent = 'Pitch: ' + (S.flip ? 'inverted' : 'normal'); $('snd').textContent = 'Sound: ' + (A.on ? 'on' : 'off'); $('str').textContent = 'Steer: ' + {tilt: 'tilt', light: 'light tilt', drag: 'drag'}[TILT.mode]; $('scr').textContent = 'Screen: ' + SCREEN.want;
   if (S.mode === 'over') $('msg').textContent = `Score ${Math.floor(S.score).toLocaleString()}. Best ${Math.floor(S.best).toLocaleString()}.`; else if (S.mode === 'pause') $('msg').textContent = `${stage().name}, score ${Math.floor(S.score).toLocaleString()}.`;
   document.body.classList.toggle('play', S.mode === 'play' || S.mode === 'dying'); document.body.classList.toggle('mid', S.mode === 'pause' || S.mode === 'over');
 }
@@ -173,16 +173,31 @@ function begin(n, score = 0) {
 }
 function pause() { if (S.mode !== 'play') return; S.mode = 'pause'; for (const k in K) K[k] = false; IN.down = false; engine(0, 1); holdScreen(false); ui(); $('go').focus(); }
 let starting = false;
-async function launch(fn) { if (starting || !ready) return; starting = true; audioStart(); document.activeElement?.blur(); try { await tiltStart(); } finally { starting = false; } fn(); if (!TILT.on && coarse) IN.mode = 'touch'; P.tx = P.x; P.ty = P.y; holdScreen(true); }
+async function launch(fn) { if (starting || !ready) return; starting = true; audioStart(); document.activeElement?.blur(); const full = fullScreen(); try { await tiltStart(); await full; await lockScreen(); } finally { starting = false; } fn(); if (!TILT.on && coarse) IN.mode = 'touch'; P.tx = P.x; P.ty = P.y; holdScreen(true); }
 const go = () => launch(() => { if (S.mode === 'pause') { S.mode = 'play'; ui(); } else begin(S.mode === 'over' ? S.stage + S.loop * 4 : 0); });
 
 /* ---------- Tilt steering: lean the phone to bank, tip it back to climb ---------- */
-const TILT = {mode: store.get('steer', 'tilt'), lean: 0, pitch: 0, zero: null, settle: 0, seen: 0, on: false, wait: 0}, DEG = 57.29578, wrap = d => ((d + 540) % 360 + 360) % 360 - 180;
-function tiltEvent(e) { if (e.beta == null || e.gamma == null) return; const b = e.beta / DEG, g = e.gamma / DEG, a = (screen.orientation?.angle ?? window.orientation ?? 0) / DEG, x = -Math.cos(b) * Math.sin(g), y = Math.sin(b), z = Math.cos(b) * Math.cos(g), sx = x * Math.cos(a) - y * Math.sin(a), sy = x * Math.sin(a) + y * Math.cos(a); TILT.lean = -Math.asin(clamp(sx, -1, 1)) * DEG; TILT.pitch = Math.atan2(sy, z) * DEG; TILT.seen = performance.now(); }
-const recenter = () => { TILT.zero = null; TILT.settle = .35; }; addEventListener('orientationchange', recenter); screen.orientation?.addEventListener?.('change', recenter);
+const TILT = {mode: store.get('steer', 'tilt'), side: 0, lean: 0, pitch: 0, zero: null, settle: 0, seen: 0, on: false, wait: 0}, DEG = 57.29578, wrap = d => ((d + 540) % 360 + 360) % 360 - 180;
+function tiltEvent(e) { if (e.beta == null || e.gamma == null) return; const b = e.beta / DEG, g = e.gamma / DEG, a = SCREEN.angle / DEG, x = -Math.cos(b) * Math.sin(g), y = Math.sin(b), z = Math.cos(b) * Math.cos(g), sx = x * Math.cos(a) - y * Math.sin(a), sy = x * Math.sin(a) + y * Math.cos(a); TILT.side = x; TILT.lean = -Math.asin(clamp(sx, -1, 1)) * DEG; TILT.pitch = Math.atan2(sy, z) * DEG; TILT.seen = performance.now(); }
+const recenter = () => { TILT.zero = null; TILT.settle = .35; };
+/* Screen direction. The browser's own lock needs fullscreen or an installed app, and iPhones have none, so whenever the window
+   still has the wrong shape the page is turned instead. `angle` is how far the picture is turned on the device, which tilt needs. */
+const SCREEN = {want: store.get('screen', 'auto'), turn: 0, angle: 0}, isTouch = () => document.body.classList.contains('touch');
+function applyScreen() {
+  const a = ((screen.orientation?.angle ?? window.orientation ?? 0) + 360) % 360, wrong = isTouch() && SCREEN.want !== 'auto' && (innerWidth > innerHeight) !== (SCREEN.want === 'landscape'); let turn = 0;
+  if (wrong) turn = a === 90 ? -90 : a === 270 ? 90 : Math.abs(TILT.side) > .35 ? (TILT.side > 0 === (a === 0) ? 90 : -90) : SCREEN.turn || 90;
+  SCREEN.turn = turn; document.documentElement.classList.toggle('turnR', turn === 90); document.documentElement.classList.toggle('turnL', turn === -90);
+  const angle = (a + turn + 360) % 360; if (angle !== SCREEN.angle) { SCREEN.angle = angle; recenter(); }
+}
+async function lockScreen() { try { if (SCREEN.want !== 'auto') await screen.orientation.lock(SCREEN.want); else if (S.mode === 'play') await screen.orientation.lock(screen.orientation.type); else screen.orientation.unlock(); } catch {} applyScreen(); }
+/* Must run straight from a tap */
+async function fullScreen() { if (!isTouch() || SCREEN.want === 'auto' || installed || document.fullscreenElement || !screen.orientation?.lock) return; try { await document.documentElement.requestFullscreen({navigationUI: 'hide'}); } catch {} }
+/* A pointer position inside #app, whichever way it is turned */
+const at = e => SCREEN.turn === 90 ? {x: e.clientY, y: innerWidth - e.clientX, w: innerHeight, h: innerWidth} : SCREEN.turn === -90 ? {x: innerHeight - e.clientY, y: e.clientX, w: innerHeight, h: innerWidth} : {x: e.clientX, y: e.clientY, w: innerWidth, h: innerHeight};
+addEventListener('resize', applyScreen); addEventListener('orientationchange', applyScreen); screen.orientation?.addEventListener?.('change', applyScreen); document.addEventListener('fullscreenchange', lockScreen);
 function tiltSteer(dt) {
   if (!TILT.on || S.mode !== 'play') return; if (!TILT.seen) { if ((TILT.wait += dt) > 1.5) { TILT.on = false; IN.mode = 'touch'; toast('Drag to steer', 'No motion sensor available here'); } return; }
-  TILT.zero ??= {lean: TILT.lean, pitch: TILT.pitch}; if (TILT.settle > 0) { TILT.settle -= dt; TILT.zero.lean = lerp(TILT.zero.lean, TILT.lean, .2); TILT.zero.pitch += wrap(TILT.pitch - TILT.zero.pitch) * .2; } if (IN.mode !== 'tilt') return;
+  TILT.zero ??= {lean: TILT.lean, pitch: TILT.pitch}; if (TILT.settle > 0) { TILT.settle -= dt; if (SCREEN.turn) applyScreen(); TILT.zero ??= {lean: TILT.lean, pitch: TILT.pitch}; TILT.zero.lean = lerp(TILT.zero.lean, TILT.lean, .2); TILT.zero.pitch += wrap(TILT.pitch - TILT.zero.pitch) * .2; } if (IN.mode !== 'tilt') return;
   const k = TILT.mode === 'light' ? 1.6 : 1, soft = v => Math.sign(v) * Math.max(0, Math.abs(v) - 1.2), l = clamp(soft(wrap(TILT.lean - TILT.zero.lean) * k) / 22, -1, 1), p = clamp(soft(wrap(TILT.pitch - TILT.zero.pitch) * k * (S.flip ? -1 : 1)) / 18, -1, 1);
   P.tx = damp(P.tx, l * V.X, 16, dt); P.ty = damp(P.ty, p > 0 ? lerp(MID, V.HIGH, p) : lerp(MID, V.LOW, -p), 16, dt);
 }
@@ -193,7 +208,7 @@ async function tiltStart() {
   if (!listening) { listening = true; addEventListener('deviceorientation', tiltEvent); } TILT.on = true; TILT.wait = 0; TILT.seen = 0; recenter(); IN.mode = 'tilt';
 }
 let wakeLock = null;
-async function holdScreen(on) { try { if (on) { if (!wakeLock || wakeLock.released) wakeLock = await navigator.wakeLock?.request('screen'); if (S.mode !== 'play') { wakeLock?.release(); wakeLock = null; } } else { wakeLock?.release(); wakeLock = null; } } catch {} try { if (coarse) on ? await screen.orientation.lock(screen.orientation.type) : screen.orientation.unlock(); } catch {} }
+async function holdScreen(on) { try { if (on) { if (!wakeLock || wakeLock.released) wakeLock = await navigator.wakeLock?.request('screen'); if (S.mode !== 'play') { wakeLock?.release(); wakeLock = null; } } else { wakeLock?.release(); wakeLock = null; } } catch {} if (coarse) await lockScreen(); }
 
 
 /* ---------- Input ---------- */
@@ -204,14 +219,14 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { K[e.code] = false; });
 let drag = null;
-function aim(e) { const nx = e.clientX / innerWidth * 2 - 1, ny = (e.clientY / innerHeight * 2 - 1) * (S.flip ? 1 : -1); P.tx = clamp(nx * 1.3, -1, 1) * V.X; P.ty = lerp(V.LOW, V.HIGH, clamp(ny * .66 + .5, 0, 1)); }
+function aim(e) { const p = at(e), nx = p.x / p.w * 2 - 1, ny = (p.y / p.h * 2 - 1) * (S.flip ? 1 : -1); P.tx = clamp(nx * 1.3, -1, 1) * V.X; P.ty = lerp(V.LOW, V.HIGH, clamp(ny * .66 + .5, 0, 1)); }
 host.addEventListener('contextmenu', e => e.preventDefault());
-host.addEventListener('pointerdown', e => { if (S.mode !== 'play') return; e.preventDefault(); host.setPointerCapture?.(e.pointerId); if (e.pointerType === 'mouse') { if (e.button === 2) { bomb(); return; } IN.down = true; IN.mode = 'mouse'; aim(e); } else if (IN.mode !== 'tilt') { document.body.classList.add('touch'); IN.mode = 'touch'; drag = {id: e.pointerId, x: e.clientX, y: e.clientY}; P.tx = P.x; P.ty = P.y; } });
-host.addEventListener('pointermove', e => { if (S.mode !== 'play') return; if (e.pointerType === 'mouse') { if (e.movementX || e.movementY) { IN.mode = 'mouse'; aim(e); } } else if (drag?.id === e.pointerId) { const k = 88 / Math.min(innerWidth, innerHeight); P.tx = inX(P.tx + (e.clientX - drag.x) * k); P.ty = clamp(P.ty - (e.clientY - drag.y) * k * (S.flip ? -1 : 1), V.LOW, V.HIGH); drag.x = e.clientX; drag.y = e.clientY; } });
+host.addEventListener('pointerdown', e => { if (S.mode !== 'play') return; e.preventDefault(); host.setPointerCapture?.(e.pointerId); if (e.pointerType === 'mouse') { if (e.button === 2) { bomb(); return; } IN.down = true; IN.mode = 'mouse'; aim(e); } else if (IN.mode !== 'tilt') { document.body.classList.add('touch'); IN.mode = 'touch'; const p = at(e); drag = {id: e.pointerId, x: p.x, y: p.y}; P.tx = P.x; P.ty = P.y; } });
+host.addEventListener('pointermove', e => { if (S.mode !== 'play') return; if (e.pointerType === 'mouse') { if (e.movementX || e.movementY) { IN.mode = 'mouse'; aim(e); } } else if (drag?.id === e.pointerId) { const k = 88 / Math.min(innerWidth, innerHeight), p = at(e); P.tx = inX(P.tx + (p.x - drag.x) * k); P.ty = clamp(P.ty - (p.y - drag.y) * k * (S.flip ? -1 : 1), V.LOW, V.HIGH); drag.x = p.x; drag.y = p.y; } });
 for (const n of ['pointerup', 'pointercancel']) host.addEventListener(n, e => { if (e.pointerType === 'mouse' ? e.button !== 2 : drag?.id === e.pointerId) { IN.down = false; drag = null; } });
 for (const b of document.querySelectorAll('#touch button')) b.addEventListener('pointerdown', e => { e.preventDefault(); b.dataset.a === 'loop' ? stunt() : bomb(); });
 addEventListener('blur', pause); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
-$('go').onclick = go; $('again').onclick = () => launch(() => begin(0)); $('menuBtn').onclick = pause; $('inv').onclick = () => { S.flip = !S.flip; store.set('flip', S.flip); ui(); }; $('snd').onclick = () => { mute(!A.on); store.set('sound', A.on); ui(); }; $('str').onclick = () => { TILT.mode = {tilt: 'light', light: 'drag', drag: 'tilt'}[TILT.mode] ?? 'tilt'; store.set('steer', TILT.mode); ui(); };
+$('go').onclick = go; $('again').onclick = () => launch(() => begin(0)); $('menuBtn').onclick = pause; $('inv').onclick = () => { S.flip = !S.flip; store.set('flip', S.flip); ui(); }; $('snd').onclick = () => { mute(!A.on); store.set('sound', A.on); ui(); }; $('scr').onclick = () => { SCREEN.want = {auto: 'portrait', portrait: 'landscape', landscape: 'auto'}[SCREEN.want] ?? 'auto'; store.set('screen', SCREEN.want); lockScreen(); ui(); }; $('str').onclick = () => { TILT.mode = {tilt: 'light', light: 'drag', drag: 'tilt'}[TILT.mode] ?? 'tilt'; store.set('steer', TILT.mode); ui(); };
 const padPrev = {};
 function pad() { let g = null; try { g = [...(navigator.getGamepads?.() ?? [])].find(Boolean); } catch {} if (!g) return null; const b = i => !!g.buttons[i]?.pressed, edge = i => { const v = b(i) && !padPrev[i]; padPrev[i] = b(i); return v; }, dz = v => Math.abs(v) < .16 ? 0 : v; if (edge(9) && S.mode !== 'dying') S.mode === 'play' ? pause() : go(); if (edge(1)) stunt(); if (edge(2)) bomb(); return {x: dz(g.axes[0] || 0), y: -dz(g.axes[1] || 0), fire: b(0) || b(7)}; }
 
@@ -360,7 +375,7 @@ function frame(t) {
   if (raw < .25 && ++frames > 60) { slow = slow * .97 + raw * .03; if (slow > .0235 && ratio > .6 && frames > (coarse ? 80 : 150)) { ratio = Math.max(.6, ratio - .25); frames = 0; slow = .016; resize(); } }
 }
 async function boot() {
-  mute(store.get('sound', true)); A.mode = () => S.mode; A.key = () => stage().key; A.boss = () => !!S.boss; ui();
+  mute(store.get('sound', true)); A.mode = () => S.mode; A.key = () => stage().key; A.boss = () => !!S.boss; lockScreen(); ui();
   await world.build(p => $('load').firstElementChild.style.transform = `scaleX(${p})`); await document.fonts?.load?.('800 50px "Big Shoulders Display"').catch(() => {}); buildModels(); shadows = makeShadows(renderer); shadowGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   smoke = new Particles(air, coarse ? 700 : 1300, true, 5); fire = new Particles(air, 1700, false, 8); rounds = new Rounds(air); tracers = new Tracers(air); rainFx = rain(air); world.onFlash = () => sfx.thunder();
   player = makeModel('player'); player.userData.sh = shadow('player'); air.add(player); wingmen = [-1, 1].map(s => { const m = makeModel('player'); m.rotation.order = 'YXZ'; m.scale.setScalar(.85); air.add(m); return {s, m, x: s * 90, y: 0, z: 60, on: false, bank: 0, sh: shadow('player')}; });
@@ -368,7 +383,7 @@ async function boot() {
   const mark = (inner, depth) => { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({transparent: true, opacity: .8, depthTest: depth, fog: false, side: THREE.DoubleSide}); g.add(new THREE.Mesh(new THREE.RingGeometry(.95, 1, 48), m)); for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.PlaneGeometry(.05, inner), m); b.position.set(Math.sin(i * 1.571), Math.cos(i * 1.571), 0); b.rotation.z = -i * 1.571; g.add(b); } g.children.forEach(c => c.renderOrder = 18); g.userData.m = m; air.add(g); return g; };
   reticle = mark(.3, false); lockRing = mark(.2, false); sight = mark(.5, false); sight.rotation.x = -Math.PI / 2;
   new ResizeObserver(resize).observe(host); resize(); world.next = -950; for (let i = 0; i < 330; i++) world.update(.05, 80, stage()); visuals(.016);
-  ready = true; $('load').hidden = true; $('go').disabled = false; window.__ok = true; window.__game = {A, FOES, bombPoint, cone, aimed, alive, lock: () => locked, tracers, S, P, E, K, IN, V, TILT, U, world, begin, stunt, bomb, startBoss, WAVES, crate, rounds, camera, renderer, damage, step, ratio: () => ratio}; prev = performance.now(); requestAnimationFrame(frame);
+  ready = true; $('load').hidden = true; $('go').disabled = false; window.__ok = true; window.__game = {SCREEN, A, FOES, bombPoint, cone, aimed, alive, lock: () => locked, tracers, S, P, E, K, IN, V, TILT, U, world, begin, stunt, bomb, startBoss, WAVES, crate, rounds, camera, renderer, damage, step, ratio: () => ratio}; prev = performance.now(); requestAnimationFrame(frame);
 }
 boot().catch(e => { console.error(e); $('fail').style.display = 'block'; $('load').hidden = true; });
 

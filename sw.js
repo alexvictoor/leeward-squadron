@@ -1,5 +1,5 @@
 /* Offline support. Change VERSION whenever any file below changes, so that installed copies update. */
-const VERSION = '2', PREFIX = 'leeward-', CACHE = PREFIX + VERSION;
+const VERSION = '3', PREFIX = 'leeward-', CACHE = PREFIX + VERSION;
 const FILES = [
   './', 'manifest.json', ...['main', 'world', 'models', 'fx', 'audio', 'noise'].map(f => `js/${f}.js`),
   'vendor/three/three.module.js', 'vendor/three/three.core.js',
