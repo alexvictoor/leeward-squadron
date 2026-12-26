@@ -8,3 +8,7 @@ test('every published file is kept, and the page under the address people open',
     'icons/icon-192.png',
   ]);
 });
+
+test('the offline script itself and licence texts are left out', () => {
+  expect(filesToKeep(['sw.js', '.nojekyll', 'fonts/LICENSE-barlow.txt', 'index.html'])).toEqual(['./']);
+});
