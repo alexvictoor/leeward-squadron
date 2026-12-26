@@ -12,6 +12,7 @@ const TYPES: Record<AircraftType, { hp: number; r: number; score: number }> = {
   green: { hp: 7, r: 3.4, score: 160 },
   ace: { hp: 36, r: 3.6, score: 900 },
   bomber: { hp: 52, r: 7, score: 800 },
+  flyingboat: { hp: 1300, r: 11, score: 8000 },
 };
 
 const UNPLACED = -999;

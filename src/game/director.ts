@@ -1,4 +1,5 @@
 /* Decides what comes next in a sector. */
+import { startBoss } from './bosses';
 import { usefulItem } from './crates';
 import { difficulty } from './scoring';
 import { SECTORS } from './sectors';
@@ -11,11 +12,13 @@ const STRETCH = 330;
 
 export function direct(game: Game, dt: number) {
   const { run, random } = game;
+  if (run.boss) return;
   run.distance += run.speed * dt;
   run.wave -= dt;
   const left = SECTOR_LENGTH - run.distance;
+  const { waves, boss } = SECTORS[run.stage];
+  if (left <= 0) startBoss(game, boss);
   if (run.wave > 0 || left < 260) return;
-  const { waves } = SECTORS[run.stage];
   const known = Math.floor(run.distance / STRETCH) + 1;
   const wave = waves[Math.min(Math.floor(random() * waves.length), known)];
   const drop = random() < 0.5 ? usefulItem(game) : run.power < 2 ? 'gun' : null;

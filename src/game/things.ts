@@ -21,12 +21,22 @@ export interface Team {
 }
 export const newTeam = (drop: Item | null): Team => ({ size: 0, left: 0, destroyed: 0, drop });
 
-export type AircraftType = 'zero' | 'green' | 'ace' | 'bomber';
+export interface BossState {
+  /** Strength at the start. */
+  full: number;
+  /** Seconds before it calls for help. */
+  call: number;
+  bursts: number;
+}
+
+export type AircraftType = 'zero' | 'green' | 'ace' | 'bomber' | 'flyingboat';
 
 export interface Aircraft extends Base {
   kind: 'aircraft';
   type: AircraftType;
   hp: number;
+  /** Set for the boss of a sector. */
+  boss?: BossState;
   /** Radius. */
   r: number;
   score: number;
@@ -59,6 +69,7 @@ export interface Ship extends Base {
   kind: 'ship';
   type: ShipType;
   hp: number;
+  boss?: BossState;
   score: number;
   yaw: number;
   vx: number;

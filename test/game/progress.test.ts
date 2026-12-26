@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { SECTOR_LENGTH } from '../../src/game/director';
 import { begin } from '../../src/game/update';
 import { play, quietGame } from './helpers';
 
@@ -24,4 +25,15 @@ test('waves arrive one after another, and later ones join in as the sector goes 
   };
   expect([...types(4)]).toEqual(['zero']);
   expect([...types(40)]).toEqual(expect.arrayContaining(['zero', 'green', 'destroyer', 'bomber']));
+});
+
+test('the boss of the sector appears at the end of it', () => {
+  for (const [sector, type] of ['flyingboat', 'carrier', 'flyingboat', 'battleship'].entries()) {
+    const game = busyGame(sector);
+    game.run.distance = SECTOR_LENGTH - 20;
+    expect(game.run.boss).toBeNull();
+    play(game, 0.5);
+    expect(game.run.boss).toMatchObject({ type });
+    expect(game.things).toContain(game.run.boss);
+  }
 });

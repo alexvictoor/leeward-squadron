@@ -19,7 +19,7 @@ export function begin(game: Game, sector: number) {
     mode: 'play', distance: 0, score: 0, chain: 0, armor: 5, power: 1, bombs: 3, bombWait: 0, loading: 0, stunt: 100, roll: 0, safe: 2, wave: 2,
   });
   game.things.length = game.rounds.length = game.tracers.length = 0;
-  game.target = null;
+  game.target = game.run.boss = null;
   for (const w of game.wingmen) w.on = false;
   Object.assign(game.plane, { vx: 0, vy: 0, fall: undefined });
   enter(game, sector);
