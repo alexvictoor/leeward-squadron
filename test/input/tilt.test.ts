@@ -60,3 +60,13 @@ test('tilt gives up when no motion sensor answers', () => {
   working.read(5);
   expect(working.missing).toBe(false);
 });
+
+test('it knows which side of the phone is up, to turn the picture', () => {
+  const tilt = new Tilt();
+  tilt.feel(pose(0, 45), 0);
+  expect(tilt.side).toBeCloseTo(0);
+  tilt.feel(pose(0, 60, 90), 90);
+  expect(tilt.side).toBeGreaterThan(0.8);
+  tilt.feel(pose(0, 60, 270), 270);
+  expect(tilt.side).toBeLessThan(-0.8);
+});

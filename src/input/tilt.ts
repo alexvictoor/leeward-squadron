@@ -16,6 +16,8 @@ const beyondDeadZone = (degrees: number) => Math.sign(degrees) * Math.max(0, Mat
 export class Tilt {
   /** Steer with smaller movements. */
   light = false;
+  /** Which side of the phone is up, from -1 to 1. */
+  side = 0;
   private held: { lean: number; pitch: number } | null = null;
   private centre: { lean: number; pitch: number } | null = null;
   private settling = SETTLE_SECONDS;
@@ -37,6 +39,7 @@ export class Tilt {
     /* Gravity as the device feels it, then as the picture does. This keeps working when the phone is upright */
     const b = beta / DEGREES, g = gamma / DEGREES, a = angle / DEGREES;
     const x = -Math.cos(b) * Math.sin(g), y = Math.sin(b), z = Math.cos(b) * Math.cos(g);
+    this.side = x;
     const across = x * Math.cos(a) - y * Math.sin(a), up = x * Math.sin(a) + y * Math.cos(a);
     this.held = { lean: -Math.asin(clamp(across, -1, 1)) * DEGREES, pitch: Math.atan2(up, z) * DEGREES };
   }
