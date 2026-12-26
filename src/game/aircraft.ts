@@ -1,6 +1,8 @@
 /* Enemy aircraft. */
 import { damp, lerp } from '../math';
 import type { Path } from './paths';
+import { hurt } from './player';
+import { damage } from './scoring';
 import { type Game, surface } from './state';
 import type { Aircraft, AircraftType } from './things';
 
@@ -37,6 +39,15 @@ export function stepAircraft(game: Game, e: Aircraft, dt: number) {
     e.vz = lerp(e.vz ?? vz, vz, k);
   }
   Object.assign(e, { x, y, z });
+  collide(game, e);
+}
+
+function collide(game: Game, e: Aircraft) {
+  const { run, plane } = game;
+  if (run.mode !== 'play' || run.safe > 0 || run.roll > 0) return;
+  if (Math.abs(e.z) >= 5 || Math.hypot(plane.x - e.x, plane.y - e.y) >= e.r + 0.6) return;
+  hurt(game);
+  damage(game, e, 14);
 }
 
 function fall(game: Game, e: Aircraft, dt: number) {

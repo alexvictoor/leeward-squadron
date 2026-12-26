@@ -33,3 +33,13 @@ test('an enemy that has been shot down cannot be hit again, and falls into the s
   expect(game.things).toHaveLength(0);
   expect(game.events).toContainEqual(expect.objectContaining({ type: 'crashed', land: false }));
 });
+
+test('colliding with an enemy hurts both', () => {
+  const game = quietGame();
+  const ace = addAircraft(game, 'ace', () => [game.plane.x, game.plane.y, 0]);
+  play(game, 1 / 60);
+  expect(game.run.armor).toBe(4);
+  expect(ace.hp).toBe(22);
+  play(game, 0.5);
+  expect(ace.hp).toBe(22);
+});
