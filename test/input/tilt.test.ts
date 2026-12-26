@@ -30,3 +30,14 @@ test('the way the phone is held at take-off is the centre', () => {
   expect(hold(tilt, -10, 70)).toEqual({ x: 0, y: 0 });
   expect(hold(tilt, 3, 45).x).toBeGreaterThan(0.3);
 });
+
+test('leaning and tipping the phone steer the same way whichever way round it is held', () => {
+  for (const angle of [0, 90, 180, 270]) {
+    const tilt = new Tilt();
+    hold(tilt, 0, 45, angle);
+    expect(hold(tilt, 30, 45, angle).x, `${angle}`).toBe(1);
+    expect(hold(tilt, -12, 45, angle).x, `${angle}`).toBeCloseTo(-10.8 / 22, 1);
+    expect(hold(tilt, 0, 65, angle).y, `${angle}`).toBe(1);
+    expect(hold(tilt, 0, 20, angle).y, `${angle}`).toBe(-1);
+  }
+});
