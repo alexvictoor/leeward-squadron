@@ -1,5 +1,5 @@
 /* Perlin noise: random hills and dips that flow into one another. */
-import { lerp, seeded } from '../math';
+import { clamp, lerp, seeded } from '../math';
 
 const PERM = (() => {
   const order = Array.from({ length: 256 }, (_, i) => i);
@@ -40,4 +40,33 @@ export function perlin(x: number, y: number, z: number, period = 256): number {
     b,
   );
   return lerp(near, far, c);
+}
+
+/** Several layers of noise, each about twice as fine and half as strong as the one before. */
+export function layered(x: number, y: number, z: number, layers = 5): number {
+  let sum = 0, strength = 0.5;
+  for (let i = 0; i < layers; i++) {
+    sum += strength * perlin(x, y, z);
+    x = x * 2.03 + 11.3;
+    y = y * 2.03 + 5.7;
+    z += 7.1;
+    strength *= 0.5;
+  }
+  return sum;
+}
+
+/** Layered noise folded over, so that it forms sharp crests. */
+export function ridged(x: number, y: number, z: number, layers = 5): number {
+  let sum = 0, strength = 0.5, above = 1;
+  for (let i = 0; i < layers; i++) {
+    let crest = 1 - Math.abs(perlin(x, y, z)) * 1.9;
+    crest *= crest;
+    sum += strength * crest * above;
+    above = clamp(crest * 1.3, 0, 1);
+    x = x * 2.07 + 3.1;
+    y = y * 2.07 + 9.2;
+    z += 1.7;
+    strength *= 0.5;
+  }
+  return sum;
 }
