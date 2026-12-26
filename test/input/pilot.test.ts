@@ -70,3 +70,13 @@ test('guns fire on Space or a mouse button, and by themselves on a phone', () =>
   pilot.grab(plane());
   expect(pilot.command(plane()).fire).toBe(true);
 });
+
+test('moving the stick of a gamepad takes over until something else is used', () => {
+  const pilot = new Pilot(area);
+  pilot.pointAt(1, 1);
+  expect(pilot.command(plane(), { x: 0, y: 0, fire: true })).toMatchObject({ x: 1, fire: true });
+  expect(pilot.command(plane(), { x: -0.5, y: 0.7, fire: false })).toMatchObject({ x: -0.5, y: 0.7 });
+  expect(pilot.command(plane(), { x: 0, y: 0, fire: false })).toMatchObject({ x: 0, y: 0 });
+  pilot.inverted = true;
+  expect(pilot.command(plane(), { x: 0, y: 0.7, fire: false }).y).toBe(-0.7);
+});

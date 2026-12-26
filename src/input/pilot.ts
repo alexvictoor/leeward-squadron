@@ -1,8 +1,8 @@
 /* Turns whatever the player steers with into stick positions. */
-import type { Area, Command, Plane } from '../game/state';
+import { type Area, type Command, IDLE, type Plane } from '../game/state';
 import { clamp, lerp } from '../math';
 
-export type Steering = 'keys' | 'mouse' | 'touch';
+export type Steering = 'keys' | 'mouse' | 'touch' | 'pad';
 /** How far the aircraft goes for a drag across the shorter side of the screen. */
 const DRAG_REACH = 88;
 const STEERING_KEY = /^Arrow|^Key[WASD]$/;
@@ -60,10 +60,16 @@ export class Pilot {
     this.target.y = clamp(this.target.y - down * this.up * scale, LOW, HIGH);
   }
 
-  command(plane: Plane): Command {
-    const { x, y } = this.steering === 'keys' ? this.fromKeys() : this.towardsTarget(plane);
+  command(plane: Plane, pad: Command = IDLE): Command {
+    if (pad.x || pad.y) this.steering = 'pad';
+    const { x, y } = this.stick(plane, pad);
     const automatic = this.steering === 'touch';
-    return { x, y, fire: automatic || this.trigger || this.keys.has('Space') };
+    return { x, y, fire: automatic || pad.fire || this.trigger || this.keys.has('Space') };
+  }
+
+  private stick(plane: Plane, pad: Command) {
+    if (this.steering === 'pad') return { x: pad.x, y: pad.y * this.up };
+    return this.steering === 'keys' ? this.fromKeys() : this.towardsTarget(plane);
   }
 
   private fromKeys() {
