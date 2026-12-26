@@ -73,3 +73,15 @@ test('after the last sector comes the first one again, harder', () => {
   expect(difficulty(busyGame(4))).toBeGreaterThan(difficulty(busyGame(0)));
   expect(difficulty(busyGame(7))).toBeGreaterThan(before);
 });
+
+test('the aircraft slows down to fight a ship boss, and bombs load faster', () => {
+  const game = busyGame(1);
+  play(game, 5);
+  expect(game.run.speed).toBeCloseTo(82, 0);
+  game.run.distance = SECTOR_LENGTH;
+  play(game, 8);
+  expect(game.run.speed).toBeCloseTo(34, 0);
+  game.run.bombs = 0;
+  play(game, 4);
+  expect(game.run.bombs).toBe(2);
+});

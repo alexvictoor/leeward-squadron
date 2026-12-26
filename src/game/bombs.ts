@@ -44,7 +44,7 @@ export function dropBomb(game: Game) {
 export function loadBombs({ run }: Game, dt: number) {
   run.bombWait -= dt;
   if (run.bombs >= FULL_STOCK) return;
-  run.loading += dt / SECONDS_TO_LOAD;
+  run.loading += dt / (run.boss?.kind === 'ship' ? 1.9 : SECONDS_TO_LOAD);
   if (run.loading < 1) return;
   run.loading = 0;
   run.bombs++;

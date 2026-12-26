@@ -1,4 +1,5 @@
 /* The course of a run, one frame at a time. */
+import { damp } from '../math';
 import { stepAircraft } from './aircraft';
 import { loadBombs, stepBomb } from './bombs';
 import { stepBoss } from './bosses';
@@ -13,6 +14,9 @@ import { stepShell } from './shells';
 import { stepShip } from './ships';
 import type { Thing } from './things';
 import { moveWingmen } from './wingmen';
+
+const CRUISE_SPEED = 82;
+const BOSS_SPEED = 34;
 
 /** Start a new run in a sector, counted from 0 across all tours. */
 export function begin(game: Game, sector: number) {
@@ -56,6 +60,7 @@ export function update(game: Game, dt: number, command: Command) {
   const { run } = game;
   if (run.mode === 'pause') return;
   game.time += dt;
+  run.speed = damp(run.speed, run.boss?.kind === 'ship' ? BOSS_SPEED : CRUISE_SPEED, 0.9, dt);
   if (run.mode === 'play') {
     if (run.leaving > 0) leave(game, dt);
     else direct(game, dt);
