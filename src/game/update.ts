@@ -24,8 +24,17 @@ function enter({ run, events }: Game, sector: number) {
   events.push({ type: 'sector' }, { type: 'notice', title: name, detail: run.loop ? `Tour ${run.loop + 1}` : brief, seconds: 2.8 });
 }
 
+export function pause({ run }: Game) {
+  if (run.mode === 'play') run.mode = 'pause';
+}
+
+export function resume({ run }: Game) {
+  if (run.mode === 'pause') run.mode = 'play';
+}
+
 export function update(game: Game, dt: number, command: Command) {
   const { run } = game;
+  if (run.mode === 'pause') return;
   if (run.mode === 'dying') goDown(game, dt);
   else fly(game, dt, command);
   run.safe = Math.max(0, run.safe - dt);
