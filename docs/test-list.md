@@ -13,19 +13,20 @@ Add new behaviours here first, and tick each one in the commit that makes it pas
 
 ## Landscape
 
-- [ ] Noise is smooth, repeatable, and zero at whole-number points
-- [ ] The same seed always gives the same island, and another seed gives another one
-- [ ] Every island ends in deep water before the edge of its map
-- [ ] Rain cuts valleys: it moves soil without raising the highest peak
-- [ ] Atolls stay low, with a lagoon in the middle
-- [ ] The ten islands are the same as in the version released before the move to TypeScript
-- [ ] Height between two grid points is blended
-- [ ] There is open sea where there is no island
-- [ ] An island is solid where it stands, including when it is turned and stretched
-- [ ] Islands come towards the player and are reused once they are behind
-- [ ] At most three islands exist at once
-- [ ] A mountain in the flight path is low enough to climb over
-- [ ] Only the island types of the current sector appear
+- [x] Noise is smooth, repeatable, and zero at whole-number points
+- [x] The same seed always gives the same island, and another seed gives another one
+- [x] Every island ends in deep water before the edge of its map
+- [x] Rain cuts valleys: it moves soil without raising the highest peak
+- [x] Atolls stay low, with a lagoon in the middle
+- [x] The ten islands are the same as in the version released before the move to TypeScript
+- [x] Height between two grid points is blended
+- [x] There is open sea where there is no island
+- [x] An island is solid where it stands, including when it is turned and stretched
+- [x] Islands come towards the player and are reused once they are behind
+- [x] At most three islands exist at once
+- [x] A mountain in the flight path is low enough to climb over
+- [x] Only the island types of the current sector appear
+- [x] No island appears while the sea ahead is kept clear, which makes room for ships
 
 ## Combat and scoring
 

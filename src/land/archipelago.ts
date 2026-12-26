@@ -80,6 +80,17 @@ export class Archipelago {
     }
   }
 
+  /** Hold back new islands for at least this distance. */
+  keepClear(distance: number) {
+    this.next = Math.max(this.next, distance);
+  }
+
+  /** Remove every island. */
+  clear() {
+    for (const isle of this.isles) isle.on = false;
+    this.next = 40;
+  }
+
   private pick<T>(list: readonly T[]): T {
     return list[Math.floor(this.random() * list.length)];
   }

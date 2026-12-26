@@ -60,3 +60,22 @@ test('islands come towards the player and are reused once they are behind', () =
   sea.update(0.1, 80, mountains);
   expect(isle.on).toBe(false);
 });
+
+test('at most three islands exist at once, however long the flight', () => {
+  const sea = create();
+  let most = 0;
+  for (let i = 0; i < 4000; i++) {
+    sea.update(0.1, 80, mountains);
+    most = Math.max(most, sea.isles.filter((isle) => isle.on).length);
+  }
+  expect(most).toBe(3);
+});
+
+test('no island appears while the sea ahead is kept clear', () => {
+  const sea = create();
+  for (let i = 0; i < 200; i++) {
+    sea.keepClear(200);
+    sea.update(0.1, 80, mountains);
+  }
+  expect(sea.isles.some((isle) => isle.on)).toBe(false);
+});
