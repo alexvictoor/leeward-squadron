@@ -19,7 +19,8 @@ test('guns fire at a steady rate while the trigger is held, with more barrels at
 });
 
 /** An enemy fighter that hangs still in the air, `aside` metres to the right. */
-const parked = (game: Game, z: number, aside = 0) => addAircraft(game, 'zero', () => [aside, game.plane.y, z]);
+const parked = (game: Game, z: number, aside = 0) =>
+  addAircraft(game, 'zero', () => [aside, game.plane.y, z]);
 const bullet = (z: number, vz = -380) => ({ x: 0, y: -20, z, vx: 0, vy: 0, vz });
 
 test('a bullet that crosses a fighter between two frames still hits it', () => {

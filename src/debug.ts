@@ -20,8 +20,14 @@ export interface Debug {
   /** Advance by some seconds. */
   step: (dt: number) => void;
   rules: {
-    begin: typeof begin; startBoss: typeof startBoss; launchWave: typeof launchWave; addCrate: typeof addCrate;
-    damage: typeof damage; roll: typeof roll; dropBomb: typeof dropBomb; bombSight: typeof bombSight;
+    begin: typeof begin;
+    startBoss: typeof startBoss;
+    launchWave: typeof launchWave;
+    addCrate: typeof addCrate;
+    damage: typeof damage;
+    roll: typeof roll;
+    dropBomb: typeof dropBomb;
+    bombSight: typeof bombSight;
   };
 }
 

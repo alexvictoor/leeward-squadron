@@ -55,14 +55,16 @@ export class Pilot {
 
   /** Move by a distance in pixels, on a screen whose shorter side is `side` pixels. */
   drag(right: number, down: number, side: number) {
-    const { X, LOW, HIGH } = this.area, scale = DRAG_REACH / side;
+    const { X, LOW, HIGH } = this.area,
+      scale = DRAG_REACH / side;
     this.target.x = clamp(this.target.x + right * scale, -X, X);
     this.target.y = clamp(this.target.y - down * this.up * scale, LOW, HIGH);
   }
 
   /** Follow the tilt of a phone, given as stick positions from -1 to 1. */
   tilt(stick: { x: number; y: number }, dt: number) {
-    const { X, LOW, HIGH } = this.area, y = stick.y * this.up;
+    const { X, LOW, HIGH } = this.area,
+      y = stick.y * this.up;
     this.target.x = damp(this.target.x, stick.x * X, 16, dt);
     this.target.y = damp(this.target.y, lerp(CENTRE, y > 0 ? HIGH : LOW, Math.abs(y)), 16, dt);
   }

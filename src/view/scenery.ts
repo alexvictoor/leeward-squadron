@@ -17,19 +17,42 @@ const texture = () => ({ value: null as THREE.Texture | null });
 
 /** Shared by all shaders of the scenery. `ground()` in the shaders and `Archipelago.groundAt` must agree. */
 export const U = {
-  uTime: number(), uDist: number(), uSunDir: vector(),
-  uSun: color(), uTop: color(), uLow: color(), uDeep: color(), uShal: color(),
-  uCover: number(0.4), uDens: number(1), uFog: number(), uHaze: number(), uChop: number(), uFlash: number(),
-  uWave: texture(), uNoise: texture(), uVol: texture(),
+  uTime: number(),
+  uDist: number(),
+  uSunDir: vector(),
+  uSun: color(),
+  uTop: color(),
+  uLow: color(),
+  uDeep: color(),
+  uShal: color(),
+  uCover: number(0.4),
+  uDens: number(1),
+  uFog: number(),
+  uHaze: number(),
+  uChop: number(),
+  uFlash: number(),
+  uWave: texture(),
+  uNoise: texture(),
+  uVol: texture(),
   uIs: { value: Array.from({ length: SLOTS }, () => new THREE.Vector4()) },
   uIsH: { value: Array.from({ length: SLOTS }, () => 0) },
-  uH0: texture(), uH1: texture(), uH2: texture(),
+  uH0: texture(),
+  uH1: texture(),
+  uH2: texture(),
 };
 const HEIGHT_MAPS = [U.uH0, U.uH1, U.uH2];
 
 const ISLANDS: readonly [IslandKind, seed: number][] = [
-  ['volcano', 1.3], ['volcano', 4.1], ['range', 2.2], ['range', 7.7], ['twin', 3.4],
-  ['twin', 9.2], ['atoll', 5.5], ['atoll', 1.9], ['islets', 6.6], ['islets', 2.8],
+  ['volcano', 1.3],
+  ['volcano', 4.1],
+  ['range', 2.2],
+  ['range', 7.7],
+  ['twin', 3.4],
+  ['twin', 9.2],
+  ['atoll', 5.5],
+  ['atoll', 1.9],
+  ['islets', 6.6],
+  ['islets', 2.8],
 ];
 
 type Palm = [x: number, height: number, z: number, scale: number, turn: number];
@@ -80,8 +103,19 @@ export class Scenery {
   private readonly shapes = new Map<Island, ShapeView>();
   private readonly clouds;
   private readonly mix;
-  private readonly cloudUniforms = { ...U, tDepth: texture(), uInv: { value: new THREE.Matrix4() }, uCam: vector(), uFrame: number() };
-  private readonly mixUniforms = { tWorld: texture(), tCloud: texture(), tDepth: texture(), uPx: { value: new THREE.Vector2() } };
+  private readonly cloudUniforms = {
+    ...U,
+    tDepth: texture(),
+    uInv: { value: new THREE.Matrix4() },
+    uCam: vector(),
+    uFrame: number(),
+  };
+  private readonly mixUniforms = {
+    tWorld: texture(),
+    tCloud: texture(),
+    tDepth: texture(),
+    uPx: { value: new THREE.Vector2() },
+  };
   private readonly target;
   private readonly cloudTarget;
 
@@ -98,17 +132,24 @@ export class Scenery {
 
     this.sea = new THREE.Mesh(new THREE.PlaneGeometry(9000, 4600).rotateX(-Math.PI / 2), material(SEA_FS));
     this.sea.position.set(0, SEA, -2200);
-    this.dome = new THREE.Mesh(new THREE.SphereGeometry(4000, 32, 20), material(SKY_FS, { side: THREE.BackSide, depthWrite: false }));
+    this.dome = new THREE.Mesh(
+      new THREE.SphereGeometry(4000, 32, 20),
+      material(SKY_FS, { side: THREE.BackSide, depthWrite: false }),
+    );
     this.dome.renderOrder = -10;
     for (const mesh of [this.sea, this.dome]) {
       mesh.frustumCulled = false;
       this.scene.add(mesh);
     }
 
-    const palm = palmGeometry(), palmMaterial = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    const palm = palmGeometry(),
+      palmMaterial = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     this.slots = islands.isles.map((_, i) => {
       const ash = number();
-      const mesh = new THREE.Mesh(new THREE.BufferGeometry(), material(LAND_FS, { uniforms: { ...U, uSeed: number(i), uAsh: ash } }));
+      const mesh = new THREE.Mesh(
+        new THREE.BufferGeometry(),
+        material(LAND_FS, { uniforms: { ...U, uSeed: number(i), uAsh: ash } }),
+      );
       const palms = new THREE.InstancedMesh(palm, palmMaterial, phone ? 90 : 240);
       for (const object of [mesh, palms]) {
         object.visible = object.frustumCulled = false;
@@ -122,14 +163,26 @@ export class Scenery {
       new THREE.ShaderMaterial({
         uniforms: this.cloudUniforms,
         defines: { ...defines, STEPS: phone ? 13 : 24, LSTEPS: phone ? 2 : 3, LLEN: phone ? '13.' : '9.' },
-        vertexShader: QUAD_VS, fragmentShader: CLOUD_FS, depthTest: false, depthWrite: false,
+        vertexShader: QUAD_VS,
+        fragmentShader: CLOUD_FS,
+        depthTest: false,
+        depthWrite: false,
       }),
     );
     this.mix = new FullScreenQuad(
-      new THREE.ShaderMaterial({ uniforms: this.mixUniforms, vertexShader: QUAD_VS, fragmentShader: MIX_FS, depthFunc: THREE.AlwaysDepth }),
+      new THREE.ShaderMaterial({
+        uniforms: this.mixUniforms,
+        vertexShader: QUAD_VS,
+        fragmentShader: MIX_FS,
+        depthFunc: THREE.AlwaysDepth,
+      }),
     );
     const depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
-    this.target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: phone ? 0 : 4, depthTexture });
+    this.target = new THREE.WebGLRenderTarget(4, 4, {
+      type: THREE.HalfFloatType,
+      samples: phone ? 0 : 4,
+      depthTexture,
+    });
     this.cloudTarget = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
   }
 
@@ -137,7 +190,8 @@ export class Scenery {
   resize(width: number, height: number) {
     this.target.setSize(width, height);
     const scale = this.phone ? 0.4 : 0.5;
-    const w = Math.max(2, Math.round(width * scale)), h = Math.max(2, Math.round(height * scale));
+    const w = Math.max(2, Math.round(width * scale)),
+      h = Math.max(2, Math.round(height * scale));
     this.cloudTarget.setSize(w, h);
     this.mixUniforms.uPx.value.set(0.9 / w, 0.9 / h);
   }
@@ -166,8 +220,10 @@ export class Scenery {
   }
 
   private reshape({ shape, size, height, turn }: Isle, i: number) {
-    const slot = this.slots[i], { made, mesh, palms } = slot;
-    if (made && made.shape === shape && made.size === size && made.height === height && made.turn === turn) return;
+    const slot = this.slots[i],
+      { made, mesh, palms } = slot;
+    if (made && made.shape === shape && made.size === size && made.height === height && made.turn === turn)
+      return;
     slot.made = { shape, size, height, turn };
     const view = this.shapes.get(shape)!;
     HEIGHT_MAPS[i].value = view.heights;
@@ -235,21 +291,31 @@ export class Scenery {
 }
 
 function drawShape(island: Island, seed: number, segments: number): ShapeView {
-  return { geometry: landGeometry(island, segments), heights: heightTexture(island), palms: palmSpots(island, seed) };
+  return {
+    geometry: landGeometry(island, segments),
+    heights: heightTexture(island),
+    palms: palmSpots(island, seed),
+  };
 }
 
 /** A mesh over the height map, without the parts that lie deep under water. */
 function landGeometry(island: Island, segments: number) {
-  const n = segments + 1, places = new Float32Array(n * n * 3), triangles: number[] = [];
+  const n = segments + 1,
+    places = new Float32Array(n * n * 3),
+    triangles: number[] = [];
   for (let j = 0; j < n; j++)
     for (let i = 0; i < n; i++) {
-      const x = (i / segments) * 2 - 1, z = (j / segments) * 2 - 1;
+      const x = (i / segments) * 2 - 1,
+        z = (j / segments) * 2 - 1;
       places.set([x, heightAt(island, x, z), z], (j * n + i) * 3);
     }
   const height = (k: number) => places[k * 3 + 1];
   for (let j = 0; j < segments; j++)
     for (let i = 0; i < segments; i++) {
-      const a = j * n + i, b = a + 1, c = a + n, d = c + 1;
+      const a = j * n + i,
+        b = a + 1,
+        c = a + n,
+        d = c + 1;
       if (Math.max(height(a), height(b), height(c), height(d)) > -0.03) triangles.push(a, c, b, b, c, d);
     }
   const geometry = new THREE.BufferGeometry();
@@ -260,9 +326,12 @@ function landGeometry(island: Island, segments: number) {
 
 /** Palms grow just above the beach, in groves. */
 function palmSpots(island: Island, seed: number): Palm[] {
-  const random = seeded(Math.floor(seed * 999) + 3), palms: Palm[] = [];
+  const random = seeded(Math.floor(seed * 999) + 3),
+    palms: Palm[] = [];
   for (let k = 0; k < 9000 && palms.length < 240; k++) {
-    const x = random() * 1.7 - 0.85, z = random() * 1.7 - 0.85, height = heightAt(island, x, z);
+    const x = random() * 1.7 - 0.85,
+      z = random() * 1.7 - 0.85,
+      height = heightAt(island, x, z);
     if (height > 0.036 && height < 0.085 && layered(x * 6, z * 6, seed, 2) > -0.12)
       palms.push([x, height, z, 0.8 + random() * 0.6, random() * 6.28]);
   }
@@ -272,7 +341,8 @@ function palmSpots(island: Island, seed: number): Palm[] {
 /** A small coconut palm: leaning trunk and drooping fronds. */
 function palmGeometry() {
   type Triple = [number, number, number];
-  const places: number[] = [], colors: number[] = [];
+  const places: number[] = [],
+    colors: number[] = [];
   const triangle = (a: Triple, b: Triple, c: Triple, tint: Triple) => {
     places.push(...a, ...b, ...c);
     colors.push(...tint, ...tint, ...tint);
@@ -283,9 +353,13 @@ function palmGeometry() {
     triangle(foot(i * 1.571), top, foot((i + 1) * 1.571), [0.3, 0.22, 0.14]);
   }
   for (let i = 0; i < 8; i++) {
-    const angle = i * 0.785 + (i % 2) * 0.2, x = Math.cos(angle), z = Math.sin(angle), width = 0.26;
+    const angle = i * 0.785 + (i % 2) * 0.2,
+      x = Math.cos(angle),
+      z = Math.sin(angle),
+      width = 0.26;
     const green: Triple = i % 2 ? [0.13, 0.3, 0.05] : [0.2, 0.4, 0.08];
-    const middle: Triple = [top[0] + x * 0.95, 2.85, z * 0.95], end: Triple = [top[0] + x * 1.75, 2.15, z * 1.75];
+    const middle: Triple = [top[0] + x * 0.95, 2.85, z * 0.95],
+      end: Triple = [top[0] + x * 1.75, 2.15, z * 1.75];
     const left: Triple = [middle[0] - z * width, 2.7, middle[2] + x * width];
     const right: Triple = [middle[0] + z * width, 2.7, middle[2] - x * width];
     triangle(top, left, middle, green);

@@ -15,7 +15,12 @@ import type { Picture } from './renderer';
 import { type Scenery, U } from './scenery';
 import { engine, sfx } from './sound';
 
-type Actor = Partial<Model> & { root: THREE.Object3D; shadow?: THREE.Mesh; wake?: THREE.Mesh; inside?: THREE.Object3D };
+type Actor = Partial<Model> & {
+  root: THREE.Object3D;
+  shadow?: THREE.Mesh;
+  wake?: THREE.Mesh;
+  inside?: THREE.Object3D;
+};
 interface Mark {
   group: THREE.Group;
   material: THREE.MeshBasicMaterial;
@@ -64,7 +69,13 @@ export class View {
     this.player = this.createAircraft('player');
     this.wingmen = game.wingmen.map(() => this.createAircraft('player'));
     for (const { root } of this.wingmen) root.scale.setScalar(0.85);
-    air.add(this.player.root, ...this.wingmen.map((w) => w.root), this.reticle.group, this.bracket.group, this.sight.group);
+    air.add(
+      this.player.root,
+      ...this.wingmen.map((w) => w.root),
+      this.reticle.group,
+      this.bracket.group,
+      this.sight.group,
+    );
     this.sight.group.rotation.x = -Math.PI / 2;
     this.bracket.group.rotation.z = Math.PI / 4;
     scenery.onLightning = () => sfx.thunder();
@@ -72,7 +83,8 @@ export class View {
 
   /** Follow the rules after they have moved everything. */
   update(dt: number) {
-    const { game } = this, { run } = game;
+    const { game } = this,
+      { run } = game;
     this.shake = Math.max(0, this.shake - dt * 1.7);
     this.hit = Math.max(0, this.hit - dt * 2);
     this.scenery.update(dt, run.speed, SECTORS[run.stage].look);
@@ -82,12 +94,25 @@ export class View {
   }
 
   private show(event: GameEvent) {
-    const { explosions, game } = this, { plane } = game;
+    const { explosions, game } = this,
+      { plane } = game;
     switch (event.type) {
       case 'guns': {
         const bank = -plane.vx * 0.02;
         for (const side of [1.95, -1.95])
-          explosions.fire.put(plane.x + side * Math.cos(bank), plane.y - 0.3 + side * Math.sin(bank), -2.6, plane.vx, plane.vy, -30, '#ffd27a', 1.1, 0.3, 0.05, 1.8);
+          explosions.fire.put(
+            plane.x + side * Math.cos(bank),
+            plane.y - 0.3 + side * Math.sin(bank),
+            -2.6,
+            plane.vx,
+            plane.vy,
+            -30,
+            '#ffd27a',
+            1.1,
+            0.3,
+            0.05,
+            1.8,
+          );
         return sfx.gun();
       }
       case 'spark':
@@ -105,7 +130,9 @@ export class View {
       }
       case 'crashed': {
         const k = event.large ? 2 : 1;
-        return event.land ? explosions.surfaceBlast(event.x, event.y, event.z, 1.2 * k) : explosions.splash(event.x, event.z, k);
+        return event.land
+          ? explosions.surfaceBlast(event.x, event.y, event.z, 1.2 * k)
+          : explosions.splash(event.x, event.z, k);
       }
       case 'bombed':
         explosions.surfaceBlast(event.x, event.y, event.z, 1.7, !event.land);
@@ -162,7 +189,9 @@ export class View {
       case 'aircraft':
         return this.createAircraft(thing.type);
       case 'ship': {
-        const { length, beam } = HULLS[thing.type], model = this.shop.make(thing.type), foam = wake(length, beam);
+        const { length, beam } = HULLS[thing.type],
+          model = this.shop.make(thing.type),
+          foam = wake(length, beam);
         model.root.add(foam);
         return { ...model, wake: foam };
       }
@@ -193,7 +222,8 @@ export class View {
       this.actors.delete(thing);
       actor.root.removeFromParent();
       if (actor.shadow) actor.shadow.visible = false;
-      const name = spareName(thing), spares = this.spares.get(name);
+      const name = spareName(thing),
+        spares = this.spares.get(name);
       if (spares) spares.push(actor);
       else this.spares.set(name, [actor]);
     }
@@ -204,7 +234,8 @@ export class View {
   }
 
   private drawThing(thing: Thing, actor: Actor) {
-    const { root } = actor, { x, y, z, t } = thing;
+    const { root } = actor,
+      { x, y, z, t } = thing;
     root.visible = t >= 0;
     if (actor.shadow) actor.shadow.visible = root.visible;
     if (!root.visible) return;
@@ -237,14 +268,16 @@ export class View {
       root.rotation.set(pitch, yaw, 0);
       inner!.rotation.z = bank;
       flash!.value = e.flash;
-      if (e.boss ? e.hp < e.boss.full / 2 : e.type === 'bomber' && e.hp < 24) this.explosions.smoulder(x, y, z);
+      if (e.boss ? e.hp < e.boss.full / 2 : e.type === 'bomber' && e.hp < 24)
+        this.explosions.smoulder(x, y, z);
     }
     this.castShadow(shadow!, x, z, yaw);
   }
 
   private drawShip(e: Ship, { root, inner, hull, wake: foam }: Actor) {
     const { x, z, t, yaw, sinking } = e;
-    let y = SEA + Math.sin(t * 1.1) * 0.2, lean = Math.sin(t * 0.9) * 0.02;
+    let y = SEA + Math.sin(t * 1.1) * 0.2,
+      lean = Math.sin(t * 0.9) * 0.02;
     if (sinking !== undefined) {
       y -= sinking * sinking * (e.boss ? 0.8 : 1.6);
       lean += sinking * 0.1;
@@ -286,7 +319,9 @@ export class View {
 
   /** Colours change over a few seconds when a sector begins. */
   private blendPalette(dt: number) {
-    const { run } = this.game, { look } = SECTORS[run.stage], want = run.boss?.kind === 'ship' ? 1 : 0;
+    const { run } = this.game,
+      { look } = SECTORS[run.stage],
+      want = run.boss?.kind === 'ship' ? 1 : 0;
     this.clear = damp(this.clear, want, 0.8, dt);
     if (this.paletteTime >= PALETTE_SECONDS) {
       if (Math.abs(this.clear - want) > 0.01) this.scenery.blendTo(look, 0.2, this.clear);
@@ -304,13 +339,16 @@ export class View {
   }
 
   private drawPlayer() {
-    const { run, plane, time } = this.game, { smoke, fire } = this.explosions;
-    const { root, inner, shadow } = this.player, falling = plane.fall;
+    const { run, plane, time } = this.game,
+      { smoke, fire } = this.explosions;
+    const { root, inner, shadow } = this.player,
+      falling = plane.fall;
     const playing = run.mode === 'play';
     /* Blinks while nothing can hurt it */
     root.visible = !(playing && run.safe > 0 && run.safe < 1.8 && Math.sin(time * 42) > 0.4);
     if (falling !== undefined) {
-      const z = -falling * 14, y = Math.max(plane.y - 13 * falling * falling, surface(this.game, plane.x, z));
+      const z = -falling * 14,
+        y = Math.max(plane.y - 13 * falling * falling, surface(this.game, plane.x, z));
       root.position.set(plane.x, y, z);
       root.rotation.set(-Math.min(falling * 0.4, 0.7), falling * 0.5, 0);
       inner!.rotation.z = falling * 3.4;
@@ -318,24 +356,44 @@ export class View {
       fire.put(plane.x, y, z, Math.random() * 4 - 2, 3, Math.random() * 4 - 2, '#ff8a2a', 3, 1, 0.3, 1.5);
     } else {
       const angle = run.roll > 0 ? (1 - run.roll) * TAU * run.rollDir : 0;
-      root.position.set(plane.x + Math.sin(angle) * 2.6, plane.y + Math.sin(time * 2) * 0.12 + (1 - Math.cos(angle)) * 1.8, 0);
+      root.position.set(
+        plane.x + Math.sin(angle) * 2.6,
+        plane.y + Math.sin(time * 2) * 0.12 + (1 - Math.cos(angle)) * 1.8,
+        0,
+      );
       root.rotation.set(plane.vy * 0.0125, -plane.vx * 0.0065, 0);
       inner!.rotation.z = -plane.vx * 0.0175 - angle;
     }
     shadow!.visible = root.visible;
     this.castShadow(shadow!, root.position.x, root.position.z, 0);
     if (playing && run.armor < 3 && Math.random() < 0.5)
-      smoke.put(plane.x + 0.5, plane.y - 0.3, 3, Math.random() * 2 - 1, 0, -40, run.armor < 2 ? '#1f1b1a' : '#8b8b88', 0.8, 2.4, 0.5, 0.4);
+      smoke.put(
+        plane.x + 0.5,
+        plane.y - 0.3,
+        3,
+        Math.random() * 2 - 1,
+        0,
+        -40,
+        run.armor < 2 ? '#1f1b1a' : '#8b8b88',
+        0.8,
+        2.4,
+        0.5,
+        0.4,
+      );
     if (!this.calm && root.visible && falling === undefined && (Math.abs(plane.vx) > 30 || run.roll > 0))
       for (const tip of [-4.1, 4.1]) {
-        const bank = inner!.rotation.z, x = root.position.x + tip * Math.cos(bank), y = root.position.y + tip * Math.sin(bank);
+        const bank = inner!.rotation.z,
+          x = root.position.x + tip * Math.cos(bank),
+          y = root.position.y + tip * Math.sin(bank);
         smoke.put(x, y, 0.5, 0, 0, -run.speed * 0.3, '#ffffff', 0.16, 0.4, 0.28, 0.4);
       }
   }
 
   /** A reticle ahead of the guns, a bracket on the target they are led on to, and the bomb sight on the water. */
   private drawMarks() {
-    const { game } = this, { run, plane, target, things, time } = game, playing = run.mode === 'play';
+    const { game } = this,
+      { run, plane, target, things, time } = game,
+      playing = run.mode === 'play';
     const { reticle, bracket, sight } = this;
     reticle.group.visible = playing && run.roll <= 0;
     reticle.group.position.set(plane.x + plane.vx * 0.05, plane.y + plane.vy * 0.05, -80);
@@ -350,7 +408,8 @@ export class View {
       bracket.material.color.setRGB(1, 0.72, 0.2);
     }
 
-    sight.group.visible = playing && things.some((e) => isEnemy(e) && e.kind === 'ship' && alive(e) && e.z > -520 && e.z < -40);
+    sight.group.visible =
+      playing && things.some((e) => isEnemy(e) && e.kind === 'ship' && alive(e) && e.z > -520 && e.z < -40);
     if (!sight.group.visible) return;
     const { x, z, ship } = bombSight(game);
     sight.group.position.set(x, surface(game, x, z) + (ship ? 9 : 1.2), z);
@@ -361,18 +420,25 @@ export class View {
 
   /** The camera trails the aircraft, a little behind its moves. On the title it swings out to one side. */
   private moveCamera(dt: number) {
-    const { game, chase, look, calm } = this, { run, plane, area, time } = game, { camera } = this.picture;
-    const { portrait } = area, title = run.mode === 'title' || run.mode === 'over';
+    const { game, chase, look, calm } = this,
+      { run, plane, area, time } = game,
+      { camera } = this.picture;
+    const { portrait } = area,
+      title = run.mode === 'title' || run.mode === 'over';
     chase.title = damp(chase.title, title ? 1 : 0, title ? 1 : 2.4, dt);
     chase.x = damp(chase.x, plane.x, 7, dt);
     chase.y = damp(chase.y, plane.y, 7, dt);
     const s = chase.title * chase.title * (3 - 2 * chase.title);
-    const angle = lerp(0, 0.62 + Math.sin(time * 0.13) * 0.16, s), sin = Math.sin(angle), cos = Math.cos(angle);
+    const angle = lerp(0, 0.62 + Math.sin(time * 0.13) * 0.16, s),
+      sin = Math.sin(angle),
+      cos = Math.cos(angle);
     const distance = lerp(portrait ? 20 : 17, portrait ? 23 : 18, s);
-    const x = lerp(chase.x * 0.9, chase.x, s), y = chase.y + lerp(portrait ? 5.6 : 4.9, 2.6, s);
+    const x = lerp(chase.x * 0.9, chase.x, s),
+      y = chase.y + lerp(portrait ? 5.6 : 4.9, 2.6, s);
     const at = camera.position.set(x + sin * distance, y, cos * distance);
     at.y = Math.max(at.y, surface(game, at.x, at.z) + 3, surface(game, at.x, at.z - 9) + 3);
-    const ahead = 60, side = portrait ? 0 : 19 * s;
+    const ahead = 60,
+      side = portrait ? 0 : 19 * s;
     look.set(
       at.x - sin * ahead - cos * side + (chase.x - x) * 0.8 * (1 - s),
       y - lerp(portrait ? 7.5 : 6.4, portrait ? 27 : 1, s),
@@ -390,15 +456,25 @@ export class View {
 }
 
 const spareName = (thing: Thing) =>
-  thing.kind === 'crate' ? `crate ${thing.item}` : thing.kind === 'aircraft' || thing.kind === 'ship' ? thing.type : thing.kind;
+  thing.kind === 'crate'
+    ? `crate ${thing.item}`
+    : thing.kind === 'aircraft' || thing.kind === 'ship'
+      ? thing.type
+      : thing.kind;
 
 /** A ring that marks the spot, and one inside it that closes in until the shell bursts. */
 function shellRings(): Actor {
-  const root = new THREE.Group(), shape = new THREE.RingGeometry(0.96, 1, 48);
+  const root = new THREE.Group(),
+    shape = new THREE.RingGeometry(0.96, 1, 48);
   const glow = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(1.5, 0.12, 0.03), transparent: true, opacity: 0.5, depthTest: false, fog: false,
+    color: new THREE.Color(1.5, 0.12, 0.03),
+    transparent: true,
+    opacity: 0.5,
+    depthTest: false,
+    fog: false,
   });
-  const outside = new THREE.Mesh(shape, glow), inside = new THREE.Mesh(shape, glow);
+  const outside = new THREE.Mesh(shape, glow),
+    inside = new THREE.Mesh(shape, glow);
   outside.renderOrder = inside.renderOrder = 19;
   root.add(outside, inside);
   return { root, inside };
@@ -407,10 +483,17 @@ function shellRings(): Actor {
 /** A circle with four ticks that point inwards. */
 function aimingMark(tick: number): Mark {
   const group = new THREE.Group();
-  const material = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.8, depthTest: false, fog: false, side: THREE.DoubleSide });
+  const material = new THREE.MeshBasicMaterial({
+    transparent: true,
+    opacity: 0.8,
+    depthTest: false,
+    fog: false,
+    side: THREE.DoubleSide,
+  });
   group.add(new THREE.Mesh(new THREE.RingGeometry(0.95, 1, 48), material));
   for (let i = 0; i < 4; i++) {
-    const angle = (i * Math.PI) / 2, bar = new THREE.Mesh(new THREE.PlaneGeometry(0.05, tick), material);
+    const angle = (i * Math.PI) / 2,
+      bar = new THREE.Mesh(new THREE.PlaneGeometry(0.05, tick), material);
     bar.position.set(Math.sin(angle), Math.cos(angle), 0);
     bar.rotation.z = -angle;
     group.add(bar);

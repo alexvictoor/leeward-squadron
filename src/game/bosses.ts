@@ -12,10 +12,14 @@ import type { Aircraft, BossState, Enemy, Ship } from './things';
 import { launchWave } from './waves';
 
 export const BOSS_NAMES: Record<BossType, string> = {
-  flyingboat: 'Flying boat', carrier: 'Carrier', battleship: 'Battleship',
+  flyingboat: 'Flying boat',
+  carrier: 'Carrier',
+  battleship: 'Battleship',
 };
 const GREETING: Record<BossType, string> = {
-  flyingboat: 'Flying boat ahead', carrier: 'Enemy carrier', battleship: 'Enemy battleship',
+  flyingboat: 'Flying boat ahead',
+  carrier: 'Enemy carrier',
+  battleship: 'Enemy battleship',
 };
 
 export function startBoss(game: Game, type: BossType) {
@@ -65,7 +69,9 @@ const enraged = (boss: Enemy) => boss.hp < boss.boss!.full / 2;
 
 /* Three bursts straight ahead, a ring, then two crossing pairs, over and over */
 function turrets(game: Game, boat: Aircraft, state: BossState) {
-  const hard = difficulty(game), angry = enraged(boat), { x, y, z } = boat;
+  const hard = difficulty(game),
+    angry = enraged(boat),
+    { x, y, z } = boat;
   const turn = ++state.bursts % 6;
   if (turn < 3) {
     fan(game, [x, y + 4, z + 12], { rounds: angry ? 5 : 3, spread: 0.1, speed: 82 + hard * 6 });
@@ -74,15 +80,19 @@ function turrets(game: Game, boat: Aircraft, state: BossState) {
     ring(game, [x, y, z + 6], { rounds: 14, radius: 11, speed: 66, turn: boat.t });
     boat.reload = 1.1;
   } else {
-    for (const side of [-1, 1]) fan(game, [x + side * 13, y + 2, z], { rounds: 3, spread: 0.07, speed: 92, size: 1.6 });
+    for (const side of [-1, 1])
+      fan(game, [x + side * 13, y + 2, z], { rounds: 3, spread: 0.07, speed: 92, size: 1.6 });
     boat.reload = (angry ? 0.75 : 1.25) / Math.sqrt(hard);
   }
 }
 
 /* Two guns at a time, working along the ship */
 function broadside(game: Game, ship: Ship, state: BossState) {
-  const { plane, random, events } = game, { guns } = HULLS[ship.type];
-  const hard = difficulty(game), angry = enraged(ship), n = ++state.bursts;
+  const { plane, random, events } = game,
+    { guns } = HULLS[ship.type];
+  const hard = difficulty(game),
+    angry = enraged(ship),
+    n = ++state.bursts;
   for (const index of [n, n * 3 + 4]) {
     const from = gunPlace(ship, guns[index % guns.length]);
     if (n % 5 === 4) ring(game, from, { rounds: 12, radius: 10, speed: 78, turn: ship.t });

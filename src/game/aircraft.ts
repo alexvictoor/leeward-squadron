@@ -17,11 +17,33 @@ const TYPES: Record<AircraftType, { hp: number; r: number; score: number }> = {
 
 const UNPLACED = -999;
 
-export function addAircraft(game: Game, type: AircraftType, path: Path, { delay = 0, team }: { delay?: number; team?: Team } = {}): Aircraft {
+export function addAircraft(
+  game: Game,
+  type: AircraftType,
+  path: Path,
+  { delay = 0, team }: { delay?: number; team?: Team } = {},
+): Aircraft {
   const aircraft: Aircraft = {
-    kind: 'aircraft', type, ...TYPES[type], path, team,
-    x: 0, y: 0, z: UNPLACED, vx: 0, vy: 0, t: -delay, flash: 0, sink: 0, spin: 0,
-    yaw: 0, pitch: 0, bank: 0, chase: { x: 0, y: 0 }, reload: between(game.random, 0.3, 1.2), bursts: 0,
+    kind: 'aircraft',
+    type,
+    ...TYPES[type],
+    path,
+    team,
+    x: 0,
+    y: 0,
+    z: UNPLACED,
+    vx: 0,
+    vy: 0,
+    t: -delay,
+    flash: 0,
+    sink: 0,
+    spin: 0,
+    yaw: 0,
+    pitch: 0,
+    bank: 0,
+    chase: { x: 0, y: 0 },
+    reload: between(game.random, 0.3, 1.2),
+    bursts: 0,
   };
   if (team) {
     team.size++;
@@ -47,7 +69,8 @@ export function stepAircraft(game: Game, e: Aircraft, dt: number) {
   const z = place[2];
   let [x, height] = place;
   if (e.type === 'ace') {
-    const { chase } = e, { plane } = game;
+    const { chase } = e,
+      { plane } = game;
     if (z < -20) {
       chase.x = damp(chase.x, plane.x - x * 0.6, 0.9, dt);
       chase.y = damp(chase.y, plane.y - height, 0.9, dt);
@@ -59,7 +82,8 @@ export function stepAircraft(game: Game, e: Aircraft, dt: number) {
   const first = e.z === UNPLACED;
   /* A jump means that it has only just appeared, so it says nothing about speed */
   if (Math.abs(z - e.z) < 60) {
-    const k = Math.min(1, dt * 14), vz = (z - e.z) / dt;
+    const k = Math.min(1, dt * 14),
+      vz = (z - e.z) / dt;
     e.vx = lerp(e.vx, (x - e.x) / dt, k);
     e.vy = lerp(e.vy, (y - e.y) / dt, k);
     e.vz = lerp(e.vz ?? vz, vz, k);
@@ -72,7 +96,8 @@ export function stepAircraft(game: Game, e: Aircraft, dt: number) {
 
 /** The nose follows the way through the air, which itself moves past at the player's speed. */
 function pointNose(e: Aircraft, first: boolean, dt: number) {
-  const wx = e.vx, wz = (e.vz ?? -20) - 82;
+  const wx = e.vx,
+    wz = (e.vz ?? -20) - 82;
   const heading = Math.atan2(-wx, -wz);
   const turn = Math.atan2(Math.sin(heading - e.yaw), Math.cos(heading - e.yaw));
   e.yaw = first ? heading : e.yaw + turn * Math.min(1, dt * 8);
@@ -84,7 +109,8 @@ function shoot(game: Game, e: Aircraft, dt: number) {
   e.reload -= dt;
   if (e.reload > 0) return;
   e.reload = 0.3;
-  const { random, plane } = game, hard = difficulty(game);
+  const { random, plane } = game,
+    hard = difficulty(game);
   if (e.type === 'bomber') {
     if (e.z <= -260) return;
     e.bursts++;
@@ -122,7 +148,14 @@ function fall(game: Game, e: Aircraft, dt: number) {
   e.z += e.vz * dt;
   const ground = surface(game, e.x, e.z);
   if (e.y < ground) {
-    game.events.push({ type: 'crashed', x: e.x, y: ground, z: e.z, land: game.islands.groundAt(e.x, e.z) > 0, large: e.r > 5 });
+    game.events.push({
+      type: 'crashed',
+      x: e.x,
+      y: ground,
+      z: e.z,
+      land: game.islands.groundAt(e.x, e.z) > 0,
+      large: e.r > 5,
+    });
     e.gone = true;
   } else if (e.z > 25) e.gone = true;
 }

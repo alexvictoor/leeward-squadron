@@ -21,10 +21,20 @@ export function fan(
   const ahead = (between(random, 0, 0.75) * dz) / speed;
   const dx = clamp(plane.x + plane.vx * ahead, -area.X, area.X) - x;
   const dy = clamp(plane.y + plane.vy * ahead, area.LOW, area.HIGH) - y;
-  const length = Math.hypot(dx, dy, dz), level = (Math.hypot(dx, dz) / length) * speed, towards = Math.atan2(dx, dz);
+  const length = Math.hypot(dx, dy, dz),
+    level = (Math.hypot(dx, dz) / length) * speed,
+    towards = Math.atan2(dx, dz);
   for (let i = 0; i < rounds; i++) {
     const angle = towards + (i - (rounds - 1) / 2) * spread;
-    add(game, { x, y, z, vx: Math.sin(angle) * level, vy: (dy / length) * speed, vz: Math.cos(angle) * level, size });
+    add(game, {
+      x,
+      y,
+      z,
+      vx: Math.sin(angle) * level,
+      vy: (dy / length) * speed,
+      vz: Math.cos(angle) * level,
+      size,
+    });
   }
 }
 
@@ -34,10 +44,13 @@ export function ring(
   [x, y, z]: Point,
   { rounds, radius, speed, turn }: { rounds: number; radius: number; speed: number; turn: number },
 ) {
-  const { plane } = game, dz = Math.max(-z, 20), time = Math.hypot(plane.x - x, plane.y - y, dz) / speed;
+  const { plane } = game,
+    dz = Math.max(-z, 20),
+    time = Math.hypot(plane.x - x, plane.y - y, dz) / speed;
   for (let i = 0; i < rounds; i++) {
     const angle = (i / rounds) * TAU + turn;
-    const vx = (plane.x + Math.cos(angle) * radius - x) / time, vy = (plane.y + Math.sin(angle) * radius - y) / time;
+    const vx = (plane.x + Math.cos(angle) * radius - x) / time,
+      vy = (plane.y + Math.sin(angle) * radius - y) / time;
     add(game, { x, y, z, vx, vy, vz: dz / time, size: 1.8 });
   }
 }

@@ -1,6 +1,10 @@
 /* Reads a gamepad with the standard layout. */
 export type Action = 'roll' | 'bomb' | 'pause';
-const ACTIONS: readonly [button: number, Action][] = [[1, 'roll'], [2, 'bomb'], [9, 'pause']];
+const ACTIONS: readonly [button: number, Action][] = [
+  [1, 'roll'],
+  [2, 'bomb'],
+  [9, 'pause'],
+];
 const FIRE_BUTTONS = [0, 7];
 const DEAD_ZONE = 0.16;
 

@@ -30,7 +30,8 @@ test('every boss shoots, more often in later tours, and ship bosses also send sh
   const fire = (type: BossType, loop: number) => {
     const { game } = meet(type);
     game.run.loop = loop;
-    let rounds = 0, shells = 0;
+    let rounds = 0,
+      shells = 0;
     const known = new Set<object>();
     for (let i = 0; i < 20 * 60; i++) {
       play(game, 1 / 60);
@@ -53,8 +54,14 @@ test('a boss calls for help from time to time', () => {
   for (const type of ['flyingboat', 'carrier', 'battleship'] as const) {
     const { game } = meet(type);
     play(game, 5);
-    expect(game.things.some((t) => 'type' in t && t.type === 'zero'), type).toBe(false);
+    expect(
+      game.things.some((t) => 'type' in t && t.type === 'zero'),
+      type,
+    ).toBe(false);
     play(game, 2);
-    expect(game.things.some((t) => 'type' in t && t.type === 'zero'), type).toBe(true);
+    expect(
+      game.things.some((t) => 'type' in t && t.type === 'zero'),
+      type,
+    ).toBe(true);
   }
 });

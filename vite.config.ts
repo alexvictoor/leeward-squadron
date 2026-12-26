@@ -13,9 +13,15 @@ function offlineCopy(): Plugin {
       const root = dir!;
       const published = readdirSync(root, { recursive: true, withFileTypes: true })
         .filter((entry) => entry.isFile())
-        .map((entry) => join(entry.parentPath, entry.name).slice(root.length + 1).replaceAll('\\', '/'))
+        .map((entry) =>
+          join(entry.parentPath, entry.name)
+            .slice(root.length + 1)
+            .replaceAll('\\', '/'),
+        )
         .sort();
-      const contents = Object.fromEntries(published.map((file) => [file, readFileSync(join(root, file), 'latin1')]));
+      const contents = Object.fromEntries(
+        published.map((file) => [file, readFileSync(join(root, file), 'latin1')]),
+      );
       const script = join(root, 'sw.js');
       writeFileSync(
         script,

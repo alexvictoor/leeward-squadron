@@ -22,11 +22,22 @@ function slope(hash: number, x: number, y: number, z: number) {
 
 /** Gradient noise, roughly -1 to 1, that repeats every `period` cells. */
 export function perlin(x: number, y: number, z: number, period = 256): number {
-  const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z);
-  const u = x - X, v = y - Y, w = z - Z;
-  const a = fade(u), b = fade(v), c = fade(w);
+  const X = Math.floor(x),
+    Y = Math.floor(y),
+    Z = Math.floor(z);
+  const u = x - X,
+    v = y - Y,
+    w = z - Z;
+  const a = fade(u),
+    b = fade(v),
+    c = fade(w);
   const cell = (n: number) => (((n % period) + period) % period) & 255;
-  const x0 = cell(X), x1 = cell(X + 1), y0 = cell(Y), y1 = cell(Y + 1), z0 = cell(Z), z1 = cell(Z + 1);
+  const x0 = cell(X),
+    x1 = cell(X + 1),
+    y0 = cell(Y),
+    y1 = cell(Y + 1),
+    z0 = cell(Z),
+    z1 = cell(Z + 1);
   const corner = (i: number, j: number, k: number, p: number, q: number, r: number) =>
     slope(PERM[PERM[PERM[i] + j] + k], p, q, r);
   const near = lerp(
@@ -44,7 +55,8 @@ export function perlin(x: number, y: number, z: number, period = 256): number {
 
 /** Several layers of noise, each about twice as fine and half as strong as the one before. */
 export function layered(x: number, y: number, z: number, layers = 5): number {
-  let sum = 0, strength = 0.5;
+  let sum = 0,
+    strength = 0.5;
   for (let i = 0; i < layers; i++) {
     sum += strength * perlin(x, y, z);
     x = x * 2.03 + 11.3;
@@ -57,7 +69,9 @@ export function layered(x: number, y: number, z: number, layers = 5): number {
 
 /** Layered noise folded over, so that it forms sharp crests. */
 export function ridged(x: number, y: number, z: number, layers = 5): number {
-  let sum = 0, strength = 0.5, above = 1;
+  let sum = 0,
+    strength = 0.5,
+    above = 1;
   for (let i = 0; i < layers; i++) {
     let crest = 1 - Math.abs(perlin(x, y, z)) * 1.9;
     crest *= crest;

@@ -28,7 +28,14 @@ function destroy(game: Game, enemy: Enemy) {
     return;
   }
   if (enemy.team) scoreTeam(game, enemy, enemy.team);
-  events.push({ type: 'destroyed', x, y, z, ship: false, size: enemy.boss ? 'boss' : enemy.r > 4 ? 'large' : 'small' });
+  events.push({
+    type: 'destroyed',
+    x,
+    y,
+    z,
+    ship: false,
+    size: enemy.boss ? 'boss' : enemy.r > 4 ? 'large' : 'small',
+  });
   enemy.fall = 0;
   enemy.sink = 2;
   enemy.spin = between(random, 2, 6) * (random() < 0.5 ? 1 : -1);
@@ -49,5 +56,10 @@ function winSector({ run, rounds, events }: Game) {
   run.boss = null;
   run.leaving = 5.5;
   rounds.length = 0;
-  events.push({ type: 'notice', title: 'Sector clear', detail: 'Climbing out to the next one', seconds: 3.5 });
+  events.push({
+    type: 'notice',
+    title: 'Sector clear',
+    detail: 'Climbing out to the next one',
+    seconds: 3.5,
+  });
 }

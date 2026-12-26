@@ -1,7 +1,15 @@
 import { expect, test } from 'vitest';
 import { inPicture, pictureTurn } from '../../src/input/screen';
 
-const upright = { touch: true, want: 'landscape', width: 390, height: 780, angle: 0, side: 0, turn: 0 } as const;
+const upright = {
+  touch: true,
+  want: 'landscape',
+  width: 390,
+  height: 780,
+  angle: 0,
+  side: 0,
+  turn: 0,
+} as const;
 
 test('the picture is turned only when a touch device has the wrong shape for the chosen direction', () => {
   expect(pictureTurn(upright)).toBe(90);

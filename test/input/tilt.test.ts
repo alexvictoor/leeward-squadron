@@ -5,10 +5,14 @@ const DEG = Math.PI / 180;
 
 /** What the motion sensor reports when the phone is held turned by `angle`, leaning right by `lean` and tipped back by `pitch`. */
 function pose(lean: number, pitch: number, angle = 0) {
-  const right = -Math.sin(lean * DEG), level = Math.cos(lean * DEG);
-  const top = level * Math.sin(pitch * DEG), face = level * Math.cos(pitch * DEG);
-  const cos = Math.cos(angle * DEG), sin = Math.sin(angle * DEG);
-  const x = right * cos + top * sin, y = top * cos - right * sin;
+  const right = -Math.sin(lean * DEG),
+    level = Math.cos(lean * DEG);
+  const top = level * Math.sin(pitch * DEG),
+    face = level * Math.cos(pitch * DEG);
+  const cos = Math.cos(angle * DEG),
+    sin = Math.sin(angle * DEG);
+  const x = right * cos + top * sin,
+    y = top * cos - right * sin;
   return { beta: Math.asin(y) / DEG, gamma: Math.atan2(-x, face) / DEG };
 }
 
@@ -43,7 +47,8 @@ test('leaning and tipping the phone steer the same way whichever way round it is
 });
 
 test('light tilt needs smaller movements', () => {
-  const normal = new Tilt(), light = new Tilt();
+  const normal = new Tilt(),
+    light = new Tilt();
   light.light = true;
   for (const tilt of [normal, light]) hold(tilt, 0, 45);
   expect(hold(light, 10, 45).x).toBeGreaterThan(hold(normal, 10, 45).x * 1.5);

@@ -166,13 +166,41 @@ export function setPortrait({ area }: Game, portrait: boolean) {
   area.X = portrait ? 28 : 36;
 }
 
-export function createGame({ random, islands, best = 0 }: { random: Random; islands: Archipelago; best?: number }): Game {
+export function createGame({
+  random,
+  islands,
+  best = 0,
+}: {
+  random: Random;
+  islands: Archipelago;
+  best?: number;
+}): Game {
   return {
     time: 0,
     events: [],
     run: {
-      mode: 'title', stage: 0, loop: 0, distance: 0, speed: 80, score: 0, best, chain: 0,
-      armor: 5, power: 1, bombs: 3, bombWait: 0, loading: 0, stunt: 100, roll: 0, rollDir: 1, reload: 0, over: 0, boss: null, leaving: 0, wave: 0, safe: 0,
+      mode: 'title',
+      stage: 0,
+      loop: 0,
+      distance: 0,
+      speed: 80,
+      score: 0,
+      best,
+      chain: 0,
+      armor: 5,
+      power: 1,
+      bombs: 3,
+      bombWait: 0,
+      loading: 0,
+      stunt: 100,
+      roll: 0,
+      rollDir: 1,
+      reload: 0,
+      over: 0,
+      boss: null,
+      leaving: 0,
+      wave: 0,
+      safe: 0,
     },
     plane: { x: 0, y: CENTRE, vx: 0, vy: 0 },
     area: { portrait: false, X: 36, LOW: -46, HIGH: 12 },

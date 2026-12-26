@@ -31,7 +31,15 @@ export class Archipelago {
     private readonly shapes: readonly Island[],
     private readonly random: Random,
   ) {
-    this.isles = Array.from({ length: SLOTS }, () => ({ on: false, shape: shapes[0], x: 0, z: 0, size: 1, height: 0, turn: 0 }));
+    this.isles = Array.from({ length: SLOTS }, () => ({
+      on: false,
+      shape: shapes[0],
+      x: 0,
+      z: 0,
+      size: 1,
+      height: 0,
+      turn: 0,
+    }));
   }
 
   /** Height of the ground above the waterline, negative under water. */
@@ -39,10 +47,14 @@ export class Archipelago {
     let height = -1;
     for (const isle of this.isles) {
       if (!isle.on) continue;
-      const dx = x - isle.x, dz = z - isle.z;
-      const cos = Math.cos(isle.turn), sin = Math.sin(isle.turn);
-      const u = (dx * cos - dz * sin) / isle.size, v = (dx * sin + dz * cos) / isle.size;
-      if (Math.abs(u) < 1 && Math.abs(v) < 1) height = Math.max(height, heightAt(isle.shape, u, v) * isle.height);
+      const dx = x - isle.x,
+        dz = z - isle.z;
+      const cos = Math.cos(isle.turn),
+        sin = Math.sin(isle.turn);
+      const u = (dx * cos - dz * sin) / isle.size,
+        v = (dx * sin + dz * cos) / isle.size;
+      if (Math.abs(u) < 1 && Math.abs(v) < 1)
+        height = Math.max(height, heightAt(isle.shape, u, v) * isle.height);
     }
     return height;
   }
@@ -66,7 +78,11 @@ export class Archipelago {
     });
   }
 
-  update(dt: number, speed: number, sector: { kinds: readonly IslandKind[]; gap: readonly [number, number] }) {
+  update(
+    dt: number,
+    speed: number,
+    sector: { kinds: readonly IslandKind[]; gap: readonly [number, number] },
+  ) {
     this.next -= speed * dt;
     if (this.next <= 0) {
       const free = this.isles.find((isle) => !isle.on);

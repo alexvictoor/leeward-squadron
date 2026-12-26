@@ -61,7 +61,10 @@ test('guns, crates, bombs, pause and losing work together', () =>
       const ship = game.things.find((t) => t.kind === 'ship')!;
       Object.assign(ship, { x: game.plane.x + 4, z: -330, vx: 0, vz: 0, reload: 99 });
     });
-    await page.waitForFunction(() => window.__game.rules.bombSight(window.__game.game).ship !== null, { polling: 'raf', timeout: 4000 });
+    await page.waitForFunction(() => window.__game.rules.bombSight(window.__game.game).ship !== null, {
+      polling: 'raf',
+      timeout: 4000,
+    });
     await page.keyboard.press('KeyF');
     await wait(1500);
     assert.ok((await run(page)).score >= 1200, 'the bomb sinks the ship');
@@ -82,7 +85,10 @@ test('guns, crates, bombs, pause and losing work together', () =>
     await wait(3800);
     assert.equal(await mode(page), 'over');
     assert.match((await page.$eval('#go', (e) => e.textContent)) ?? '', /Fly again from Lagoon Morning/);
-    assert.ok(Number(await page.evaluate(() => localStorage.getItem('leeward.best'))) > 0, 'the best score is saved');
+    assert.ok(
+      Number(await page.evaluate(() => localStorage.getItem('leeward.best'))) > 0,
+      'the best score is saved',
+    );
     await page.click('#go');
     await wait(300);
     assert.equal(await mode(page), 'play');

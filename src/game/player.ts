@@ -10,7 +10,8 @@ export function fly(game: Game, dt: number, command: Command) {
   plane.vy = damp(plane.vy, stick.y * 40, 6.5, dt);
   plane.x += plane.vx * dt;
   plane.y += plane.vy * dt;
-  const x = clamp(plane.x, -area.X, area.X), y = clamp(plane.y, area.LOW, area.HIGH);
+  const x = clamp(plane.x, -area.X, area.X),
+    y = clamp(plane.y, area.LOW, area.HIGH);
   if (x !== plane.x) plane.vx *= 0.4;
   if (y !== plane.y) plane.vy *= 0.4;
   plane.x = x;
@@ -20,7 +21,8 @@ export function fly(game: Game, dt: number, command: Command) {
 
 /** Weaves gently behind the title. */
 function autopilot({ plane, time }: Game) {
-  const x = Math.sin(time * 0.35) * 9, y = CENTRE + 6 + Math.sin(time * 0.27) * 4;
+  const x = Math.sin(time * 0.35) * 9,
+    y = CENTRE + 6 + Math.sin(time * 0.27) * 4;
   return { x: clamp((x - plane.x) * 0.06, -1, 1), y: clamp((y - plane.y) * 0.06, -1, 1) };
 }
 

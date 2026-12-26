@@ -8,7 +8,13 @@ export const SHELL_SECONDS = 1.05;
 export const SHELL_RADIUS = 5.4;
 
 export function addShell({ things, area }: Game, x: number, y: number, delay: number) {
-  things.push({ kind: 'shell', x: clamp(x, -area.X, area.X), y: clamp(y, area.LOW, area.HIGH), z: -1, t: -delay });
+  things.push({
+    kind: 'shell',
+    x: clamp(x, -area.X, area.X),
+    y: clamp(y, area.LOW, area.HIGH),
+    z: -1,
+    t: -delay,
+  });
 }
 
 export function stepShell(game: Game, shell: Shell, dt: number) {

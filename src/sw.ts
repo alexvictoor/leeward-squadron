@@ -28,7 +28,10 @@ self.addEventListener('fetch', (event) => {
   const answer = async () => {
     const cache = await caches.open(CACHE);
     /* Servers may mark files as different for each origin, but here they never are */
-    const kept = await cache.match(request.mode === 'navigate' ? './' : request, { ignoreSearch: true, ignoreVary: true });
+    const kept = await cache.match(request.mode === 'navigate' ? './' : request, {
+      ignoreSearch: true,
+      ignoreVary: true,
+    });
     return kept ?? fetch(request);
   };
   event.respondWith(answer());

@@ -11,7 +11,8 @@ test('every kind of island ends in deep water before the edge of its map', () =>
   for (const kind of ISLAND_KINDS) {
     const { size, heights } = createIsland(kind, 2.2, 64, 0);
     for (let i = 0; i < size; i++)
-      for (const edge of [i, (size - 1) * size + i, i * size, i * size + size - 1]) expect(heights[edge]).toBe(-0.5);
+      for (const edge of [i, (size - 1) * size + i, i * size, i * size + size - 1])
+        expect(heights[edge]).toBe(-0.5);
   }
 });
 
@@ -27,7 +28,9 @@ test('rain moves soil and cuts into the land without raising the highest peak', 
 test('height between two grid points is a blend of both', () => {
   const island = createIsland('volcano', 1.3, 64, 0);
   const at = (i: number, j: number) => island.heights[j * 64 + i];
-  const x = (30 / 63) * 2 - 1, y = (31 / 63) * 2 - 1, cell = 2 / 63;
+  const x = (30 / 63) * 2 - 1,
+    y = (31 / 63) * 2 - 1,
+    cell = 2 / 63;
   expect(heightAt(island, x, y)).toBeCloseTo(at(30, 31), 5);
   expect(heightAt(island, x + cell / 2, y)).toBeCloseTo((at(30, 31) + at(31, 31)) / 2, 5);
 });

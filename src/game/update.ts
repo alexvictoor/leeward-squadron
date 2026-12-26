@@ -21,7 +21,20 @@ const BOSS_SPEED = 34;
 /** Start a new run in a sector, counted from 0 across all tours. */
 export function begin(game: Game, sector: number) {
   Object.assign(game.run, {
-    mode: 'play', distance: 0, score: 0, chain: 0, leaving: 0, armor: 5, power: 1, bombs: 3, bombWait: 0, loading: 0, stunt: 100, roll: 0, safe: 2, wave: 2,
+    mode: 'play',
+    distance: 0,
+    score: 0,
+    chain: 0,
+    leaving: 0,
+    armor: 5,
+    power: 1,
+    bombs: 3,
+    bombWait: 0,
+    loading: 0,
+    stunt: 100,
+    roll: 0,
+    safe: 2,
+    wave: 2,
   });
   clearSky(game);
   for (const w of game.wingmen) w.on = false;
@@ -36,7 +49,12 @@ function leave(game: Game, dt: number) {
   const { run } = game;
   run.leaving -= dt;
   if (run.leaving > 0) return;
-  Object.assign(run, { distance: 0, wave: 2.5, armor: Math.min(5, run.armor + 1), bombs: Math.max(3, run.bombs) });
+  Object.assign(run, {
+    distance: 0,
+    wave: 2.5,
+    armor: Math.min(5, run.armor + 1),
+    bombs: Math.max(3, run.bombs),
+  });
   enter(game, run.stage + run.loop * SECTORS.length + 1);
 }
 
@@ -44,7 +62,10 @@ function enter({ run, events }: Game, sector: number) {
   run.stage = sector % SECTORS.length;
   run.loop = Math.floor(sector / SECTORS.length);
   const { name, brief } = SECTORS[run.stage];
-  events.push({ type: 'sector' }, { type: 'notice', title: name, detail: run.loop ? `Tour ${run.loop + 1}` : brief, seconds: 2.8 });
+  events.push(
+    { type: 'sector' },
+    { type: 'notice', title: name, detail: run.loop ? `Tour ${run.loop + 1}` : brief, seconds: 2.8 },
+  );
 }
 
 export function pause({ run }: Game) {

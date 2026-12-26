@@ -20,7 +20,11 @@ function advance<B extends Bullet>(bullets: B[], dt: number, spent: (bullet: B) 
 }
 
 export function moveTracers(game: Game, dt: number) {
-  advance(game.tracers, dt, (tracer) => tracer.z < HORIZON - 30 || hitsEnemy(game, tracer, dt) || hitsGround(game, tracer));
+  advance(
+    game.tracers,
+    dt,
+    (tracer) => tracer.z < HORIZON - 30 || hitsEnemy(game, tracer, dt) || hitsGround(game, tracer),
+  );
 }
 
 function hitsGround({ islands, events }: Game, { x, y, z }: Bullet): boolean {
@@ -33,7 +37,8 @@ function hitsGround({ islands, events }: Game, { x, y, z }: Bullet): boolean {
 function hitsEnemy(game: Game, tracer: Bullet, dt: number): boolean {
   for (const thing of game.things) {
     if (!isEnemy(thing) || !alive(thing)) continue;
-    if (thing.kind === 'ship' ? hitsShip(game, tracer, thing) : hitsAircraft(game, tracer, thing, dt)) return true;
+    if (thing.kind === 'ship' ? hitsShip(game, tracer, thing) : hitsAircraft(game, tracer, thing, dt))
+      return true;
   }
   return false;
 }
@@ -47,10 +52,12 @@ function hitsShip(game: Game, { x, y, z }: Bullet, ship: Ship): boolean {
 }
 
 function hitsAircraft(game: Game, tracer: Bullet, e: Aircraft, dt: number): boolean {
-  const before = tracer.z - tracer.vz * dt, near = e.r * 0.6;
+  const before = tracer.z - tracer.vz * dt,
+    near = e.r * 0.6;
   if (e.z <= tracer.z - near || e.z >= before + near) return false;
   const ago = (e.z - tracer.z) / -tracer.vz;
-  const x = tracer.x - tracer.vx * ago, y = tracer.y - tracer.vy * ago;
+  const x = tracer.x - tracer.vx * ago,
+    y = tracer.y - tracer.vy * ago;
   /* Aircraft are wider than they are tall, and bombers more so */
   if (Math.hypot((x - e.x) * (e.r > 5 ? 0.62 : 0.85), (y - e.y) * 1.15) >= e.r) return false;
   damage(game, e, 1);
@@ -65,7 +72,8 @@ export function moveRounds(game: Game, dt: number) {
     const before = round.z - round.vz * dt;
     if (round.z < -0.8 || before > 0.8 || run.roll > 0) return false;
     const ago = clamp(round.z / round.vz, 0, dt);
-    const dx = (round.x - round.vx * ago - plane.x) * 0.8, dy = round.y - round.vy * ago - plane.y;
+    const dx = (round.x - round.vx * ago - plane.x) * 0.8,
+      dy = round.y - round.vy * ago - plane.y;
     if (Math.hypot(dx, dy) > 1.2 + round.size * 0.2) return false;
     hurt(game);
     return true;

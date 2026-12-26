@@ -8,14 +8,25 @@ import { PHONE, PHONE_ON_ITS_SIDE, plane, quiet, run, wait, withGame } from './o
 async function hand(page: Page, angle: number) {
   await page.evaluate((angle) => {
     const D = Math.PI / 180;
-    Object.defineProperty(screen.orientation, 'angle', { configurable: true, get: () => (window as any).systemAngle ?? 0 });
+    Object.defineProperty(screen.orientation, 'angle', {
+      configurable: true,
+      get: () => (window as any).systemAngle ?? 0,
+    });
     (window as any).pose = (lean: number, pitch: number) => {
-      const r = -Math.sin(lean * D), c = Math.cos(lean * D), up = c * Math.sin(pitch * D), z = c * Math.cos(pitch * D), a = angle * D;
-      const x = r * Math.cos(a) + up * Math.sin(a), y = up * Math.cos(a) - r * Math.sin(a);
+      const r = -Math.sin(lean * D),
+        c = Math.cos(lean * D),
+        up = c * Math.sin(pitch * D),
+        z = c * Math.cos(pitch * D),
+        a = angle * D;
+      const x = r * Math.cos(a) + up * Math.sin(a),
+        y = up * Math.cos(a) - r * Math.sin(a);
       (window as any).held = { beta: Math.asin(y) / D, gamma: Math.atan2(-x, z) / D };
     };
     (window as any).pose(3, 45);
-    setInterval(() => dispatchEvent(new DeviceOrientationEvent('deviceorientation', (window as any).held)), 16);
+    setInterval(
+      () => dispatchEvent(new DeviceOrientationEvent('deviceorientation', (window as any).held)),
+      16,
+    );
   }, angle);
 }
 const pose = async (page: Page, lean: number, pitch: number) => {
@@ -29,7 +40,9 @@ const drag = async (page: Page, from: [number, number], to: [number, number]) =>
     session.send('Input.dispatchTouchEvent', { type, touchPoints: points });
   await send('touchStart', [{ x: from[0], y: from[1] }]);
   for (let i = 1; i <= 10; i++) {
-    await send('touchMove', [{ x: from[0] + ((to[0] - from[0]) * i) / 10, y: from[1] + ((to[1] - from[1]) * i) / 10 }]);
+    await send('touchMove', [
+      { x: from[0] + ((to[0] - from[0]) * i) / 10, y: from[1] + ((to[1] - from[1]) * i) / 10 },
+    ]);
     await wait(20);
   }
   await wait(700);
@@ -48,7 +61,10 @@ async function checkTilt(page: Page) {
   assert.ok((await pose(page, 3, 66)).y > 0, 'tip back');
 }
 
-for (const [name, viewport, angle] of [['upright', PHONE, 0], ['on its side', PHONE_ON_ITS_SIDE, 90]] as const)
+for (const [name, viewport, angle] of [
+  ['upright', PHONE, 0],
+  ['on its side', PHONE_ON_ITS_SIDE, 90],
+] as const)
   test(`tilt and buttons work with the phone ${name}`, () =>
     withGame(viewport, async ({ page, problems }) => {
       await page.evaluate((angle) => ((window as any).systemAngle = angle), angle);
@@ -62,8 +78,11 @@ for (const [name, viewport, angle] of [['upright', PHONE, 0], ['on its side', PH
       assert.ok(roll > 0);
       const overlap = await page.evaluate(() => {
         const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
-        const hit = (a: DOMRect, b: DOMRect) => a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
-        return hit(box('#bl'), box('#touch')) || hit(box('#tl'), box('#tr')) || hit(box('#tr'), box('#menuBtn'));
+        const hit = (a: DOMRect, b: DOMRect) =>
+          a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
+        return (
+          hit(box('#bl'), box('#touch')) || hit(box('#tl'), box('#tr')) || hit(box('#tr'), box('#menuBtn'))
+        );
       });
       assert.equal(overlap, false);
       assert.deepEqual(problems, []);
@@ -92,7 +111,11 @@ test('without a lock, the picture is turned and everything follows', () =>
     await wait(300);
     const seen = await page.evaluate(() => {
       const app = document.querySelector<HTMLElement>('#app')!;
-      return { ...window.__game.screenState, size: [app.offsetWidth, app.offsetHeight], portrait: window.__game.game.area.portrait };
+      return {
+        ...window.__game.screenState,
+        size: [app.offsetWidth, app.offsetHeight],
+        portrait: window.__game.game.area.portrait,
+      };
     });
     assert.deepEqual(seen, { turn: 90, angle: 90, size: [780, 390], portrait: false });
     await checkTilt(page);
@@ -124,7 +147,9 @@ test('where the browser can lock the screen, it is asked to', () =>
     async (page) => {
       await page.evaluateOnNewDocument(() => {
         const asked: string[] = ((window as any).asked = []);
-        Object.defineProperty(ScreenOrientation.prototype, 'lock', { value: async (to: string) => void asked.push(to) });
+        Object.defineProperty(ScreenOrientation.prototype, 'lock', {
+          value: async (to: string) => void asked.push(to),
+        });
         Element.prototype.requestFullscreen = async () => void asked.push('fullscreen');
       });
     },

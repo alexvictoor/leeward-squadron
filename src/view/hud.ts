@@ -24,7 +24,8 @@ export class Hud {
   }
 
   update(game: Game, dt: number) {
-    const { run } = game, { boss } = run;
+    const { run } = game,
+      { boss } = run;
     this.put('score', Math.floor(run.score), (v) => (element('score').textContent = v.toLocaleString()));
     this.put('chain', multiplier(game), (v) => (element('chain').textContent = v > 1 ? `×${v}` : ''));
     this.put('sector', SECTORS[run.stage].name, (v) => (element('sname').textContent = v));

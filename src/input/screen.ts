@@ -26,7 +26,11 @@ export function pictureTurn({ touch, want, width, height, angle, side, turn }: S
 }
 
 /** Where a point of the window is inside the picture, and the size of the picture. */
-export function inPicture(turn: Turn, { x, y }: { x: number; y: number }, { width, height }: { width: number; height: number }) {
+export function inPicture(
+  turn: Turn,
+  { x, y }: { x: number; y: number },
+  { width, height }: { width: number; height: number },
+) {
   if (turn === 90) return { x: y, y: width - x, width: height, height: width };
   if (turn === -90) return { x: height - y, y: x, width: height, height: width };
   return { x, y, width, height };

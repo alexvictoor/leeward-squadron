@@ -10,12 +10,14 @@ import { type Scenery, U } from './scenery';
 
 const LENS = {
   uniforms: { tDiffuse: { value: null }, uHit: { value: 0 } },
-  vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  vertexShader:
+    'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:
     'varying vec2 vUv;uniform sampler2D tDiffuse;uniform float uHit;void main(){vec2 c=vUv-.5;float r=dot(c,c);vec2 o=c*r*.005;vec3 s=vec3(texture2D(tDiffuse,vUv-o).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv+o).b);s*=1.-r*.62;s=mix(s,s*vec3(1.4,.4,.3)+vec3(.22,0.,0.),uHit*smoothstep(.03,.45,r));gl_FragColor=vec4(s,1.);}',
 };
 const REFLECTED_SKY = {
-  vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  vertexShader:
+    'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:
     'varying vec3 d;uniform vec3 uTop,uLow,uSun,uSunDir,uDeep;void main(){vec3 n=normalize(d);vec3 c=n.y>0.?mix(uLow,uTop,smoothstep(0.,.7,n.y)):mix(uLow*.6,uDeep,smoothstep(0.,.3,-n.y));c+=uSun*pow(max(dot(n,uSunDir),0.),40.)*1.6;gl_FragColor=vec4(c,1.);}',
 };
@@ -31,7 +33,11 @@ class ScenePass extends Pass {
     this.needsSwap = false;
   }
 
-  override render(renderer: THREE.WebGLRenderer, _write: THREE.WebGLRenderTarget, read: THREE.WebGLRenderTarget) {
+  override render(
+    renderer: THREE.WebGLRenderer,
+    _write: THREE.WebGLRenderTarget,
+    read: THREE.WebGLRenderTarget,
+  ) {
     this.scenery.render(renderer, read, this.camera);
     renderer.setRenderTarget(read);
     renderer.render(this.air, this.camera);
@@ -74,9 +80,15 @@ export class Picture {
     this.air.fog = this.fog;
     this.skyFilter = new THREE.PMREMGenerator(renderer);
     this.skyScene.add(
-      new THREE.Mesh(new THREE.SphereGeometry(60, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: U, ...REFLECTED_SKY })),
+      new THREE.Mesh(
+        new THREE.SphereGeometry(60, 24, 16),
+        new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: U, ...REFLECTED_SKY }),
+      ),
     );
-    this.composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: phone ? 2 : 4 }));
+    this.composer = new EffectComposer(
+      renderer,
+      new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: phone ? 2 : 4 }),
+    );
     this.composer.addPass(new ScenePass(scenery, this.air, this.camera));
     this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.34, 0.5, 1.05));
     this.composer.addPass(this.lens);
@@ -85,8 +97,10 @@ export class Picture {
 
   /** Fit the window. Returns whether the picture is upright. */
   resize(): boolean {
-    const width = Math.max(this.host.clientWidth, 1), height = Math.max(this.host.clientHeight, 1);
-    const portrait = width < height, { ratio, camera } = this;
+    const width = Math.max(this.host.clientWidth, 1),
+      height = Math.max(this.host.clientHeight, 1);
+    const portrait = width < height,
+      { ratio, camera } = this;
     this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(width, height, false);
     this.composer.setPixelRatio(ratio);
@@ -112,7 +126,10 @@ export class Picture {
     const white = new THREE.Color(1, 1, 1).multiplyScalar(Math.max(U.uSun.value.r, 0.6));
     this.sun.color.copy(U.uSun.value).lerp(white, 0.35);
     this.sun.intensity = 0.85;
-    this.sun.position.copy(U.uSunDir.value).multiplyScalar(40).add(new THREE.Vector3(0, 16, 26));
+    this.sun.position
+      .copy(U.uSunDir.value)
+      .multiplyScalar(40)
+      .add(new THREE.Vector3(0, 16, 26));
     this.fill.color.copy(U.uTop.value).lerp(U.uLow.value, 0.6);
     this.fill.groundColor.copy(U.uDeep.value).lerp(U.uLow.value, 0.25);
     this.fill.intensity = 1.7;

@@ -6,7 +6,13 @@ import { preview } from 'vite';
 
 export const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 export const DESKTOP: Viewport = { width: 1280, height: 740 };
-export const PHONE: Viewport = { width: 390, height: 780, isMobile: true, hasTouch: true, deviceScaleFactor: 2 };
+export const PHONE: Viewport = {
+  width: 390,
+  height: 780,
+  isMobile: true,
+  hasTouch: true,
+  deviceScaleFactor: 2,
+};
 export const PHONE_ON_ITS_SIDE: Viewport = { ...PHONE, width: 780, height: 390, isLandscape: true };
 
 export interface Session {
@@ -16,7 +22,11 @@ export interface Session {
   stopServer: () => Promise<void>;
 }
 
-export async function withGame(viewport: Viewport, check: (session: Session) => Promise<void>, prepare?: (page: Page) => Promise<void>) {
+export async function withGame(
+  viewport: Viewport,
+  check: (session: Session) => Promise<void>,
+  prepare?: (page: Page) => Promise<void>,
+) {
   if (!existsSync('dist/index.html')) throw new Error('Run `npm run build` first');
   const server = await preview({ preview: { port: 0, host: '127.0.0.1' }, logLevel: 'silent' });
   const { port } = server.httpServer.address() as AddressInfo;
@@ -29,7 +39,8 @@ export async function withGame(viewport: Viewport, check: (session: Session) => 
     const args = ['--enable-gpu', '--autoplay-policy=no-user-gesture-required'];
     if (process.platform === 'darwin') args.push('--use-angle=metal');
     browser = await puppeteer.launch({ channel: 'chrome', headless: true, args, defaultViewport: viewport });
-    const page = await browser.newPage(), problems: string[] = [];
+    const page = await browser.newPage(),
+      problems: string[] = [];
     page.on('pageerror', (e) => problems.push(String(e)));
     page.on('console', (m) => ['error', 'warn'].includes(m.type()) && problems.push(m.text()));
     await prepare?.(page);

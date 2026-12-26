@@ -42,10 +42,15 @@ export class Tilt {
   /** A reading of the motion sensor. `angle` is how far the picture is turned on the device, in degrees. */
   feel({ beta, gamma }: { beta: number; gamma: number }, angle: number) {
     /* Gravity as the device feels it, then as the picture does. This keeps working when the phone is upright */
-    const b = beta / DEGREES, g = gamma / DEGREES, a = angle / DEGREES;
-    const x = -Math.cos(b) * Math.sin(g), y = Math.sin(b), z = Math.cos(b) * Math.cos(g);
+    const b = beta / DEGREES,
+      g = gamma / DEGREES,
+      a = angle / DEGREES;
+    const x = -Math.cos(b) * Math.sin(g),
+      y = Math.sin(b),
+      z = Math.cos(b) * Math.cos(g);
     this.side = x;
-    const across = x * Math.cos(a) - y * Math.sin(a), up = x * Math.sin(a) + y * Math.cos(a);
+    const across = x * Math.cos(a) - y * Math.sin(a),
+      up = x * Math.sin(a) + y * Math.cos(a);
     this.held = { lean: -Math.asin(clamp(across, -1, 1)) * DEGREES, pitch: Math.atan2(up, z) * DEGREES };
   }
 
@@ -63,7 +68,8 @@ export class Tilt {
       centre.pitch += wrap(held.pitch - centre.pitch) * 0.2;
     }
     const gain = this.light ? 1.6 : 1;
-    const stick = (degrees: number, full: number) => clamp(beyondDeadZone(wrap(degrees) * gain) / full, -1, 1) + 0;
+    const stick = (degrees: number, full: number) =>
+      clamp(beyondDeadZone(wrap(degrees) * gain) / full, -1, 1) + 0;
     return { x: stick(held.lean - centre.lean, FULL_LEAN), y: stick(held.pitch - centre.pitch, FULL_PITCH) };
   }
 }

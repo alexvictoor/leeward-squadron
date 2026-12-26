@@ -25,14 +25,19 @@ import { View } from './view/view';
 const coarse = matchMedia('(pointer:coarse)').matches;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const installed =
-  matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches || (navigator as { standalone?: boolean }).standalone === true;
+  matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches ||
+  (navigator as { standalone?: boolean }).standalone === true;
 const isTouch = () => document.body.classList.contains('touch');
 if (coarse) document.body.classList.add('touch');
 
 type TiltSetting = 'tilt' | 'light' | 'drag';
 const NEXT_TILT: Record<TiltSetting, TiltSetting> = { tilt: 'light', light: 'drag', drag: 'tilt' };
 const TILT_NAMES: Record<TiltSetting, string> = { tilt: 'tilt', light: 'light tilt', drag: 'drag' };
-const NEXT_DIRECTION: Record<Direction, Direction> = { auto: 'portrait', portrait: 'landscape', landscape: 'auto' };
+const NEXT_DIRECTION: Record<Direction, Direction> = {
+  auto: 'portrait',
+  portrait: 'landscape',
+  landscape: 'auto',
+};
 
 const settings = {
   steer: load<TiltSetting>('steer', 'tilt'),
@@ -50,7 +55,15 @@ function applyScreen() {
   const angle = ((screen.orientation?.angle ?? 0) + 360) % 360;
   phoneSide = tilt?.side ?? phoneSide;
   const { turn } = screenState;
-  screenState.turn = pictureTurn({ touch: isTouch(), want: settings.direction, width: innerWidth, height: innerHeight, angle, side: phoneSide, turn });
+  screenState.turn = pictureTurn({
+    touch: isTouch(),
+    want: settings.direction,
+    width: innerWidth,
+    height: innerHeight,
+    angle,
+    side: phoneSide,
+    turn,
+  });
   document.documentElement.classList.toggle('turnR', screenState.turn === 90);
   document.documentElement.classList.toggle('turnL', screenState.turn === -90);
   const total = (angle + screenState.turn + 360) % 360;
@@ -79,7 +92,14 @@ orientation?.addEventListener('change', applyScreen);
 
 /** Browsers lock the screen only in fullscreen. Must run straight from a tap. */
 async function fullScreen() {
-  if (!isTouch() || settings.direction === 'auto' || installed || document.fullscreenElement || !orientation?.lock) return;
+  if (
+    !isTouch() ||
+    settings.direction === 'auto' ||
+    installed ||
+    document.fullscreenElement ||
+    !orientation?.lock
+  )
+    return;
   try {
     await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
   } catch {
@@ -97,7 +117,11 @@ async function boot() {
   });
   /* Labels on crates are drawn with this font */
   await document.fonts.load('800 50px "Big Shoulders Display"').catch(() => {});
-  const game = createGame({ random: Math.random, islands: new Archipelago(shapes, Math.random), best: load('best', 0) });
+  const game = createGame({
+    random: Math.random,
+    islands: new Archipelago(shapes, Math.random),
+    best: load('best', 0),
+  });
   const host = element('game');
   const scenery = new Scenery(game.islands, shapes, coarse);
   const picture = new Picture(createRenderer(host), scenery, host, coarse);
@@ -107,17 +131,24 @@ async function boot() {
 
 function play(game: Game, picture: Picture, view: View, host: HTMLElement) {
   const { run, plane, area } = game;
-  const pilot = new Pilot(area), pad = new GamepadReader(), hud = new Hud();
+  const pilot = new Pilot(area),
+    pad = new GamepadReader(),
+    hud = new Hud();
   pilot.inverted = load('flip', false);
 
   /* ---------- Menu ---------- */
 
   function showMenu() {
-    const { name } = SECTORS[run.stage], score = Math.floor(run.score).toLocaleString(), { mode } = run;
-    element('ttl').textContent = mode === 'pause' ? 'Paused' : mode === 'over' ? 'Shot down' : 'Leeward Squadron';
-    element('go').textContent = mode === 'pause' ? 'Resume' : mode === 'over' ? `Fly again from ${name}` : 'Take off';
+    const { name } = SECTORS[run.stage],
+      score = Math.floor(run.score).toLocaleString(),
+      { mode } = run;
+    element('ttl').textContent =
+      mode === 'pause' ? 'Paused' : mode === 'over' ? 'Shot down' : 'Leeward Squadron';
+    element('go').textContent =
+      mode === 'pause' ? 'Resume' : mode === 'over' ? `Fly again from ${name}` : 'Take off';
     element('again').hidden = mode === 'title';
-    if (mode === 'over') element('msg').textContent = `Score ${score}. Best ${Math.floor(run.best).toLocaleString()}.`;
+    if (mode === 'over')
+      element('msg').textContent = `Score ${score}. Best ${Math.floor(run.best).toLocaleString()}.`;
     if (mode === 'pause') element('msg').textContent = `${name}, score ${score}.`;
     element('inv').textContent = `Pitch: ${pilot.inverted ? 'inverted' : 'normal'}`;
     element('snd').textContent = `Sound: ${soundOn() ? 'on' : 'off'}`;
@@ -228,7 +259,14 @@ function play(game: Game, picture: Picture, view: View, host: HTMLElement) {
     pause: () => (run.mode === 'play' ? stop() : run.mode !== 'dying' && void go()),
   };
   const KEYS: Record<string, Action> = {
-    KeyE: 'roll', KeyQ: 'roll', KeyF: 'bomb', KeyB: 'bomb', ShiftLeft: 'bomb', ShiftRight: 'bomb', KeyP: 'pause', Escape: 'pause',
+    KeyE: 'roll',
+    KeyQ: 'roll',
+    KeyF: 'bomb',
+    KeyB: 'bomb',
+    ShiftLeft: 'bomb',
+    ShiftRight: 'bomb',
+    KeyP: 'pause',
+    Escape: 'pause',
   };
 
   addEventListener('keydown', (e) => {
@@ -249,7 +287,8 @@ function play(game: Game, picture: Picture, view: View, host: HTMLElement) {
   });
   addEventListener('keyup', (e) => pilot.release(e.code));
 
-  const place = (e: PointerEvent) => inPicture(screenState.turn, { x: e.clientX, y: e.clientY }, { width: innerWidth, height: innerHeight });
+  const place = (e: PointerEvent) =>
+    inPicture(screenState.turn, { x: e.clientX, y: e.clientY }, { width: innerWidth, height: innerHeight });
   function pointMouse(e: PointerEvent) {
     const { x, y, width, height } = place(e);
     pilot.pointAt(x / width, y / height);
@@ -363,7 +402,8 @@ function play(game: Game, picture: Picture, view: View, host: HTMLElement) {
   const resize = () => setPortrait(game, picture.resize());
 
   /** Lower the resolution a notch when the machine cannot hold a smooth rate. */
-  let average = 0.016, frames = 0;
+  let average = 0.016,
+    frames = 0;
   function keepSmooth(seconds: number) {
     if (seconds >= 0.25 || ++frames <= 60) return;
     average = average * 0.97 + seconds * 0.03;
@@ -377,7 +417,8 @@ function play(game: Game, picture: Picture, view: View, host: HTMLElement) {
   let previous = performance.now();
   function frame(now: number) {
     requestAnimationFrame(frame);
-    const seconds = (now - previous) / 1000, dt = clamp(seconds, 0.0001, 0.05);
+    const seconds = (now - previous) / 1000,
+      dt = clamp(seconds, 0.0001, 0.05);
     previous = now;
     step(dt);
     view.render(dt);
@@ -398,7 +439,12 @@ function play(game: Game, picture: Picture, view: View, host: HTMLElement) {
   element<HTMLButtonElement>('go').disabled = false;
   /* For the console and for the browser checks */
   window.__game = {
-    game, pilot, picture, screenState, settings, step,
+    game,
+    pilot,
+    picture,
+    screenState,
+    settings,
+    step,
     rules: { begin, startBoss, launchWave, addCrate, damage, roll, dropBomb, bombSight },
   };
   window.__ok = true;

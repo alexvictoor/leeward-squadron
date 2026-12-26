@@ -57,11 +57,13 @@ export function fireGuns(game: Game, dt: number, { fire }: Command) {
 function volley(game: Game) {
   const { run, plane, tracers, target } = game;
   const aim = target ? lead(game, target) : { vx: plane.vx * 0.25, vy: plane.vy * 0.25 };
-  const bank = -plane.vx * 0.02, cos = Math.cos(bank), sin = Math.sin(bank);
+  const bank = -plane.vx * 0.02,
+    cos = Math.cos(bank),
+    sin = Math.sin(bank);
   /* Barrels point slightly inwards, unless they spread sideways at `fan` metres per second */
   const shoot = (offset: number, fan = 0) => {
-
-    const x = plane.x + offset * cos, y = plane.y - 0.3 + offset * sin;
+    const x = plane.x + offset * cos,
+      y = plane.y - 0.3 + offset * sin;
     add(tracers, { x, y, z: -3, vx: aim.vx + (fan || -offset * 1.1), vy: aim.vy, vz: -MUZZLE_SPEED });
   };
   for (const side of [1, -1]) {
@@ -73,7 +75,8 @@ function volley(game: Game) {
     if (!w.on) continue;
     /* Wingmen aim from where they are */
     const vx = target ? aim.vx + ((plane.x - w.x) * MUZZLE_SPEED) / -target.z : aim.vx;
-    for (const side of [1, -1]) add(tracers, { x: w.x + side * 1.2, y: w.y, z: w.z - 2, vx, vy: aim.vy, vz: -MUZZLE_SPEED });
+    for (const side of [1, -1])
+      add(tracers, { x: w.x + side * 1.2, y: w.y, z: w.z - 2, vx, vy: aim.vy, vz: -MUZZLE_SPEED });
   }
 }
 
