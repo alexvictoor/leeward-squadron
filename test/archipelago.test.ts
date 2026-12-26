@@ -12,3 +12,14 @@ const create = (seed = 5) => new Archipelago([volcano, range, atoll], seeded(see
 test('there is open sea where there is no island', () => {
   expect(create().groundAt(0, -200)).toBeLessThan(0);
 });
+
+test('an island is solid where it stands, including when it is turned and stretched', () => {
+  const sea = create();
+  const isle = sea.isles[0];
+  sea.place(isle, { kinds: ['volcano'] }, -300);
+  Object.assign(isle, { x: 40, z: -400, size: 100, height: 50, turn: Math.PI / 2 });
+  expect(sea.groundAt(40, -400)).toBeCloseTo(heightAt(volcano, 0, 0) * 50);
+  /* A quarter turn: what was 30 units to the right of the middle is now 30 units further ahead */
+  expect(sea.groundAt(40, -430)).toBeCloseTo(heightAt(volcano, 0.3, 0) * 50);
+  expect(sea.groundAt(40 + 101, -400)).toBeLessThan(0);
+});
