@@ -76,3 +76,12 @@ test('an aircraft that comes later waits out of sight until its turn', () => {
   play(game, 0.2);
   expect(alive(enemy)).toBe(true);
 });
+
+test('a hit makes an enemy flash for a moment', () => {
+  const game = quietGame();
+  const enemy = fighter(game);
+  damage(game, enemy, 1);
+  expect(enemy.flash).toBe(1);
+  play(game, 0.2);
+  expect(enemy.flash).toBe(0);
+});

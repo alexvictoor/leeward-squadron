@@ -12,7 +12,7 @@ import { SECTORS } from './sectors';
 import { type Command, type Game } from './state';
 import { stepShell } from './shells';
 import { stepShip } from './ships';
-import type { Thing } from './things';
+import { isEnemy, type Thing } from './things';
 import { moveWingmen } from './wingmen';
 
 const CRUISE_SPEED = 82;
@@ -80,6 +80,7 @@ export function update(game: Game, dt: number, command: Command) {
 }
 
 function stepThing(game: Game, thing: Thing, dt: number) {
+  if (isEnemy(thing)) thing.flash = Math.max(0, thing.flash - dt * 12);
   if (thing === game.run.boss) {
     thing.t += dt;
     return stepBoss(game, thing, dt);
