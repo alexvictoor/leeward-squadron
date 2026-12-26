@@ -4,6 +4,7 @@ import { clamp, lerp } from '../math';
 const DEGREES = 180 / Math.PI;
 /** Time in which the centre follows the hand, after take-off. */
 const SETTLE_SECONDS = 0.35;
+const PATIENCE_SECONDS = 1.5;
 /* In degrees: what is ignored, and what gives full stick */
 const DEAD_ZONE = 1.2;
 const FULL_LEAN = 22;
@@ -18,6 +19,12 @@ export class Tilt {
   private held: { lean: number; pitch: number } | null = null;
   private centre: { lean: number; pitch: number } | null = null;
   private settling = SETTLE_SECONDS;
+  private waited = 0;
+
+  /** No reading has come for so long that there cannot be a sensor. */
+  get missing() {
+    return !this.held && this.waited > PATIENCE_SECONDS;
+  }
 
   /** Take the way the phone is held now as straight ahead. */
   recenter() {
@@ -37,7 +44,10 @@ export class Tilt {
   /** Stick positions from -1 to 1, or nothing before the first reading. */
   read(dt: number): { x: number; y: number } | null {
     const { held } = this;
-    if (!held) return null;
+    if (!held) {
+      this.waited += dt;
+      return null;
+    }
     const centre = (this.centre ??= { ...held });
     if (this.settling > 0) {
       this.settling -= dt;

@@ -48,3 +48,15 @@ test('light tilt needs smaller movements', () => {
   for (const tilt of [normal, light]) hold(tilt, 0, 45);
   expect(hold(light, 10, 45).x).toBeGreaterThan(hold(normal, 10, 45).x * 1.5);
 });
+
+test('tilt gives up when no motion sensor answers', () => {
+  const silent = new Tilt();
+  expect(silent.read(1)).toBeNull();
+  expect(silent.missing).toBe(false);
+  silent.read(1);
+  expect(silent.missing).toBe(true);
+  const working = new Tilt();
+  hold(working, 0, 45);
+  working.read(5);
+  expect(working.missing).toBe(false);
+});
