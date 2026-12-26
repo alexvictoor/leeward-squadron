@@ -85,3 +85,11 @@ test('the aircraft slows down to fight a ship boss, and bombs load faster', () =
   play(game, 4);
   expect(game.run.bombs).toBe(2);
 });
+
+test('no new wave comes just before the boss', () => {
+  const game = busyGame(0);
+  game.run.distance = SECTOR_LENGTH - 250;
+  play(game, 2.5);
+  expect(game.run.boss).toBeNull();
+  expect(game.things).toHaveLength(0);
+});

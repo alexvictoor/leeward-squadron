@@ -72,6 +72,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] Each flight path starts and ends where it should
 - [x] Ships appear only where there is sea room
 - [x] The boss of the sector appears at the end of it
+- [x] No new wave comes just before the boss
 - [x] Bosses stay in front, sweep from side to side, shoot, and call for help
 - [x] The aircraft slows down for a ship boss, and bombs load faster
 - [x] Destroying the boss clears enemy fire and leads to the next sector
