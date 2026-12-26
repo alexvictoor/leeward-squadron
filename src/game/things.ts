@@ -27,11 +27,17 @@ export interface Aircraft extends Base {
   vz?: number;
   /** Flashes from 1 to 0 after a hit. */
   flash: number;
+  /** Once shot down: seconds since then, speed of the fall, and how fast it spins. */
+  fall?: number;
+  sink: number;
+  spin: number;
 }
 
 export type Enemy = Aircraft;
 export type Thing = Enemy;
 
+/** Shot down, and on its way to the surface. */
+export const goingDown = (e: Enemy) => e.fall !== undefined;
 /** Still fighting: in view, and not already going down. */
-export const alive = (e: Enemy) => !e.gone && e.t >= 0 && e.hp > 0;
+export const alive = (e: Enemy) => !e.gone && e.t >= 0 && !goingDown(e);
 export const isEnemy = (thing: Thing): thing is Enemy => thing.kind === 'aircraft';

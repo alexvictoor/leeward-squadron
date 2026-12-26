@@ -20,3 +20,16 @@ test('destroying an enemy scores, and every ten in a row raise the multiplier', 
   for (let i = 0; i < 200; i++) damage(game, fighter(game), 4);
   expect(multiplier(game)).toBe(10);
 });
+
+test('an enemy that has been shot down cannot be hit again, and falls into the sea', () => {
+  const game = quietGame();
+  const enemy = fighter(game);
+  damage(game, enemy, 4);
+  damage(game, enemy, 4);
+  expect(game.run.score).toBe(100);
+  play(game, 1);
+  expect(enemy.y).toBeLessThan(-5);
+  play(game, 3);
+  expect(game.things).toHaveLength(0);
+  expect(game.events).toContainEqual(expect.objectContaining({ type: 'crashed', land: false }));
+});

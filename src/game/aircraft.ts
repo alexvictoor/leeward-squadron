@@ -1,7 +1,7 @@
 /* Enemy aircraft. */
-import { lerp } from '../math';
+import { damp, lerp } from '../math';
 import type { Path } from './paths';
-import { type Game } from './state';
+import { type Game, surface } from './state';
 import type { Aircraft, AircraftType } from './things';
 
 const TYPES: Record<AircraftType, { hp: number; r: number; score: number }> = {
@@ -12,12 +12,16 @@ const TYPES: Record<AircraftType, { hp: number; r: number; score: number }> = {
 };
 
 export function addAircraft(game: Game, type: AircraftType, path: Path): Aircraft {
-  const aircraft: Aircraft = { kind: 'aircraft', type, ...TYPES[type], path, x: 0, y: 0, z: -999, vx: 0, vy: 0, t: 0, flash: 0 };
+  const aircraft: Aircraft = { kind: 'aircraft', type, ...TYPES[type], path, x: 0, y: 0, z: -999, vx: 0, vy: 0, t: 0, flash: 0, sink: 0, spin: 0 };
   game.things.push(aircraft);
   return aircraft;
 }
 
-export function stepAircraft(_game: Game, e: Aircraft, dt: number) {
+export function stepAircraft(game: Game, e: Aircraft, dt: number) {
+  if (e.fall !== undefined) {
+    fall(game, e, dt);
+    return;
+  }
   e.t += dt;
   const place = e.path(e.t);
   if (!place) {
@@ -33,4 +37,19 @@ export function stepAircraft(_game: Game, e: Aircraft, dt: number) {
     e.vz = lerp(e.vz ?? vz, vz, k);
   }
   Object.assign(e, { x, y, z });
+}
+
+function fall(game: Game, e: Aircraft, dt: number) {
+  e.fall! += dt;
+  e.sink -= 34 * dt;
+  e.vx *= 1 - dt * 0.4;
+  e.vz = damp(e.vz ?? 0, game.run.speed * 0.4, 0.8, dt);
+  e.x += e.vx * dt;
+  e.y += e.sink * dt;
+  e.z += e.vz * dt;
+  const ground = surface(game, e.x, e.z);
+  if (e.y < ground) {
+    game.events.push({ type: 'crashed', x: e.x, y: ground, z: e.z, land: game.islands.groundAt(e.x, e.z) > 0, large: e.r > 5 });
+    e.gone = true;
+  } else if (e.z > 25) e.gone = true;
 }

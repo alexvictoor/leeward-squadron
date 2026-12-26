@@ -88,6 +88,10 @@ export type GameEvent =
   | { type: 'guns' }
   /** A bullet hit the ground or the sea. */
   | { type: 'dirt'; x: number; y: number; z: number; land: boolean }
+  /** An enemy was destroyed. */
+  | { type: 'destroyed'; x: number; y: number; z: number; what: 'small' | 'large' | 'ship' | 'boss' }
+  /** An aircraft that had been shot down reached the ground or the sea. */
+  | { type: 'crashed'; x: number; y: number; z: number; land: boolean; large: boolean }
   /** A bullet hit an enemy. */
   | { type: 'spark'; x: number; y: number; z: number; ship: boolean }
   /** The player was hit. */
