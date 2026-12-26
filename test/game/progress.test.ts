@@ -1,0 +1,27 @@
+import { expect, test } from 'vitest';
+import { begin } from '../../src/game/update';
+import { play, quietGame } from './helpers';
+
+/** A run without the quiet: waves arrive as they would for a player who cannot be hurt. */
+function busyGame(sector: number, seed = 5) {
+  const game = quietGame(seed);
+  begin(game, sector);
+  game.run.safe = Infinity;
+  return game;
+}
+
+test('waves arrive one after another, and later ones join in as the sector goes on', () => {
+  const types = (seconds: number) => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 8; seed++) {
+      const game = busyGame(0, seed);
+      for (let s = 0; s < seconds * 2; s++) {
+        play(game, 0.5);
+        for (const t of game.things) if ('type' in t) seen.add(t.type);
+      }
+    }
+    return seen;
+  };
+  expect([...types(4)]).toEqual(['zero']);
+  expect([...types(40)]).toEqual(expect.arrayContaining(['zero', 'green', 'destroyer', 'bomber']));
+});

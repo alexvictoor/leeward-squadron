@@ -3,6 +3,7 @@ import { stepAircraft } from './aircraft';
 import { loadBombs, stepBomb } from './bombs';
 import { moveRounds, moveTracers } from './bullets';
 import { stepCrate } from './crates';
+import { direct } from './director';
 import { findTarget, fireGuns } from './guns';
 import { fly, goDown, restoreRoll } from './player';
 import { SECTORS } from './sectors';
@@ -46,6 +47,7 @@ export function update(game: Game, dt: number, command: Command) {
   const { run } = game;
   if (run.mode === 'pause') return;
   game.time += dt;
+  if (run.mode === 'play') direct(game, dt);
   game.islands.update(dt, run.speed, SECTORS[run.stage]);
   if (run.mode === 'dying') goDown(game, dt);
   else fly(game, dt, command);

@@ -1,0 +1,23 @@
+/* Decides what comes next in a sector. */
+import { usefulItem } from './crates';
+import { difficulty } from './scoring';
+import { SECTORS } from './sectors';
+import type { Game } from './state';
+import { launchWave } from './waves';
+
+/** Length of a sector. Another kind of wave joins in after every stretch. */
+export const SECTOR_LENGTH = 5600;
+const STRETCH = 330;
+
+export function direct(game: Game, dt: number) {
+  const { run, random } = game;
+  run.distance += run.speed * dt;
+  run.wave -= dt;
+  const left = SECTOR_LENGTH - run.distance;
+  if (run.wave > 0 || left < 260) return;
+  const { waves } = SECTORS[run.stage];
+  const known = Math.floor(run.distance / STRETCH) + 1;
+  const wave = waves[Math.min(Math.floor(random() * waves.length), known)];
+  const drop = random() < 0.5 ? usefulItem(game) : run.power < 2 ? 'gun' : null;
+  run.wave = launchWave(game, wave, drop) / Math.min(difficulty(game), 1.9);
+}

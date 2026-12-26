@@ -1,5 +1,6 @@
 /* The four sectors: their rules, their islands and their weather. */
 import type { IslandKind } from '../land/island';
+import type { Wave } from './waves';
 
 export type BossType = 'flyingboat' | 'carrier' | 'battleship';
 
@@ -10,6 +11,8 @@ export interface Sector {
   kinds: readonly IslandKind[];
   gap: readonly [number, number];
   boss: BossType;
+  /** Waves in the order in which they join in. */
+  waves: readonly Wave[];
   /** Root note of the music. */
   key: number;
   look: Look;
@@ -39,6 +42,7 @@ export const SECTORS: readonly Sector[] = [
     kinds: ['atoll', 'islets', 'twin', 'volcano'],
     gap: [60, 190],
     boss: 'flyingboat',
+    waves: ['vee', 'tail', 'vee', 'swoop', 'line', 'ship', 'turn', 'bomber'],
     key: 45,
     look: {
       deep: '#04395f', shallow: '#1fc7bd', skyTop: '#2f78c8', skyLow: '#b4d8ec',
@@ -52,6 +56,7 @@ export const SECTORS: readonly Sector[] = [
     kinds: ['volcano', 'range', 'range', 'twin'],
     gap: [0, 90],
     boss: 'carrier',
+    waves: ['swoop', 'tail', 'turn', 'ship', 'vee', 'bomber', 'ace'],
     key: 43,
     look: {
       deep: '#0b3a45', shallow: '#3fae9c', skyTop: '#7fa3ad', skyLow: '#d3dcd6',
@@ -65,6 +70,7 @@ export const SECTORS: readonly Sector[] = [
     kinds: ['range', 'islets', 'volcano'],
     gap: [160, 330],
     boss: 'flyingboat',
+    waves: ['pincer', 'line', 'turn', 'ace', 'bomber', 'ship', 'tail'],
     key: 40,
     look: {
       deep: '#0c2530', shallow: '#3b8580', skyTop: '#3c4d5a', skyLow: '#8798a0',
@@ -78,6 +84,7 @@ export const SECTORS: readonly Sector[] = [
     kinds: ['twin', 'range', 'volcano', 'atoll'],
     gap: [60, 190],
     boss: 'battleship',
+    waves: ['pincer', 'tail', 'turn', 'ship', 'ship', 'ace', 'bomber', 'line'],
     key: 41,
     look: {
       deep: '#14407f', shallow: '#3f9fb5', skyTop: '#4a63b0', skyLow: '#dfa098',
