@@ -13,6 +13,8 @@ const wrap = (degrees: number) => ((((degrees + 540) % 360) + 360) % 360) - 180;
 const beyondDeadZone = (degrees: number) => Math.sign(degrees) * Math.max(0, Math.abs(degrees) - DEAD_ZONE);
 
 export class Tilt {
+  /** Steer with smaller movements. */
+  light = false;
   private held: { lean: number; pitch: number } | null = null;
   private centre: { lean: number; pitch: number } | null = null;
   private settling = SETTLE_SECONDS;
@@ -42,7 +44,8 @@ export class Tilt {
       centre.lean = lerp(centre.lean, held.lean, 0.2);
       centre.pitch += wrap(held.pitch - centre.pitch) * 0.2;
     }
-    const stick = (degrees: number, full: number) => clamp(beyondDeadZone(wrap(degrees)) / full, -1, 1) + 0;
+    const gain = this.light ? 1.6 : 1;
+    const stick = (degrees: number, full: number) => clamp(beyondDeadZone(wrap(degrees) * gain) / full, -1, 1) + 0;
     return { x: stick(held.lean - centre.lean, FULL_LEAN), y: stick(held.pitch - centre.pitch, FULL_PITCH) };
   }
 }

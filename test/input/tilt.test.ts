@@ -41,3 +41,10 @@ test('leaning and tipping the phone steer the same way whichever way round it is
     expect(hold(tilt, 0, 20, angle).y, `${angle}`).toBe(-1);
   }
 });
+
+test('light tilt needs smaller movements', () => {
+  const normal = new Tilt(), light = new Tilt();
+  light.light = true;
+  for (const tilt of [normal, light]) hold(tilt, 0, 45);
+  expect(hold(light, 10, 45).x).toBeGreaterThan(hold(normal, 10, 45).x * 1.5);
+});
