@@ -1,4 +1,5 @@
 /* Enemy aircraft. */
+import { lerp } from '../math';
 import type { Path } from './paths';
 import { type Game } from './state';
 import type { Aircraft, AircraftType } from './things';
@@ -11,7 +12,7 @@ const TYPES: Record<AircraftType, { hp: number; r: number; score: number }> = {
 };
 
 export function addAircraft(game: Game, type: AircraftType, path: Path): Aircraft {
-  const aircraft: Aircraft = { kind: 'aircraft', type, ...TYPES[type], path, x: 0, y: 0, z: -999, t: 0, flash: 0 };
+  const aircraft: Aircraft = { kind: 'aircraft', type, ...TYPES[type], path, x: 0, y: 0, z: -999, vx: 0, vy: 0, t: 0, flash: 0 };
   game.things.push(aircraft);
   return aircraft;
 }
@@ -23,5 +24,13 @@ export function stepAircraft(_game: Game, e: Aircraft, dt: number) {
     e.gone = true;
     return;
   }
-  [e.x, e.y, e.z] = place;
+  const [x, y, z] = place;
+  /* A jump means that it has only just appeared, so it says nothing about speed */
+  if (Math.abs(z - e.z) < 60) {
+    const k = Math.min(1, dt * 14), vz = (z - e.z) / dt;
+    e.vx = lerp(e.vx, (x - e.x) / dt, k);
+    e.vy = lerp(e.vy, (y - e.y) / dt, k);
+    e.vz = lerp(e.vz ?? vz, vz, k);
+  }
+  Object.assign(e, { x, y, z });
 }

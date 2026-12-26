@@ -52,3 +52,17 @@ test('bullets stop at the sea and at the ground', () => {
   expect(game.tracers).toHaveLength(0);
   expect(game.events.filter((e) => e.type === 'dirt').map((e) => e.land)).toEqual([false, true]);
 });
+
+test('guns lead a target near the line of fire, even when it crosses', () => {
+  const game = quietGame();
+  const enemy = addAircraft(game, 'zero', (t) => [-14 + t * 20, game.plane.y + 4, -150]);
+  play(game, 1.5, { fire: true });
+  expect(enemy.hp).toBeLessThanOrEqual(0);
+});
+
+test('guns ignore a target far from the line of fire', () => {
+  const game = quietGame();
+  parked(game, -100, 34);
+  play(game, 0.5, { fire: true });
+  expect(game.target).toBeNull();
+});

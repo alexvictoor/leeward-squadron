@@ -21,6 +21,10 @@ export interface Aircraft extends Base {
   r: number;
   score: number;
   path: Path;
+  /** Speed, measured from the path. `vz` is unknown until it has moved. */
+  vx: number;
+  vy: number;
+  vz?: number;
   /** Flashes from 1 to 0 after a hit. */
   flash: number;
 }

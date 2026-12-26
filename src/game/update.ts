@@ -1,7 +1,7 @@
 /* The course of a run, one frame at a time. */
 import { stepAircraft } from './aircraft';
 import { moveRounds, moveTracers } from './bullets';
-import { fireGuns } from './guns';
+import { findTarget, fireGuns } from './guns';
 import { fly, goDown, restoreRoll } from './player';
 import { SECTORS } from './sectors';
 import { type Command, type Game } from './state';
@@ -12,6 +12,7 @@ export function begin(game: Game, sector: number) {
     mode: 'play', distance: 0, score: 0, chain: 0, armor: 5, power: 1, bombs: 3, stunt: 100, roll: 0, safe: 2, wave: 2,
   });
   game.things.length = game.rounds.length = game.tracers.length = 0;
+  game.target = null;
   Object.assign(game.plane, { vx: 0, vy: 0, fall: undefined });
   enter(game, sector);
 }
@@ -43,6 +44,7 @@ export function update(game: Game, dt: number, command: Command) {
   else fly(game, dt, command);
   run.safe = Math.max(0, run.safe - dt);
   restoreRoll(game, dt);
+  findTarget(game);
   fireGuns(game, dt, command);
   moveTracers(game, dt);
   moveThings(game, dt);
