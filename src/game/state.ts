@@ -61,6 +61,9 @@ export interface Game {
   random: Random;
 }
 
+/** Height of whatever is under a point: land, or the surface of the sea. */
+export const surface = (game: Game, x: number, z: number) => SEA + Math.max(game.islands.groundAt(x, z), 0);
+
 export function createGame({ random, islands, best = 0 }: { random: Random; islands: Archipelago; best?: number }): Game {
   return {
     run: {

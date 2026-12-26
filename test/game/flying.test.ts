@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { play, quietGame } from './helpers';
+import { mountainAhead, play, quietGame } from './helpers';
 
 test('the aircraft goes where the stick points and stays inside its limits', () => {
   const game = quietGame();
@@ -11,4 +11,13 @@ test('the aircraft goes where the stick points and stays inside its limits', () 
   expect(plane).toMatchObject({ x: area.X, y: area.HIGH });
   play(game, 6, { x: -1, y: -1 });
   expect(plane).toMatchObject({ x: -area.X, y: area.LOW });
+});
+
+test('rising ground ahead pushes the aircraft up', () => {
+  const game = quietGame();
+  game.plane.y = -46;
+  mountainAhead(game, 60, 40);
+  play(game, 0.4);
+  expect(game.plane.y).toBeGreaterThan(-40);
+  expect(game.run.armor).toBe(5);
 });

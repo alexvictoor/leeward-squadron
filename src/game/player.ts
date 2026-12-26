@@ -1,8 +1,9 @@
 /* The player's aircraft. */
 import { clamp, damp } from '../math';
-import type { Command, Game } from './state';
+import { type Command, type Game, SEA, surface } from './state';
 
-export function fly({ plane, area }: Game, dt: number, stick: Command) {
+export function fly(game: Game, dt: number, stick: Command) {
+  const { plane, area } = game;
   plane.vx = damp(plane.vx, stick.x * 52, 6.5, dt);
   plane.vy = damp(plane.vy, stick.y * 40, 6.5, dt);
   plane.x += plane.vx * dt;
@@ -12,4 +13,11 @@ export function fly({ plane, area }: Game, dt: number, stick: Command) {
   if (y !== plane.y) plane.vy *= 0.4;
   plane.x = x;
   plane.y = y;
+  followGround(game, dt);
+}
+
+function followGround(game: Game, dt: number) {
+  const { plane } = game;
+  const ahead = Math.max(surface(game, plane.x, -14), surface(game, plane.x, -28));
+  if (ahead > SEA + 1 && plane.y < ahead + 7) plane.y += Math.min(ahead + 7 - plane.y, 24 * dt);
 }
