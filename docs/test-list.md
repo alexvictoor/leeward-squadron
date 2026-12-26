@@ -6,10 +6,10 @@ Add new behaviours here first, and tick each one in the commit that makes it pas
 
 ## Offline copy
 
-- [ ] Every published file is kept, and the page itself is kept under the address people open
-- [ ] The offline script and licence texts are left out
-- [ ] Changing any file gives a new version, and unchanged files keep the version
-- [ ] Old copies of this game are deleted, and copies of other games are left alone
+- [x] Every published file is kept, and the page itself is kept under the address people open
+- [x] The offline script and licence texts are left out
+- [x] Changing any file gives a new version, and unchanged files keep the version
+- [x] Old copies of this game are deleted, and copies of other games are left alone
 
 ## Landscape
 
