@@ -1,5 +1,5 @@
 /* Enemy aircraft. */
-import { between, damp, lerp } from '../math';
+import { between, clamp, damp, lerp } from '../math';
 import { fan } from './gunnery';
 import type { Path } from './paths';
 import { hurt } from './player';
@@ -14,11 +14,13 @@ const TYPES: Record<AircraftType, { hp: number; r: number; score: number }> = {
   bomber: { hp: 52, r: 7, score: 800 },
 };
 
+const UNPLACED = -999;
+
 export function addAircraft(game: Game, type: AircraftType, path: Path, { delay = 0, team }: { delay?: number; team?: Team } = {}): Aircraft {
   const aircraft: Aircraft = {
     kind: 'aircraft', type, ...TYPES[type], path, team,
-    x: 0, y: 0, z: -999, vx: 0, vy: 0, t: -delay, flash: 0, sink: 0, spin: 0,
-    chase: { x: 0, y: 0 }, reload: between(game.random, 0.3, 1.2), bursts: 0,
+    x: 0, y: 0, z: UNPLACED, vx: 0, vy: 0, t: -delay, flash: 0, sink: 0, spin: 0,
+    yaw: 0, pitch: 0, bank: 0, chase: { x: 0, y: 0 }, reload: between(game.random, 0.3, 1.2), bursts: 0,
   };
   if (team) {
     team.size++;
@@ -53,6 +55,7 @@ export function stepAircraft(game: Game, e: Aircraft, dt: number) {
     height += chase.y * 0.8;
   }
   const y = Math.max(height, surface(game, x, z) + 7, surface(game, x, z + 25) + 6);
+  const first = e.z === UNPLACED;
   /* A jump means that it has only just appeared, so it says nothing about speed */
   if (Math.abs(z - e.z) < 60) {
     const k = Math.min(1, dt * 14), vz = (z - e.z) / dt;
@@ -61,8 +64,19 @@ export function stepAircraft(game: Game, e: Aircraft, dt: number) {
     e.vz = lerp(e.vz ?? vz, vz, k);
   }
   Object.assign(e, { x, y, z });
+  pointNose(e, first, dt);
   if (game.run.mode === 'play') shoot(game, e, dt);
   collide(game, e);
+}
+
+/** The nose follows the way through the air, which itself moves past at the player's speed. */
+function pointNose(e: Aircraft, first: boolean, dt: number) {
+  const wx = e.vx, wz = (e.vz ?? -20) - 82;
+  const heading = Math.atan2(-wx, -wz);
+  const turn = Math.atan2(Math.sin(heading - e.yaw), Math.cos(heading - e.yaw));
+  e.yaw = first ? heading : e.yaw + turn * Math.min(1, dt * 8);
+  e.pitch = damp(e.pitch, Math.atan2(e.vy, Math.hypot(wx, wz)), 6, dt);
+  e.bank = damp(e.bank, clamp(turn * 6 - wx * 0.006 * Math.cos(e.yaw), -1.25, 1.25), 5, dt);
 }
 
 function shoot(game: Game, e: Aircraft, dt: number) {

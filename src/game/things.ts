@@ -32,6 +32,10 @@ export interface Aircraft extends Base {
   score: number;
   path: Path;
   team?: Team;
+  /** Direction of the nose, and lean to the side. */
+  yaw: number;
+  pitch: number;
+  bank: number;
   /** Speed, measured from the path. `vz` is unknown until it has moved. */
   vx: number;
   vy: number;

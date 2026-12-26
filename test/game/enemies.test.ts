@@ -41,3 +41,15 @@ test('an ace follows the player around and fires quick pairs', () => {
   expect(chase(-30).ace.x).toBeLessThan(-10);
   expect(chase(0).ace.bursts).toBeGreaterThan(3);
 });
+
+test('the nose points along the way through the air, and aircraft bank into turns', () => {
+  const game = quietGame();
+  const incoming = addAircraft(game, 'zero', (t) => [0, 0, -460 + t * 110]);
+  const crossing = addAircraft(game, 'zero', (t) => [-100 + t * 90, 0, -300]);
+  play(game, 1);
+  /* Turned right round, towards the player */
+  expect(Math.abs(incoming.yaw)).toBeCloseTo(Math.PI, 1);
+  /* Flying to the right while keeping up with the player */
+  expect(crossing.yaw).toBeLessThan(-0.5);
+  expect(crossing.yaw).toBeGreaterThan(-1.2);
+});
