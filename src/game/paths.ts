@@ -45,3 +45,14 @@ export const dive = (x: number, y: number, ahead: number, seconds: number, phase
     lerp(36, -ahead, arrived) - leaving * 40,
   ];
 };
+
+/** Lets the player catch up, stays in front for a while, then climbs away. */
+export const heavy = (x: number, y: number, seconds: number): Path => (t) => {
+  const leaving = Math.max(0, t - seconds);
+  if (leaving > 3.2) return null;
+  return [
+    x + Math.sin(t * 0.5) * 12,
+    y + Math.sin(t * 0.7) * 4 + leaving * leaving * 14,
+    -125 - 330 * Math.exp(-t * 0.9) - leaving * 25,
+  ];
+};
