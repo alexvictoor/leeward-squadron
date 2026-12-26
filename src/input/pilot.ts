@@ -10,6 +10,8 @@ const STEERING_KEY = /^Arrow|^Key[WASD]$/;
 export class Pilot {
   /** Up means down, as with a real stick. */
   inverted = false;
+  /** The mouse button is down. */
+  trigger = false;
   /** What the player used last. */
   steering: Steering = 'keys';
   /** Where the aircraft should go, when it is not steered by keys. */
@@ -29,6 +31,12 @@ export class Pilot {
 
   release(key: string) {
     this.keys.delete(key);
+  }
+
+  /** Forget everything that is held down. */
+  letGo() {
+    this.keys.clear();
+    this.trigger = false;
   }
 
   /** Aim at a place in the picture, from 0 to 1 across and down. */
@@ -54,7 +62,8 @@ export class Pilot {
 
   command(plane: Plane): Command {
     const { x, y } = this.steering === 'keys' ? this.fromKeys() : this.towardsTarget(plane);
-    return { x, y, fire: false };
+    const automatic = this.steering === 'touch';
+    return { x, y, fire: automatic || this.trigger || this.keys.has('Space') };
   }
 
   private fromKeys() {

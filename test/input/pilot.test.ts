@@ -57,3 +57,16 @@ test('pitch can be inverted for keys, mouse and dragging', () => {
   pilot.drag(0, -39, 390);
   expect(pilot.target.y).toBeCloseTo(-28.8);
 });
+
+test('guns fire on Space or a mouse button, and by themselves on a phone', () => {
+  const pilot = holding('Space');
+  expect(pilot.command(plane()).fire).toBe(true);
+  pilot.release('Space');
+  expect(pilot.command(plane()).fire).toBe(false);
+  pilot.trigger = true;
+  expect(pilot.command(plane()).fire).toBe(true);
+  pilot.letGo();
+  expect(pilot.command(plane()).fire).toBe(false);
+  pilot.grab(plane());
+  expect(pilot.command(plane()).fire).toBe(true);
+});
