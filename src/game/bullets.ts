@@ -19,7 +19,14 @@ function advance<B extends Bullet>(bullets: B[], dt: number, spent: (bullet: B) 
 }
 
 export function moveTracers(game: Game, dt: number) {
-  advance(game.tracers, dt, (tracer) => tracer.z < HORIZON - 30 || hitsEnemy(game, tracer, dt));
+  advance(game.tracers, dt, (tracer) => tracer.z < HORIZON - 30 || hitsEnemy(game, tracer, dt) || hitsGround(game, tracer));
+}
+
+function hitsGround({ islands, events }: Game, { x, y, z }: Bullet): boolean {
+  const ground = islands.groundAt(x, z);
+  if (y >= SEA + Math.max(ground, 0)) return false;
+  events.push({ type: 'dirt', x, y, z, land: ground > 0 });
+  return true;
 }
 
 function hitsEnemy(game: Game, tracer: Bullet, dt: number): boolean {

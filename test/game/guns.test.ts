@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { addAircraft } from '../../src/game/aircraft';
 import { type Game, IDLE } from '../../src/game/state';
 import { update } from '../../src/game/update';
-import { play, quietGame } from './helpers';
+import { mountainAhead, play, quietGame } from './helpers';
 
 test('guns fire at a steady rate while the trigger is held, with more barrels at higher power', () => {
   const shotsIn = (seconds: number, power: number) => {
@@ -30,4 +30,25 @@ test('a bullet that crosses a fighter between two frames still hits it', () => {
   update(game, 0.05, IDLE);
   expect(enemy.hp).toBe(3);
   expect(game.tracers).toHaveLength(0);
+});
+
+test('a bullet that passes beside a fighter misses', () => {
+  const game = quietGame();
+  const enemy = parked(game, -100, 6);
+  play(game, 1 / 60);
+  game.tracers.push(bullet(-60));
+  play(game, 0.3);
+  expect(enemy.hp).toBe(4);
+});
+
+test('bullets stop at the sea and at the ground', () => {
+  const game = quietGame();
+  game.tracers.push({ ...bullet(-3), vy: -400 });
+  play(game, 0.2);
+  expect(game.tracers).toHaveLength(0);
+  mountainAhead(game, 250, 70);
+  game.tracers.push(bullet(-3));
+  play(game, 0.7);
+  expect(game.tracers).toHaveLength(0);
+  expect(game.events.filter((e) => e.type === 'dirt').map((e) => e.land)).toEqual([false, true]);
 });

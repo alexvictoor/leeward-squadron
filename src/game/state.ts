@@ -86,6 +86,8 @@ export type GameEvent =
   | { type: 'rolled' }
   /** The player's guns fired. */
   | { type: 'guns' }
+  /** A bullet hit the ground or the sea. */
+  | { type: 'dirt'; x: number; y: number; z: number; land: boolean }
   /** A bullet hit an enemy. */
   | { type: 'spark'; x: number; y: number; z: number; ship: boolean }
   /** The player was hit. */
