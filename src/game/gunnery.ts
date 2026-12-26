@@ -1,5 +1,5 @@
 /* How enemies shoot. */
-import { between, clamp } from '../math';
+import { between, clamp, TAU } from '../math';
 import type { Game, Round } from './state';
 
 export type Point = readonly [x: number, y: number, z: number];
@@ -25,5 +25,19 @@ export function fan(
   for (let i = 0; i < rounds; i++) {
     const angle = towards + (i - (rounds - 1) / 2) * spread;
     add(game, { x, y, z, vx: Math.sin(angle) * level, vy: (dy / length) * speed, vz: Math.cos(angle) * level, size });
+  }
+}
+
+/** Rounds that open into a ring around where the player is now. */
+export function ring(
+  game: Game,
+  [x, y, z]: Point,
+  { rounds, radius, speed, turn }: { rounds: number; radius: number; speed: number; turn: number },
+) {
+  const { plane } = game, dz = Math.max(-z, 20), time = Math.hypot(plane.x - x, plane.y - y, dz) / speed;
+  for (let i = 0; i < rounds; i++) {
+    const angle = (i / rounds) * TAU + turn;
+    const vx = (plane.x + Math.cos(angle) * radius - x) / time, vy = (plane.y + Math.sin(angle) * radius - y) / time;
+    add(game, { x, y, z, vx, vy, vz: dz / time, size: 1.8 });
   }
 }

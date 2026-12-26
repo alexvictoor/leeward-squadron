@@ -25,3 +25,26 @@ test('a boss comes close, stays in front, and sweeps from side to side', () => {
     expect(Math.min(...seen), type).toBeLessThan(-10);
   }
 });
+
+test('every boss shoots, more often in later tours, and ship bosses also send shells', () => {
+  const fire = (type: BossType, loop: number) => {
+    const { game } = meet(type);
+    game.run.loop = loop;
+    let rounds = 0, shells = 0;
+    const known = new Set<object>();
+    for (let i = 0; i < 20 * 60; i++) {
+      play(game, 1 / 60);
+      for (const item of [...game.rounds, ...game.things.filter((t) => t.kind === 'shell')]) {
+        if (known.has(item)) continue;
+        known.add(item);
+        if ('kind' in item) shells++;
+        else rounds++;
+      }
+    }
+    return { rounds, shells };
+  };
+  expect(fire('flyingboat', 0).rounds).toBeGreaterThan(40);
+  expect(fire('flyingboat', 2).rounds).toBeGreaterThan(fire('flyingboat', 0).rounds);
+  expect(fire('carrier', 0).shells).toBeGreaterThan(0);
+  expect(fire('battleship', 0).shells).toBeGreaterThan(fire('carrier', 0).shells);
+});

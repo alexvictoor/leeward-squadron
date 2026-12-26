@@ -1,11 +1,13 @@
 /* The boss at the end of each sector. */
-import { clamp, damp } from '../math';
+import { between, clamp, damp } from '../math';
 import { addAircraft } from './aircraft';
+import { fan, ring } from './gunnery';
 import { difficulty } from './scoring';
 import type { BossType } from './sectors';
-import { addShip } from './ships';
+import { addShell } from './shells';
+import { addShip, gunPlace, HULLS } from './ships';
 import type { Game } from './state';
-import type { Aircraft, Enemy, Ship } from './things';
+import type { Aircraft, BossState, Enemy, Ship } from './things';
 
 export const BOSS_NAMES: Record<BossType, string> = {
   flyingboat: 'Flying boat', carrier: 'Carrier', battleship: 'Battleship',
@@ -35,8 +37,50 @@ function create(game: Game, type: BossType): Enemy {
 }
 
 export function stepBoss(game: Game, boss: Enemy, dt: number) {
-  if (boss.kind === 'ship') sail(game, boss, dt);
-  else hover(game, boss, dt);
+  boss.reload -= dt;
+  if (boss.kind === 'ship') {
+    sail(game, boss, dt);
+    if (boss.reload <= 0 && boss.t > 4) broadside(game, boss, boss.boss!);
+  } else {
+    hover(game, boss, dt);
+    if (boss.reload <= 0 && boss.t > 3) turrets(game, boss, boss.boss!);
+  }
+}
+
+/** Below half its strength, a boss shoots more. */
+const enraged = (boss: Enemy) => boss.hp < boss.boss!.full / 2;
+
+/* Three bursts straight ahead, a ring, then two crossing pairs, over and over */
+function turrets(game: Game, boat: Aircraft, state: BossState) {
+  const hard = difficulty(game), angry = enraged(boat), { x, y, z } = boat;
+  const turn = ++state.bursts % 6;
+  if (turn < 3) {
+    fan(game, [x, y + 4, z + 12], { rounds: angry ? 5 : 3, spread: 0.1, speed: 82 + hard * 6 });
+    boat.reload = 0.5 / Math.sqrt(hard);
+  } else if (turn === 3) {
+    ring(game, [x, y, z + 6], { rounds: 14, radius: 11, speed: 66, turn: boat.t });
+    boat.reload = 1.1;
+  } else {
+    for (const side of [-1, 1]) fan(game, [x + side * 13, y + 2, z], { rounds: 3, spread: 0.07, speed: 92, size: 1.6 });
+    boat.reload = (angry ? 0.75 : 1.25) / Math.sqrt(hard);
+  }
+}
+
+/* Two guns at a time, working along the ship */
+function broadside(game: Game, ship: Ship, state: BossState) {
+  const { plane, random, events } = game, { guns } = HULLS[ship.type];
+  const hard = difficulty(game), angry = enraged(ship), n = ++state.bursts;
+  for (const index of [n, n * 3 + 4]) {
+    const from = gunPlace(ship, guns[index % guns.length]);
+    if (n % 5 === 4) ring(game, from, { rounds: 12, radius: 10, speed: 78, turn: ship.t });
+    else fan(game, from, { rounds: angry ? 4 : 3, spread: 0.06, speed: 88 + hard * 6 });
+    events.push({ type: 'muzzle', x: from[0], y: from[1], z: from[2] });
+  }
+  if (ship.type === 'battleship' && n % 3 === 0)
+    for (let i = 0; i < (angry ? 3 : 2); i++)
+      addShell(game, plane.x + between(random, -14, 14), plane.y + between(random, -10, 10), i * 0.16);
+  if (ship.type === 'carrier' && n % 4 === 0) addShell(game, plane.x, plane.y, 0);
+  ship.reload = (angry ? 0.6 : 0.9) / Math.sqrt(hard);
 }
 
 function hover({ area }: Game, boat: Aircraft, dt: number) {
