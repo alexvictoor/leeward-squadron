@@ -117,11 +117,13 @@ export type GameEvent =
   /** A shell burst. */
   | { type: 'burst'; x: number; y: number; z: number }
   /** An enemy was destroyed. */
-  | { type: 'destroyed'; x: number; y: number; z: number; what: 'small' | 'large' | 'ship' | 'boss' }
+  | { type: 'destroyed'; x: number; y: number; z: number; ship: boolean; size: 'small' | 'large' | 'boss' }
   /** An aircraft that had been shot down reached the ground or the sea. */
   | { type: 'crashed'; x: number; y: number; z: number; land: boolean; large: boolean }
   /** A bullet hit an enemy. */
   | { type: 'spark'; x: number; y: number; z: number; ship: boolean }
+  /** The player flew into a mountain. */
+  | { type: 'scraped'; x: number; y: number }
   /** The player was hit. */
   | { type: 'hurt' }
   /** The player was shot down. */

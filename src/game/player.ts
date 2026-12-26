@@ -31,7 +31,9 @@ function followGround(game: Game, dt: number) {
   if (ahead > SEA + 1 && plane.y < ahead + 7) plane.y += Math.min(ahead + 7 - plane.y, lift * dt);
   const floor = surface(game, plane.x, 0) + 2.2;
   if (plane.y >= floor) return;
+  const { armor } = game.run;
   hurt(game);
+  if (game.run.armor < armor) game.events.push({ type: 'scraped', x: plane.x, y: floor });
   plane.y = floor;
   plane.vy = Math.max(plane.vy, 22);
 }

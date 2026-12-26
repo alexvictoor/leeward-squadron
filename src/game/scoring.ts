@@ -23,12 +23,12 @@ function destroy(game: Game, enemy: Enemy) {
   if (enemy.boss) winSector(game);
   if (enemy.kind === 'ship') {
     enemy.sinking = 0;
-    events.push({ type: 'destroyed', x, y, z, what: enemy.boss ? 'boss' : 'ship' });
+    events.push({ type: 'destroyed', x, y, z, ship: true, size: enemy.boss ? 'boss' : 'large' });
     if (!enemy.boss && random() < 0.6) addCrate(game, usefulItem(game), x, game.plane.y, -190);
     return;
   }
   if (enemy.team) scoreTeam(game, enemy, enemy.team);
-  events.push({ type: 'destroyed', x, y, z, what: enemy.boss ? 'boss' : enemy.r > 4 ? 'large' : 'small' });
+  events.push({ type: 'destroyed', x, y, z, ship: false, size: enemy.boss ? 'boss' : enemy.r > 4 ? 'large' : 'small' });
   enemy.fall = 0;
   enemy.sink = 2;
   enemy.spin = between(random, 2, 6) * (random() < 0.5 ? 1 : -1);

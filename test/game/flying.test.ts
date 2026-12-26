@@ -31,6 +31,7 @@ test('flying into a mountain costs armor and throws the aircraft clear', () => {
   expect(game.run.armor).toBe(4);
   expect(game.plane.y).toBeGreaterThan(-60 + game.islands.groundAt(0, 0));
   expect(game.plane.vy).toBeGreaterThan(20);
+  expect(game.events).toContainEqual(expect.objectContaining({ type: 'scraped' }));
 });
 
 test('before a run and after losing, the aircraft flies by itself over any mountain', () => {
