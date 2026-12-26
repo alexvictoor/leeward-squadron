@@ -21,3 +21,13 @@ test('rising ground ahead pushes the aircraft up', () => {
   expect(game.plane.y).toBeGreaterThan(-40);
   expect(game.run.armor).toBe(5);
 });
+
+test('flying into a mountain costs armor and throws the aircraft clear', () => {
+  const game = quietGame();
+  game.plane.y = -46;
+  mountainAhead(game, 0, 60);
+  play(game, 1 / 60);
+  expect(game.run.armor).toBe(4);
+  expect(game.plane.y).toBeGreaterThan(-60 + game.islands.groundAt(0, 0));
+  expect(game.plane.vy).toBeGreaterThan(20);
+});

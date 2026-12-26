@@ -20,4 +20,14 @@ function followGround(game: Game, dt: number) {
   const { plane } = game;
   const ahead = Math.max(surface(game, plane.x, -14), surface(game, plane.x, -28));
   if (ahead > SEA + 1 && plane.y < ahead + 7) plane.y += Math.min(ahead + 7 - plane.y, 24 * dt);
+  const floor = surface(game, plane.x, 0) + 2.2;
+  if (plane.y >= floor) return;
+  hurt(game);
+  plane.y = floor;
+  plane.vy = Math.max(plane.vy, 22);
+}
+
+/** Take one hit. */
+export function hurt({ run }: Game) {
+  run.armor--;
 }
