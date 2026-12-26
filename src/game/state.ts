@@ -29,6 +29,8 @@ export interface Run {
   /** Counts down from 1 to 0 during a barrel roll, which turns towards `rollDir`. */
   roll: number;
   rollDir: 1 | -1;
+  /** Seconds left of the fall after the last hit. */
+  over: number;
   /** Seconds before the next wave. */
   wave: number;
   /** Seconds during which nothing can hurt the player. */
@@ -40,6 +42,8 @@ export interface Plane {
   y: number;
   vx: number;
   vy: number;
+  /** Seconds since it was shot down. */
+  fall?: number;
 }
 
 export interface Bullet {
@@ -74,7 +78,13 @@ export interface Area {
 /** Things worth showing or hearing. They are collected in `game.events`, which whoever draws the game empties. */
 export type GameEvent =
   | { type: 'notice'; title: string; detail?: string; seconds?: number }
-  | { type: 'rolled' };
+  | { type: 'rolled' }
+  /** The player was hit. */
+  | { type: 'hurt' }
+  /** The player was shot down. */
+  | { type: 'downed' }
+  /** The run is over, and the best score is up to date. */
+  | { type: 'ended' };
 
 export interface Game {
   events: GameEvent[];
@@ -94,7 +104,7 @@ export function createGame({ random, islands, best = 0 }: { random: Random; isla
     events: [],
     run: {
       mode: 'title', stage: 0, loop: 0, distance: 0, speed: 80, score: 0, best, chain: 0,
-      armor: 5, power: 1, bombs: 3, stunt: 100, roll: 0, rollDir: 1, wave: 0, safe: 0,
+      armor: 5, power: 1, bombs: 3, stunt: 100, roll: 0, rollDir: 1, over: 0, wave: 0, safe: 0,
     },
     plane: { x: 0, y: CENTRE, vx: 0, vy: 0 },
     area: { portrait: false, X: 36, LOW: -46, HIGH: 12 },

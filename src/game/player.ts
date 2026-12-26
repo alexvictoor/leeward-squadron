@@ -28,11 +28,28 @@ function followGround(game: Game, dt: number) {
 }
 
 /** Take one hit. */
-export function hurt({ run }: Game) {
-  if (run.safe > 0 || run.roll > 0) return;
+export function hurt({ run, plane, events }: Game) {
+  if (run.mode !== 'play' || run.safe > 0 || run.roll > 0) return;
   run.armor--;
   run.safe = 1.8;
   run.chain = 0;
+  events.push({ type: 'hurt' });
+  if (run.armor > 0) return;
+  run.mode = 'dying';
+  run.over = 2.6;
+  plane.fall = 0;
+  events.push({ type: 'downed' });
+}
+
+/** Nothing can be done any more but watch the aircraft go down. */
+export function goDown({ run, plane, events }: Game, dt: number) {
+  run.over -= dt;
+  plane.fall! += dt;
+  if (run.over > 0) return;
+  run.mode = 'over';
+  run.best = Math.max(run.best, run.score);
+  plane.fall = undefined;
+  events.push({ type: 'ended' });
 }
 
 const ROLL_COST = 50;
