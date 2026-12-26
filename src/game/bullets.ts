@@ -2,8 +2,9 @@
 import { clamp } from '../math';
 import { hurt } from './player';
 import { damage } from './scoring';
+import { HULLS, hullDistance } from './ships';
 import { type Bullet, type Game, HORIZON, SEA } from './state';
-import { type Aircraft, alive, isEnemy } from './things';
+import { type Aircraft, alive, isEnemy, type Ship } from './things';
 
 /** Move bullets, and drop those for which `spent` says so. Order does not matter, which makes removal cheap. */
 function advance<B extends Bullet>(bullets: B[], dt: number, spent: (bullet: B) => boolean) {
@@ -30,8 +31,19 @@ function hitsGround({ islands, events }: Game, { x, y, z }: Bullet): boolean {
 }
 
 function hitsEnemy(game: Game, tracer: Bullet, dt: number): boolean {
-  for (const thing of game.things) if (isEnemy(thing) && alive(thing) && hitsAircraft(game, tracer, thing, dt)) return true;
+  for (const thing of game.things) {
+    if (!isEnemy(thing) || !alive(thing)) continue;
+    if (thing.kind === 'ship' ? hitsShip(game, tracer, thing) : hitsAircraft(game, tracer, thing, dt)) return true;
+  }
   return false;
+}
+
+function hitsShip(game: Game, { x, y, z }: Bullet, ship: Ship): boolean {
+  const deck = SEA + (7 * HULLS[ship.type].scale) / 1.7;
+  if (y >= deck || hullDistance(ship, x, z) >= 1) return false;
+  damage(game, ship, 1);
+  game.events.push({ type: 'spark', x, y, z, ship: true });
+  return true;
 }
 
 function hitsAircraft(game: Game, tracer: Bullet, e: Aircraft, dt: number): boolean {
