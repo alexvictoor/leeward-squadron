@@ -1,0 +1,32 @@
+import { expect, test } from 'vitest';
+import { Tilt } from '../../src/input/tilt';
+
+const DEG = Math.PI / 180;
+
+/** What the motion sensor reports when the phone is held turned by `angle`, leaning right by `lean` and tipped back by `pitch`. */
+function pose(lean: number, pitch: number, angle = 0) {
+  const right = -Math.sin(lean * DEG), level = Math.cos(lean * DEG);
+  const top = level * Math.sin(pitch * DEG), face = level * Math.cos(pitch * DEG);
+  const cos = Math.cos(angle * DEG), sin = Math.sin(angle * DEG);
+  const x = right * cos + top * sin, y = top * cos - right * sin;
+  return { beta: Math.asin(y) / DEG, gamma: Math.atan2(-x, face) / DEG };
+}
+
+/** Hold a pose for half a second and see how far it steers, from -1 to 1. */
+function hold(tilt: Tilt, lean: number, pitch: number, angle = 0) {
+  let stick = { x: 0, y: 0 };
+  for (let i = 0; i < 30; i++) {
+    tilt.feel(pose(lean, pitch, angle), angle);
+    stick = tilt.read(1 / 60) ?? stick;
+  }
+  return stick;
+}
+
+test('the way the phone is held at take-off is the centre', () => {
+  const tilt = new Tilt();
+  expect(hold(tilt, 3, 45)).toEqual({ x: 0, y: 0 });
+  expect(hold(tilt, 3, 46)).toEqual({ x: 0, y: 0 });
+  tilt.recenter();
+  expect(hold(tilt, -10, 70)).toEqual({ x: 0, y: 0 });
+  expect(hold(tilt, 3, 45).x).toBeGreaterThan(0.3);
+});
