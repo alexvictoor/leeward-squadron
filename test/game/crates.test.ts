@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { addCrate } from '../../src/game/crates';
+import { hurt } from '../../src/game/player';
 import type { Item } from '../../src/game/things';
 import { play, quietGame } from './helpers';
 
@@ -18,5 +19,19 @@ test('each crate has its effect, up to its limit', () => {
   expect(collect('fix', { armor: 4 }).run.armor).toBe(5);
   expect(collect('bomb', { bombs: 1 }).run.bombs).toBe(4);
   expect(collect('bomb', { bombs: 4 }).run.bombs).toBe(5);
-  expect(collect('wing').run.wing).toBe(2);
+  expect(collect('wing').wingmen.every((w) => w.on)).toBe(true);
+});
+
+test('wingmen join in the shooting and leave one at a time when the player is hit', () => {
+  const game = collect('wing');
+  play(game, 3);
+  expect(game.wingmen.map((w) => w.on)).toEqual([true, true]);
+  game.tracers.length = 0;
+  play(game, 0.02, { fire: true });
+  expect(game.tracers).toHaveLength(2 + 4);
+  hurt(game);
+  expect(game.wingmen.filter((w) => w.on)).toHaveLength(1);
+  play(game, 2);
+  hurt(game);
+  expect(game.wingmen.filter((w) => w.on)).toHaveLength(0);
 });

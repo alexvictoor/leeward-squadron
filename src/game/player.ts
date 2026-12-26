@@ -1,6 +1,7 @@
 /* The player's aircraft. */
 import { clamp, damp } from '../math';
 import { CENTRE, type Command, type Game, SEA, surface } from './state';
+import { loseWingman } from './wingmen';
 
 export function fly(game: Game, dt: number, command: Command) {
   const { plane, area, run } = game;
@@ -36,11 +37,13 @@ function followGround(game: Game, dt: number) {
 }
 
 /** Take one hit. */
-export function hurt({ run, plane, events }: Game) {
+export function hurt(game: Game) {
+  const { run, plane, events } = game;
   if (run.mode !== 'play' || run.safe > 0 || run.roll > 0) return;
   run.armor--;
   run.safe = 1.8;
   run.chain = 0;
+  loseWingman(game);
   events.push({ type: 'hurt' });
   if (run.armor > 0) return;
   run.mode = 'dying';

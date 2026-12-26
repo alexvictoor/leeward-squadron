@@ -32,8 +32,7 @@ export interface Run {
   /** Counts down from 1 to 0 during a barrel roll, which turns towards `rollDir`. */
   roll: number;
   rollDir: 1 | -1;
-  /** Wingmen flying along. */
-  wing: number;
+
   /** Seconds before the guns can fire again. */
   reload: number;
   /** Seconds left of the fall after the last hit. */
@@ -51,6 +50,16 @@ export interface Plane {
   vy: number;
   /** Seconds since it was shot down. */
   fall?: number;
+}
+
+export interface Wingman {
+  side: -1 | 1;
+  /** Flying along, as opposed to leaving or away. */
+  on: boolean;
+  x: number;
+  y: number;
+  z: number;
+  bank: number;
 }
 
 export interface Bullet {
@@ -114,6 +123,7 @@ export interface Game {
   run: Run;
   plane: Plane;
   area: Area;
+  wingmen: Wingman[];
   things: Thing[];
   /** The enemy that the guns are led on to. */
   target: Enemy | null;
@@ -133,10 +143,11 @@ export function createGame({ random, islands, best = 0 }: { random: Random; isla
     events: [],
     run: {
       mode: 'title', stage: 0, loop: 0, distance: 0, speed: 80, score: 0, best, chain: 0,
-      armor: 5, power: 1, bombs: 3, stunt: 100, roll: 0, rollDir: 1, wing: 0, reload: 0, over: 0, wave: 0, safe: 0,
+      armor: 5, power: 1, bombs: 3, stunt: 100, roll: 0, rollDir: 1, reload: 0, over: 0, wave: 0, safe: 0,
     },
     plane: { x: 0, y: CENTRE, vx: 0, vy: 0 },
     area: { portrait: false, X: 36, LOW: -46, HIGH: 12 },
+    wingmen: ([-1, 1] as const).map((side) => ({ side, on: false, x: side * 90, y: 0, z: 60, bank: 0 })),
     things: [],
     target: null,
     rounds: [],

@@ -1,5 +1,5 @@
 /* The player's guns. */
-import type { Command, Game } from './state';
+import type { Bullet, Command, Game } from './state';
 import { alive, type Enemy, isEnemy } from './things';
 
 const MUZZLE_SPEED = 380;
@@ -48,13 +48,23 @@ function volley(game: Game) {
   const bank = -plane.vx * 0.02, cos = Math.cos(bank), sin = Math.sin(bank);
   /* Barrels point slightly inwards, unless they spread sideways at `fan` metres per second */
   const shoot = (offset: number, fan = 0) => {
-    if (tracers.length >= MOST_TRACERS) return;
+
     const x = plane.x + offset * cos, y = plane.y - 0.3 + offset * sin;
-    tracers.push({ x, y, z: -3, vx: aim.vx + (fan || -offset * 1.1), vy: aim.vy, vz: -MUZZLE_SPEED });
+    add(tracers, { x, y, z: -3, vx: aim.vx + (fan || -offset * 1.1), vy: aim.vy, vz: -MUZZLE_SPEED });
   };
   for (const side of [1, -1]) {
     for (const offset of BARRELS[run.power - 1]) shoot(side * offset);
     if (run.power >= 3) shoot(side * 2.7, side * 24);
     if (run.power >= 4) shoot(side * 2.9, side * 48);
   }
+  for (const w of game.wingmen) {
+    if (!w.on) continue;
+    /* Wingmen aim from where they are */
+    const vx = target ? aim.vx + ((plane.x - w.x) * MUZZLE_SPEED) / -target.z : aim.vx;
+    for (const side of [1, -1]) add(tracers, { x: w.x + side * 1.2, y: w.y, z: w.z - 2, vx, vy: aim.vy, vz: -MUZZLE_SPEED });
+  }
+}
+
+function add(tracers: Bullet[], bullet: Bullet) {
+  if (tracers.length < MOST_TRACERS) tracers.push(bullet);
 }

@@ -7,14 +7,16 @@ import { fly, goDown, restoreRoll } from './player';
 import { SECTORS } from './sectors';
 import { type Command, type Game } from './state';
 import type { Thing } from './things';
+import { moveWingmen } from './wingmen';
 
 /** Start a new run in a sector, counted from 0 across all tours. */
 export function begin(game: Game, sector: number) {
   Object.assign(game.run, {
-    mode: 'play', distance: 0, score: 0, chain: 0, armor: 5, power: 1, bombs: 3, stunt: 100, roll: 0, wing: 0, safe: 2, wave: 2,
+    mode: 'play', distance: 0, score: 0, chain: 0, armor: 5, power: 1, bombs: 3, stunt: 100, roll: 0, safe: 2, wave: 2,
   });
   game.things.length = game.rounds.length = game.tracers.length = 0;
   game.target = null;
+  for (const w of game.wingmen) w.on = false;
   Object.assign(game.plane, { vx: 0, vy: 0, fall: undefined });
   enter(game, sector);
 }
@@ -51,6 +53,7 @@ export function update(game: Game, dt: number, command: Command) {
   moveTracers(game, dt);
   moveThings(game, dt);
   moveRounds(game, dt);
+  moveWingmen(game, dt);
 }
 
 function stepThing(game: Game, thing: Thing, dt: number) {
