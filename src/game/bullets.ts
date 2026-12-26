@@ -34,15 +34,15 @@ function hitsEnemy(game: Game, tracer: Bullet, dt: number): boolean {
   return false;
 }
 
-function hitsAircraft({ events }: Game, tracer: Bullet, e: Aircraft, dt: number): boolean {
+function hitsAircraft(game: Game, tracer: Bullet, e: Aircraft, dt: number): boolean {
   const before = tracer.z - tracer.vz * dt, near = e.r * 0.6;
   if (e.z <= tracer.z - near || e.z >= before + near) return false;
   const ago = (e.z - tracer.z) / -tracer.vz;
   const x = tracer.x - tracer.vx * ago, y = tracer.y - tracer.vy * ago;
   /* Aircraft are wider than they are tall, and bombers more so */
   if (Math.hypot((x - e.x) * (e.r > 5 ? 0.62 : 0.85), (y - e.y) * 1.15) >= e.r) return false;
-  damage(e, 1);
-  events.push({ type: 'spark', x, y, z: e.z + 1, ship: false });
+  damage(game, e, 1);
+  game.events.push({ type: 'spark', x, y, z: e.z + 1, ship: false });
   return true;
 }
 
