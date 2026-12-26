@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { cross, headOn, overtake } from '../../src/game/paths';
+import { cross, dive, headOn, overtake } from '../../src/game/paths';
 
 /* Places taken from the version released before the move to TypeScript. */
 const near = (place: ReturnType<ReturnType<typeof headOn>>, expected: number[]) =>
@@ -30,4 +30,12 @@ test('overtaking: over the player from behind, round, and back at the player', (
   near(path(6.5), [1.5, -20, 34.219]);
   expect(path(6.7)).toBeNull();
   expect(overtake(0, 1, -20, 2)(6.7)).not.toBeNull();
+});
+
+test('diving: past the player from behind, weaving just ahead, then up and away', () => {
+  const path = dive(0, -20, 74, 6.5, 0);
+  near(path(0), [0, 6, 36]);
+  near(path(3), [-7.348, -22.465, -72.778]);
+  near(path(8), [-7.072, 40.932, -133.999]);
+  expect(path(9)).toBeNull();
 });

@@ -1,4 +1,5 @@
 /* Flight paths of enemy aircraft: a place for every moment, or nothing once the path is finished. */
+import { lerp } from '../math';
 import { HORIZON } from './state';
 
 export type Path = (t: number) => readonly [x: number, y: number, z: number] | null;
@@ -32,4 +33,15 @@ export const overtake = (x: number, side: number, y: number, times = 1): Path =>
   }
   const q = (u - OUT - TURN) / BACK;
   return [x + side * 2 * RADIUS * (1 - q), y, -300 + q * 345];
+};
+
+/** Dives past the player from behind and weaves `ahead` metres in front, then pulls up and away. */
+export const dive = (x: number, y: number, ahead: number, seconds: number, phase: number): Path => (t) => {
+  const arrived = 1 - Math.exp(-t * 1.5), leaving = Math.max(0, t - seconds);
+  if (leaving > 2.4) return null;
+  return [
+    x + Math.sin(t * 1.25 + phase) * 13 * arrived,
+    lerp(y + 26, y, arrived) + Math.sin(t * 1.9 + phase) * 5 + leaving * leaving * 26,
+    lerp(36, -ahead, arrived) - leaving * 40,
+  ];
 };
