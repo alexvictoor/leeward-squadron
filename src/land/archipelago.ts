@@ -18,8 +18,14 @@ export interface Isle {
   turn: number;
 }
 
+/* Islands appear this far ahead, hidden by haze, and are dropped this far behind */
+const AHEAD = -1050;
+const BEHIND = 70;
+
 export class Archipelago {
   readonly isles: Isle[];
+  /** Distance to fly before the next island appears. */
+  next = 120;
 
   constructor(
     private readonly shapes: readonly Island[],
@@ -58,6 +64,20 @@ export class Archipelago {
       x: inPath ? between(this.random, -45, 45) : side * (size * 0.85 + between(this.random, 30, 180)),
       z: z - size,
     });
+  }
+
+  update(dt: number, speed: number, sector: { kinds: readonly IslandKind[]; gap: readonly [number, number] }) {
+    this.next -= speed * dt;
+    if (this.next <= 0) {
+      const free = this.isles.find((isle) => !isle.on);
+      if (free) this.place(free, sector, AHEAD);
+      this.next = free ? free.size * 1.3 + between(this.random, ...sector.gap) : 20;
+    }
+    for (const isle of this.isles) {
+      if (!isle.on) continue;
+      isle.z += speed * dt;
+      if (isle.z - isle.size > BEHIND) isle.on = false;
+    }
   }
 
   private pick<T>(list: readonly T[]): T {

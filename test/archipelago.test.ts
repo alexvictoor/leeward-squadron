@@ -46,3 +46,17 @@ test('a mountain in the flight path is low enough to climb over, and taller ones
   }
   expect(Math.max(...heights)).toBeGreaterThan(highestFlight);
 });
+
+test('islands come towards the player and are reused once they are behind', () => {
+  const sea = create();
+  sea.update(1, 1000, mountains);
+  const isle = sea.isles.find((i) => i.on)!;
+  const start = isle.z;
+  sea.update(1, 80, mountains);
+  expect(isle.z).toBe(start + 80);
+  isle.z = 65 + isle.size;
+  sea.update(0.01, 80, mountains);
+  expect(isle.on).toBe(true);
+  sea.update(0.1, 80, mountains);
+  expect(isle.on).toBe(false);
+});
