@@ -24,31 +24,46 @@ Guns are led on to the target you point near. Mountains are solid, so climb over
 - **Clouds** are volumetric: a shader marches through tiling 3D noise and lights each sample towards the sun. Tall peaks reach up into them, and they shade the sea and land below.
 - **Fog** pools at sea level and thins with height, summed along each line of sight. Distant haze takes its colour from the sky at the horizon.
 
-## Earlier version
-
-The first version was seen from above. It is kept under the git tag `top-down`.
-
 ## Development
 
-There is no build step. Serve the folder and open it:
+You need Node 22.18 or later.
 
 ```sh
-python3 -m http.server
+npm install
+npm run dev           # play while you edit
+npm run test:watch    # run the tests on every change
+npm run build         # check types, run the tests, and build into dist/
+npm run test:browser  # play the built game in Chrome: controls, tilt, screen direction and offline
 ```
 
-| File | Contents |
-|---|---|
-| `js/main.js` | Game rules, input, camera and HUD |
-| `js/world.js` | Sectors, sea, islands, clouds and fog |
-| `js/models.js` | Aircraft and ships |
-| `js/noise.js` | Noise, textures, island shapes and erosion |
-| `js/fx.js` | Particles, gunfire, wakes and rain |
-| `js/audio.js` | Synthesised sound and music |
+Every push runs the type check and the tests. Pushes to `main` are then built and published, which also updates installed copies.
 
-Tilt and offline play need HTTPS or `localhost`.
-When you change any file, increase `VERSION` in `sw.js` so installed copies update.
+The rules know nothing about drawing. They change plain data and announce events, and the view follows.
+
+| Folder | Contents |
+|---|---|
+| `src/land` | Noise, island shapes, erosion, and where islands stand |
+| `src/game` | The rules: flying, shooting, scoring, enemies, bosses and sectors |
+| `src/input` | Keys, mouse, touch, tilt, gamepad and screen direction |
+| `src/view` | Drawing with three.js, sound and readouts |
+| `src/main.ts` | Connects the page to all of these |
+| `test` | Tests of the rules, and browser tests in `test/browser` |
+
+### How to change the rules
+
+The rules are written with [Canon TDD](https://tidyfirst.substack.com/p/canon-tdd):
+
+1. Add the behaviour to [the test list](docs/test-list.md).
+2. Write one test for it and see it fail.
+3. Make it pass, along with all the others.
+4. Tidy up if that helps, then commit.
+
+## Earlier versions
+
+- `top-down`: the first version, seen from above
+- `javascript`: the last version before TypeScript
 
 ## Third-party files
 
-- [three.js](https://threejs.org) 0.187.0, MIT, in `vendor/three`
-- Barlow and Big Shoulders Display fonts, licences in `fonts`
+- [three.js](https://threejs.org) 0.187.0, MIT
+- Barlow and Big Shoulders Display fonts, licences in `public/fonts`

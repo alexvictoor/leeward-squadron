@@ -4,6 +4,9 @@ This project follows [Canon TDD](https://tidyfirst.substack.com/p/canon-tdd): wr
 turn exactly one into a failing test, make it pass, refactor if that helps, and repeat until the list is empty.
 Add new behaviours here first, and tick each one in the commit that makes it pass.
 
+Drawing and sound are not on this list. They were converted to TypeScript from the first release, compared with it
+side by side, and are covered by the browser tests in `test/browser`.
+
 ## Offline copy
 
 - [x] Every published file is kept, and the page itself is kept under the address people open
@@ -30,52 +33,64 @@ Add new behaviours here first, and tick each one in the commit that makes it pas
 
 ## Combat and scoring
 
-- [ ] Guns fire at a steady rate while the trigger is held, and more barrels fire at higher power
-- [ ] A bullet that crosses a fighter between two frames still hits it
-- [ ] A bullet that passes beside a fighter misses
-- [ ] Bullets stop at the ground and at the sea
-- [ ] Guns lead a target near the line of fire, and ignore one far from it
-- [ ] Destroying an enemy scores, and ten in a row raise the multiplier
-- [ ] Destroying a whole wave gives a bonus and drops its crate
-- [ ] An enemy that has been shot down cannot be hit again, and falls until it reaches the surface
-- [ ] An enemy round takes one armor, resets the chain and gives a moment of safety
-- [ ] A barrel roll dodges everything, costs half the bar, and needs half a bar
-- [ ] Colliding with an enemy hurts both
-- [ ] Each crate has its effect, up to its limit
-- [ ] A bomb needs a bomb in stock, and stock refills slowly up to three
-- [ ] A bomb near a ship is guided to it and damages it
-- [ ] A bomb on open water damages nothing
-- [ ] Shells burst where their ring was shown, a second later
-- [ ] Wingmen leave one at a time when the player is hit
+- [x] Guns fire at a steady rate while the trigger is held, and more barrels fire at higher power
+- [x] A bullet that crosses a fighter between two frames still hits it
+- [x] A bullet that passes beside a fighter misses
+- [x] Bullets stop at the ground and at the sea
+- [x] Guns lead a target near the line of fire, and ignore one far from it
+- [x] Destroying an enemy scores, and ten in a row raise the multiplier
+- [x] Destroying a whole wave gives a bonus and drops its crate
+- [x] An enemy that has been shot down cannot be hit again, and falls until it reaches the surface
+- [x] An enemy round takes one armor, resets the chain and gives a moment of safety
+- [x] A barrel roll dodges everything, costs half the bar, and needs half a bar
+- [x] Colliding with an enemy hurts both
+- [x] Each crate has its effect, up to its limit
+- [x] A bomb needs a bomb in stock, and stock refills slowly up to three
+- [x] A bomb near a ship is guided to it and damages it
+- [x] A bomb on open water damages nothing
+- [x] Shells burst where their ring was shown, a second later
+- [x] Wingmen leave one at a time when the player is hit
+- [x] Enemy aircraft climb over mountains
+- [x] Fighters shoot at the player, bombers defend themselves, and aces give chase
+- [x] Aircraft point where they fly
+- [x] Bullets hit a ship on its hull, whichever way it lies
+- [x] Ships drift by, shoot, sink once, and sometimes leave a crate
+- [x] A hit makes an enemy flash
 
 ## Flying
 
-- [ ] The aircraft stays inside its limits
-- [ ] Rising ground ahead pushes the aircraft up
-- [ ] Flying into a mountain costs armor and throws the aircraft clear
+- [x] The aircraft stays inside its limits
+- [x] Rising ground ahead pushes the aircraft up
+- [x] Flying into a mountain costs armor and throws the aircraft clear
+- [x] Behind the title, the aircraft flies by itself over any mountain
+- [x] An upright picture has a narrower flying area
 
 ## Game progress
 
-- [ ] A new run starts with full armor and three bombs in the first sector
-- [ ] Waves arrive one after another, and later ones join in as the sector goes on
-- [ ] Each flight path starts and ends where it should
-- [ ] Ships appear only where there is sea room
-- [ ] The boss of the sector appears at the end of it
-- [ ] Destroying the boss clears enemy fire and leads to the next sector
-- [ ] After the last sector comes the first one again, harder
-- [ ] Losing the last armor ends the run and keeps the best score
-- [ ] Flying again after losing restarts the same sector with no score
-- [ ] Pausing freezes everything
+- [x] A new run starts with full armor and three bombs in the first sector
+- [x] Waves arrive one after another, and later ones join in as the sector goes on
+- [x] Each flight path starts and ends where it should
+- [x] Ships appear only where there is sea room
+- [x] The boss of the sector appears at the end of it
+- [x] Bosses stay in front, sweep from side to side, shoot, and call for help
+- [x] The aircraft slows down for a ship boss, and bombs load faster
+- [x] Destroying the boss clears enemy fire and leads to the next sector
+- [x] After the last sector comes the first one again, harder
+- [x] Losing the last armor ends the run and keeps the best score
+- [x] Flying again after losing restarts the same sector with no score
+- [x] Pausing freezes everything
+- [x] The sky is empty once a run is over
 
 ## Controls
 
-- [ ] Keys steer, and diagonals are not faster
-- [ ] Pitch can be inverted for every kind of control
-- [ ] The mouse position sets where the aircraft goes
-- [ ] Dragging a finger moves the aircraft by the same distance on every screen shape
-- [ ] A gamepad steers, ignores small stick movements, and its buttons act once per press
-- [ ] The way the phone is held at take-off is the centre
-- [ ] Leaning and tipping the phone steer the same way whichever way round it is held
-- [ ] Without a motion sensor, steering falls back to dragging
-- [ ] The picture is turned only when a touch device has the wrong shape for the chosen direction
-- [ ] Touches land where the finger is when the picture is turned
+- [x] Keys steer, and diagonals are not faster
+- [x] Pitch can be inverted for every kind of control
+- [x] The mouse position sets where the aircraft goes
+- [x] Dragging a finger moves the aircraft by the same distance on every screen shape
+- [x] A gamepad steers, ignores small stick movements, and its buttons act once per press
+- [x] The way the phone is held at take-off is the centre
+- [x] Leaning and tipping the phone steer the same way whichever way round it is held
+- [x] Without a motion sensor, steering falls back to dragging
+- [x] Light tilt needs smaller movements
+- [x] The picture is turned only when a touch device has the wrong shape for the chosen direction
+- [x] Touches land where the finger is when the picture is turned
