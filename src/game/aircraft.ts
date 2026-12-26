@@ -39,7 +39,8 @@ export function stepAircraft(game: Game, e: Aircraft, dt: number) {
     e.gone = true;
     return;
   }
-  const [x, y, z] = place;
+  const [x, , z] = place;
+  const y = Math.max(place[1], surface(game, x, z) + 7, surface(game, x, z + 25) + 6);
   /* A jump means that it has only just appeared, so it says nothing about speed */
   if (Math.abs(z - e.z) < 60) {
     const k = Math.min(1, dt * 14), vz = (z - e.z) / dt;
