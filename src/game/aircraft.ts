@@ -18,7 +18,7 @@ export function addAircraft(game: Game, type: AircraftType, path: Path, { delay 
   const aircraft: Aircraft = {
     kind: 'aircraft', type, ...TYPES[type], path, team,
     x: 0, y: 0, z: -999, vx: 0, vy: 0, t: -delay, flash: 0, sink: 0, spin: 0,
-    reload: between(game.random, 0.3, 1.2), bursts: 0,
+    chase: { x: 0, y: 0 }, reload: between(game.random, 0.3, 1.2), bursts: 0,
   };
   if (team) {
     team.size++;
@@ -41,8 +41,18 @@ export function stepAircraft(game: Game, e: Aircraft, dt: number) {
     e.gone = true;
     return;
   }
-  const [x, , z] = place;
-  const y = Math.max(place[1], surface(game, x, z) + 7, surface(game, x, z + 25) + 6);
+  const z = place[2];
+  let [x, height] = place;
+  if (e.type === 'ace') {
+    const { chase } = e, { plane } = game;
+    if (z < -20) {
+      chase.x = damp(chase.x, plane.x - x * 0.6, 0.9, dt);
+      chase.y = damp(chase.y, plane.y - height, 0.9, dt);
+    }
+    x += chase.x * 0.7;
+    height += chase.y * 0.8;
+  }
+  const y = Math.max(height, surface(game, x, z) + 7, surface(game, x, z + 25) + 6);
   /* A jump means that it has only just appeared, so it says nothing about speed */
   if (Math.abs(z - e.z) < 60) {
     const k = Math.min(1, dt * 14), vz = (z - e.z) / dt;
@@ -69,6 +79,12 @@ function shoot(game: Game, e: Aircraft, dt: number) {
   }
   const facing = (e.vz ?? 0) > 12 && Math.abs(e.x - plane.x) < 90;
   if (!facing || e.z >= -85 || e.z <= -330) return;
+  if (e.type === 'ace') {
+    e.bursts++;
+    fan(game, [e.x, e.y, e.z + 4], { rounds: 2, spread: 0.05, speed: 190 });
+    e.reload = e.bursts % 4 ? 0.15 : 0.9;
+    return;
+  }
   fan(game, [e.x, e.y, e.z + 4], { rounds: 1, spread: 0, speed: 165 + 10 * hard });
   e.reload = between(random, 0.7, 1.7) / hard;
 }

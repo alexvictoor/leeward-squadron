@@ -27,3 +27,17 @@ test('a bomber defends itself with fans of rounds and is worth more', () => {
   expect(game.rounds.length).toBeGreaterThanOrEqual(2);
   expect(bomber.score).toBe(800);
 });
+
+test('an ace follows the player around and fires quick pairs', () => {
+  const chase = (playerX: number) => {
+    const game = quietGame();
+    game.plane.x = playerX;
+    game.run.safe = Infinity;
+    const ace = addAircraft(game, 'ace', (t) => [0, -20, -330 + t * 50]);
+    play(game, 3);
+    return { ace, rounds: game.rounds.length };
+  };
+  expect(chase(30).ace.x).toBeGreaterThan(10);
+  expect(chase(-30).ace.x).toBeLessThan(-10);
+  expect(chase(0).ace.bursts).toBeGreaterThan(3);
+});

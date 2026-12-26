@@ -36,6 +36,8 @@ export interface Aircraft extends Base {
   vx: number;
   vy: number;
   vz?: number;
+  /** How far an ace has left its path to get behind the player. */
+  chase: { x: number; y: number };
   /** Seconds before it shoots again, and bursts fired so far. */
   reload: number;
   bursts: number;
