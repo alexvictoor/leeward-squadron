@@ -37,3 +37,11 @@ test('the boss of the sector appears at the end of it', () => {
     expect(game.things).toContain(game.run.boss);
   }
 });
+
+test('the sea is kept clear of islands for a ship boss', () => {
+  const game = busyGame(1);
+  game.run.distance = SECTOR_LENGTH - 990;
+  play(game, 40);
+  expect(game.run.boss).toMatchObject({ kind: 'ship' });
+  expect(game.islands.isles.some((isle) => isle.on)).toBe(false);
+});
