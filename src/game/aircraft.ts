@@ -4,7 +4,7 @@ import type { Path } from './paths';
 import { hurt } from './player';
 import { damage } from './scoring';
 import { type Game, surface } from './state';
-import type { Aircraft, AircraftType } from './things';
+import type { Aircraft, AircraftType, Team } from './things';
 
 const TYPES: Record<AircraftType, { hp: number; r: number; score: number }> = {
   zero: { hp: 4, r: 3.4, score: 100 },
@@ -13,8 +13,15 @@ const TYPES: Record<AircraftType, { hp: number; r: number; score: number }> = {
   bomber: { hp: 52, r: 7, score: 800 },
 };
 
-export function addAircraft(game: Game, type: AircraftType, path: Path): Aircraft {
-  const aircraft: Aircraft = { kind: 'aircraft', type, ...TYPES[type], path, x: 0, y: 0, z: -999, vx: 0, vy: 0, t: 0, flash: 0, sink: 0, spin: 0 };
+export function addAircraft(game: Game, type: AircraftType, path: Path, { delay = 0, team }: { delay?: number; team?: Team } = {}): Aircraft {
+  const aircraft: Aircraft = {
+    kind: 'aircraft', type, ...TYPES[type], path, team,
+    x: 0, y: 0, z: -999, vx: 0, vy: 0, t: -delay, flash: 0, sink: 0, spin: 0,
+  };
+  if (team) {
+    team.size++;
+    team.left++;
+  }
   game.things.push(aircraft);
   return aircraft;
 }
@@ -25,8 +32,10 @@ export function stepAircraft(game: Game, e: Aircraft, dt: number) {
     return;
   }
   e.t += dt;
+  if (e.t < 0) return;
   const place = e.path(e.t);
   if (!place) {
+    if (e.team) e.team.left--;
     e.gone = true;
     return;
   }

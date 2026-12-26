@@ -1,7 +1,8 @@
 /* What hits do to enemies, and what destroying them is worth. */
 import { between } from '../math';
 import type { Game } from './state';
-import { type Enemy, goingDown } from './things';
+import { addCrate } from './crates';
+import { type Enemy, goingDown, type Team } from './things';
 
 /** Everything scores this many times its value, for ten enemies in a row without being hit. */
 export const multiplier = ({ run }: Game) => 1 + Math.floor(run.chain / 10);
@@ -18,9 +19,18 @@ function destroy(game: Game, enemy: Enemy) {
   const { run, events, random } = game;
   run.chain = Math.min(run.chain + 1, LONGEST_CHAIN);
   run.score += enemy.score * multiplier(game);
+  if (enemy.team) scoreTeam(game, enemy, enemy.team);
   const { x, y, z } = enemy;
   events.push({ type: 'destroyed', x, y, z, what: enemy.r > 4 ? 'large' : 'small' });
   enemy.fall = 0;
   enemy.sink = 2;
   enemy.spin = between(random, 2, 6) * (random() < 0.5 ? 1 : -1);
+}
+
+function scoreTeam(game: Game, { x, y, z }: Enemy, team: Team) {
+  team.left--;
+  team.destroyed++;
+  if (team.left > 0 || team.destroyed < team.size) return;
+  if (team.size > 1) game.run.score += 500 * multiplier(game);
+  if (team.drop) addCrate(game, team.drop, x, y, z);
 }

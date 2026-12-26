@@ -11,6 +11,16 @@ interface Base {
   gone?: boolean;
 }
 
+/** Aircraft that arrive together. Shooting down all of them earns a bonus and a crate. */
+export interface Team {
+  size: number;
+  /** Still in the air. */
+  left: number;
+  destroyed: number;
+  drop: Item | null;
+}
+export const newTeam = (drop: Item | null): Team => ({ size: 0, left: 0, destroyed: 0, drop });
+
 export type AircraftType = 'zero' | 'green' | 'ace' | 'bomber';
 
 export interface Aircraft extends Base {
@@ -21,6 +31,7 @@ export interface Aircraft extends Base {
   r: number;
   score: number;
   path: Path;
+  team?: Team;
   /** Speed, measured from the path. `vz` is unknown until it has moved. */
   vx: number;
   vy: number;
