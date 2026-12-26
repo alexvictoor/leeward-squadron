@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Leeward Squadron</title>
-<meta name="description" content="A top-down Pacific air combat game for the browser. Fly a 1940s US Navy fighter over open ocean, volcanic islands and storm fronts. Plays offline, and phones steer by tilting.">
+<meta name="description" content="A 3D Pacific air combat game for the browser, seen from behind your aircraft. Fly a 1940s US Navy fighter over open ocean, volcanic islands and storm fronts. Plays offline, and phones steer by tilting.">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-180.png">
 <link rel="manifest" href="manifest.json">
@@ -83,18 +83,18 @@ button:disabled{opacity:.55;cursor:default}
   <div id="tr"><span id="sname"></span><div class="bar"><i id="prog"></i></div></div>
   <div id="boss"><span id="bname"></span><div class="bar"><i id="bhp"></i></div></div>
   <div id="toast" role="status"></div>
-  <div id="bl"><span>Armor</span><div id="pips" class="pips"><i></i><i></i><i></i><i></i><i></i></div><span>Bombs</span><div id="bombs" class="pips"><i></i><i></i><i></i><i></i><i></i></div><span>Loop</span><div class="bar"><i id="lbar"></i></div></div>
+  <div id="bl"><span>Armor</span><div id="pips" class="pips"><i></i><i></i><i></i><i></i><i></i></div><span>Bombs</span><div id="bombs" class="pips"><i></i><i></i><i></i><i></i><i></i></div><span>Roll</span><div class="bar"><i id="lbar"></i></div></div>
 </div>
 <button id="menuBtn" aria-label="Pause"><svg viewBox="0 0 14 18" fill="currentColor"><path d="M0 0h5v18H0zM9 0h5v18H9z"/></svg></button>
-<div id="touch"><button data-a="loop">Loop</button><button data-a="bomb">Bomb</button></div>
+<div id="touch"><button data-a="loop">Roll</button><button data-a="bomb">Bomb</button></div>
 <div id="panel">
   <h1 id="ttl">Leeward Squadron</h1>
   <p id="msg">The Pacific, 1943. Take a Navy fighter out over open water, clear the sky, and sink what sails beneath it.</p>
   <p id="fail">The 3D engine could not start. This game needs a browser with WebGL 2.</p>
-  <div id="acts"><button id="go" disabled>Take off</button><button id="again" hidden>Restart tour</button><button id="snd">Sound: on</button><button id="str" class="t">Steer: tilt</button><button id="inst" hidden>Install</button></div>
+  <div id="acts"><button id="go" disabled>Take off</button><button id="again" hidden>Restart tour</button><button id="inv">Pitch: normal</button><button id="snd">Sound: on</button><button id="str" class="t">Steer: tilt</button><button id="inst" hidden>Install</button></div>
   <div id="load"><i></i></div>
-  <ul id="keys"><li class="d"><b>Mouse, arrows or WASD</b> fly</li><li class="d"><b>Click or Space</b> guns</li><li class="d"><b>Right click, Shift or F</b> bomb ships</li><li class="d"><b>E</b> loop out of danger</li><li class="d"><b>P</b> pause</li>
-  <li class="t"><b>Tilt the phone</b> and the plane slides that way</li><li class="t"><b>However you hold it at take-off</b> is centre</li><li class="t"><b>Guns</b> fire themselves</li><li class="t"><b>Bomb</b> hits ships, <b>Loop</b> dodges everything</li></ul>
+  <ul id="keys"><li class="d"><b>Mouse, arrows or WASD</b> fly</li><li class="d"><b>Click or Space</b> guns</li><li class="d"><b>Right click, Shift or F</b> bomb ships</li><li class="d"><b>E</b> barrel roll out of danger</li><li class="d"><b>P</b> pause</li>
+  <li class="t"><b>Lean the phone</b> to bank left and right</li><li class="t"><b>Tip it back</b> to climb, forward to dive</li><li class="t"><b>However you hold it at take-off</b> is centre</li><li class="t"><b>Guns</b> fire themselves</li><li class="t"><b>Bomb</b> hits ships, <b>Roll</b> dodges everything</li></ul>
   <p id="note"></p>
 </div>
 <script>addEventListener('error',()=>{if(!window.__ok)document.getElementById('fail').style.display='block'},true);</script>

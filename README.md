@@ -1,6 +1,6 @@
 # Leeward Squadron
 
-A top-down Pacific air combat game for the browser, set in 1943. Fly a US Navy fighter over open ocean, volcanic islands, fog and storm fronts, against Japanese fighters, bombers and warships.
+A 3D Pacific air combat game for the browser, seen from behind your aircraft and set in 1943. Fly a US Navy fighter over open ocean, volcanic islands, fog and storm fronts, against Japanese fighters, bombers and warships.
 
 **Play:** https://alexvictoor.github.io/leeward-squadron/
 
@@ -10,19 +10,23 @@ It works on computers and phones, and can be installed to play offline.
 
 | Action | Computer | Phone |
 |---|---|---|
-| Fly | Mouse, arrows or WASD | Tilt the phone, or drag |
+| Bank, climb and dive | Mouse, arrows or WASD | Tilt the phone, or drag |
 | Guns | Click or Space | Automatic |
 | Bomb ships | Right click, Shift or F | Bomb button |
-| Loop out of danger | E | Loop button |
+| Barrel roll out of danger | E | Roll button |
 | Pause | P | Pause button |
 
-Gamepads work too. To install on Android, tap Install in the menu. On iPhone, open the page in Safari, tap Share, then Add to Home Screen.
+Guns are led on to the target you point near. Mountains are solid, so climb over or steer around them. The menu can invert pitch. Gamepads work too. To install on Android, tap Install in the menu. On iPhone, open the page in Safari, tap Share, then Add to Home Screen.
 
 ## How the scenery works
 
 - **Islands** are generated at start-up from ridged Perlin noise, then eroded by simulated rainfall. Sea and land shaders read the same height maps, which gives lagoons, surf and mountain shadows.
-- **Clouds** are volumetric: a shader marches through tiling 3D noise and lights each sample towards the sun. They sit between the aircraft and the sea, and peaks poke through them.
-- **Fog** pools at sea level and thins with height, using the depth of the rendered scene.
+- **Clouds** are volumetric: a shader marches through tiling 3D noise and lights each sample towards the sun. Tall peaks reach up into them, and they shade the sea and land below.
+- **Fog** pools at sea level and thins with height, summed along each line of sight. Distant haze takes its colour from the sky at the horizon.
+
+## Earlier version
+
+The first version was seen from above. It is kept under the git tag `top-down`.
 
 ## Development
 

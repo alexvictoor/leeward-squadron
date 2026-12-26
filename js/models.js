@@ -140,7 +140,7 @@ export const spin = t => { propMat.uniforms.uT.value = t; };
 const lib = {};
 export function buildModels() {
   Object.assign(lib, {player: corsair(), zero: zero('#c3c9ae'), green: zero('#4c6644', '#1b2026', '#e2a52a'), ace: zero('#2f4a3c', '#b3261c', '#e2a52a'), bomber: bomber(), flyingboat: flyingboat(), destroyer: destroyer(), carrier: carrier(), battleship: battleship()});
-  const s = .62; for (const k of ['player', 'zero', 'green', 'ace']) lib[k].scale = s; lib.player.scale = .66; lib.bomber.scale = .62; lib.flyingboat.scale = .95; lib.destroyer.scale = .72; lib.carrier.scale = 1; lib.battleship.scale = 1;
+  const s = .62; for (const k of ['player', 'zero', 'green', 'ace']) lib[k].scale = s; lib.player.scale = .66; lib.bomber.scale = .62; lib.flyingboat.scale = 1.15; lib.destroyer.scale = 1.7; lib.carrier.scale = 2; lib.battleship.scale = 2;
   return lib;
 }
 const shipMat = new THREE.MeshStandardMaterial({vertexColors: true, roughness: .75, metalness: .1});
@@ -155,6 +155,6 @@ export function makeShadows(renderer) {
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 200), sc = new THREE.Scene(), black = new THREE.MeshBasicMaterial({color: 0xffffff, side: THREE.DoubleSide}), out = {}; cam.position.set(0, 100, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0);
   const cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha(); renderer.setClearColor(0, 0);
   for (const k in lib) { const d = lib[k]; if (!d.props) continue; const s = d.span * .56; cam.left = -s; cam.right = s; cam.top = s; cam.bottom = -s; cam.updateProjectionMatrix(); const m = new THREE.Mesh(d.geo, black); sc.add(m); const rt = new THREE.WebGLRenderTarget(128, 128, {generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter}); renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc, cam); sc.remove(m);
-    out[k] = {size: s * 2 * d.scale, mat: new THREE.ShaderMaterial({transparent: true, depthWrite: false, depthTest: false, uniforms: {t: {value: rt.texture}, k: {value: .5}}, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 vUv;uniform sampler2D t;uniform float k;void main(){float a=texture2D(t,vUv,2.2).r*.6+texture2D(t,vUv,3.4).r*.4;gl_FragColor=vec4(0.,.01,.03,a*k);}'})}; }
+    out[k] = {size: s * 2 * d.scale, mat: new THREE.ShaderMaterial({transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -40, uniforms: {t: {value: rt.texture}, k: {value: .5}}, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 vUv;uniform sampler2D t;uniform float k;void main(){float a=texture2D(t,vUv,2.2).r*.6+texture2D(t,vUv,3.4).r*.4;gl_FragColor=vec4(0.,.01,.03,a*k);}'})}; }
   renderer.setRenderTarget(null); renderer.setClearColor(cc, ca); return out;
 }

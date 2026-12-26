@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Leeward Squadron",
   "short_name": "Leeward",
-  "description": "Top-down Pacific air combat over islands, fog and storm. Tilt your phone to steer. Plays offline.",
+  "description": "Pacific air combat from behind your aircraft, over islands, fog and storm. Tilt your phone to steer. Plays offline.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
