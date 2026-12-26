@@ -60,6 +60,13 @@ function shoot(game: Game, e: Aircraft, dt: number) {
   if (e.reload > 0) return;
   e.reload = 0.3;
   const { random, plane } = game, hard = difficulty(game);
+  if (e.type === 'bomber') {
+    if (e.z <= -260) return;
+    e.bursts++;
+    fan(game, [e.x, e.y + 2, e.z + 6], { rounds: e.bursts % 3 ? 2 : 4, spread: 0.08, speed: 74 + hard * 6 });
+    e.reload = 0.95 / Math.sqrt(hard);
+    return;
+  }
   const facing = (e.vz ?? 0) > 12 && Math.abs(e.x - plane.x) < 90;
   if (!facing || e.z >= -85 || e.z <= -330) return;
   fan(game, [e.x, e.y, e.z + 4], { rounds: 1, spread: 0, speed: 165 + 10 * hard });

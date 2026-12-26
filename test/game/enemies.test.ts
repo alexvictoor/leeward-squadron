@@ -19,3 +19,11 @@ test('a fighter coming at the player shoots, and its rounds reach a player who s
   play(game, 1);
   expect(game.run.armor).toBe(4);
 });
+
+test('a bomber defends itself with fans of rounds and is worth more', () => {
+  const game = quietGame();
+  const bomber = addAircraft(game, 'bomber', () => [10, -10, -130]);
+  play(game, 1.3);
+  expect(game.rounds.length).toBeGreaterThanOrEqual(2);
+  expect(bomber.score).toBe(800);
+});
