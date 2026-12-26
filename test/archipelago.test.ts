@@ -33,3 +33,16 @@ test('only the island types of the current sector appear', () => {
   }
   expect([...seen].sort()).toEqual(['range', 'volcano']);
 });
+
+test('a mountain in the flight path is low enough to climb over, and taller ones stand clear of it', () => {
+  const sea = create();
+  const heights: number[] = [];
+  const highestFlight = 72;
+  for (let i = 0; i < 200; i++) {
+    const isle = sea.isles[0];
+    sea.place(isle, mountains, -300);
+    heights.push(isle.height);
+    if (Math.abs(isle.x) < isle.size * 0.8) expect(isle.height).toBeLessThan(highestFlight);
+  }
+  expect(Math.max(...heights)).toBeGreaterThan(highestFlight);
+});

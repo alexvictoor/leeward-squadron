@@ -1,5 +1,5 @@
 /* The islands around the aircraft. They drift towards it and are used again, with a new shape, once they are behind. */
-import type { Random } from '../math';
+import { between, TAU, type Random } from '../math';
 import { heightAt, type Island, type IslandKind } from './island';
 
 /** The shaders have room for this many islands at once. */
@@ -45,7 +45,19 @@ export class Archipelago {
   place(isle: Isle, sector: { kinds: readonly IslandKind[] }, z: number) {
     const kind = this.pick(sector.kinds);
     const shape = this.pick(this.shapes.filter((s) => s.kind === kind));
-    Object.assign(isle, { on: true, shape, size: 100, height: 50, z: z - 100 });
+    const flat = kind === 'atoll' || kind === 'islets';
+    const inPath = this.random() < 0.42;
+    const size = flat ? between(this.random, 85, 130) : between(this.random, 105, 170);
+    const side = this.random() < 0.5 ? -1 : 1;
+    Object.assign(isle, {
+      on: true,
+      shape,
+      size,
+      height: flat ? 34 : inPath ? between(this.random, 44, 58) : between(this.random, 74, 116),
+      turn: between(this.random, 0, TAU),
+      x: inPath ? between(this.random, -45, 45) : side * (size * 0.85 + between(this.random, 30, 180)),
+      z: z - size,
+    });
   }
 
   private pick<T>(list: readonly T[]): T {
