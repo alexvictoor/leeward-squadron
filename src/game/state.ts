@@ -45,9 +45,18 @@ export interface Command {
 }
 export const IDLE: Command = { x: 0, y: 0, fire: false };
 
+/** Where the aircraft can fly: up to X on both sides, and from LOW to HIGH. */
+export interface Area {
+  portrait: boolean;
+  X: number;
+  LOW: number;
+  HIGH: number;
+}
+
 export interface Game {
   run: Run;
   plane: Plane;
+  area: Area;
   islands: Archipelago;
   random: Random;
 }
@@ -59,6 +68,7 @@ export function createGame({ random, islands, best = 0 }: { random: Random; isla
       armor: 5, power: 1, bombs: 3, wave: 0, safe: 0,
     },
     plane: { x: 0, y: CENTRE, vx: 0, vy: 0 },
+    area: { portrait: false, X: 36, LOW: -46, HIGH: 12 },
     islands,
     random,
   };
