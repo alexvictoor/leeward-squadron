@@ -32,6 +32,8 @@ export interface Run {
   /** Counts down from 1 to 0 during a barrel roll, which turns towards `rollDir`. */
   roll: number;
   rollDir: 1 | -1;
+  /** Wingmen flying along. */
+  wing: number;
   /** Seconds before the guns can fire again. */
   reload: number;
   /** Seconds left of the fall after the last hit. */
@@ -88,6 +90,8 @@ export type GameEvent =
   | { type: 'guns' }
   /** A bullet hit the ground or the sea. */
   | { type: 'dirt'; x: number; y: number; z: number; land: boolean }
+  /** The player caught a crate. */
+  | { type: 'collected' }
   /** An enemy was destroyed. */
   | { type: 'destroyed'; x: number; y: number; z: number; what: 'small' | 'large' | 'ship' | 'boss' }
   /** An aircraft that had been shot down reached the ground or the sea. */
@@ -129,7 +133,7 @@ export function createGame({ random, islands, best = 0 }: { random: Random; isla
     events: [],
     run: {
       mode: 'title', stage: 0, loop: 0, distance: 0, speed: 80, score: 0, best, chain: 0,
-      armor: 5, power: 1, bombs: 3, stunt: 100, roll: 0, rollDir: 1, reload: 0, over: 0, wave: 0, safe: 0,
+      armor: 5, power: 1, bombs: 3, stunt: 100, roll: 0, rollDir: 1, wing: 0, reload: 0, over: 0, wave: 0, safe: 0,
     },
     plane: { x: 0, y: CENTRE, vx: 0, vy: 0 },
     area: { portrait: false, X: 36, LOW: -46, HIGH: 12 },

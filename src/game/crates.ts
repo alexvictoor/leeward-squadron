@@ -1,0 +1,58 @@
+/* Crates on parachutes, dropped by destroyed waves. */
+import { clamp, damp } from '../math';
+import { type Game, type Run, surface } from './state';
+import type { Crate, Item } from './things';
+
+const SCORE = 250;
+const DRIFT = 62;
+
+export function addCrate({ things, area }: Game, item: Item, x: number, y: number, z: number) {
+  things.push({
+    kind: 'crate',
+    item,
+    x: clamp(x, -area.X + 4, area.X - 4),
+    y: clamp(y, area.LOW + 6, area.HIGH - 2),
+    z: Math.min(z, -70),
+    t: 0,
+  });
+}
+
+export function stepCrate(game: Game, crate: Crate, dt: number) {
+  const { plane, run } = game;
+  crate.t += dt;
+  crate.z += DRIFT * dt;
+  crate.y = Math.max(crate.y - 1.2 * dt, surface(game, crate.x, crate.z) + 8);
+  if (crate.z > -60) {
+    /* Close to the player, it drifts over a little */
+    crate.x = damp(crate.x, plane.x, 1.1, dt);
+    crate.y = damp(crate.y, plane.y, 1.1, dt);
+  }
+  const caught = Math.abs(crate.z) < 4 && Math.hypot(plane.x - crate.x, plane.y - crate.y) < 7.5;
+  if (caught && run.mode === 'play') collect(game, crate.item);
+  if ((caught && run.mode === 'play') || crate.z > 14) crate.gone = true;
+}
+
+const EFFECTS: Record<Item, (run: Run) => [title: string, detail?: string]> = {
+  gun(run) {
+    run.power = Math.min(4, run.power + 1);
+    return [run.power === 4 ? 'Full guns' : 'More guns'];
+  },
+  fix(run) {
+    run.armor = Math.min(5, run.armor + 2);
+    return ['Repaired'];
+  },
+  bomb(run) {
+    run.bombs = Math.min(5, run.bombs + 3);
+    return ['Bombs loaded'];
+  },
+  wing(run) {
+    run.wing = 2;
+    return ['Wingmen on station', 'They stay until you are hit'];
+  },
+};
+
+function collect({ run, events }: Game, item: Item) {
+  const [title, detail] = EFFECTS[item](run);
+  run.score += SCORE;
+  events.push({ type: 'collected' }, { type: 'notice', title, detail, seconds: detail ? 1.8 : 1.2 });
+}

@@ -1,15 +1,17 @@
 /* The course of a run, one frame at a time. */
 import { stepAircraft } from './aircraft';
 import { moveRounds, moveTracers } from './bullets';
+import { stepCrate } from './crates';
 import { findTarget, fireGuns } from './guns';
 import { fly, goDown, restoreRoll } from './player';
 import { SECTORS } from './sectors';
 import { type Command, type Game } from './state';
+import type { Thing } from './things';
 
 /** Start a new run in a sector, counted from 0 across all tours. */
 export function begin(game: Game, sector: number) {
   Object.assign(game.run, {
-    mode: 'play', distance: 0, score: 0, chain: 0, armor: 5, power: 1, bombs: 3, stunt: 100, roll: 0, safe: 2, wave: 2,
+    mode: 'play', distance: 0, score: 0, chain: 0, armor: 5, power: 1, bombs: 3, stunt: 100, roll: 0, wing: 0, safe: 2, wave: 2,
   });
   game.things.length = game.rounds.length = game.tracers.length = 0;
   game.target = null;
@@ -51,9 +53,18 @@ export function update(game: Game, dt: number, command: Command) {
   moveRounds(game, dt);
 }
 
+function stepThing(game: Game, thing: Thing, dt: number) {
+  switch (thing.kind) {
+    case 'aircraft':
+      return stepAircraft(game, thing, dt);
+    case 'crate':
+      return stepCrate(game, thing, dt);
+  }
+}
+
 function moveThings(game: Game, dt: number) {
   const { things } = game;
   /* Things can add others while they move, and those join in at once */
-  for (let i = 0; i < things.length; i++) stepAircraft(game, things[i], dt);
+  for (let i = 0; i < things.length; i++) stepThing(game, things[i], dt);
   for (let i = things.length - 1; i >= 0; i--) if (things[i].gone) things.splice(i, 1);
 }

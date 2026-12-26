@@ -33,8 +33,15 @@ export interface Aircraft extends Base {
   spin: number;
 }
 
+export type Item = 'gun' | 'fix' | 'bomb' | 'wing';
+
+export interface Crate extends Base {
+  kind: 'crate';
+  item: Item;
+}
+
 export type Enemy = Aircraft;
-export type Thing = Enemy;
+export type Thing = Enemy | Crate;
 
 /** Shot down, and on its way to the surface. */
 export const goingDown = (e: Enemy) => e.fall !== undefined;
