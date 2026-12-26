@@ -48,3 +48,13 @@ test('every boss shoots, more often in later tours, and ship bosses also send sh
   expect(fire('carrier', 0).shells).toBeGreaterThan(0);
   expect(fire('battleship', 0).shells).toBeGreaterThan(fire('carrier', 0).shells);
 });
+
+test('a boss calls for help from time to time', () => {
+  for (const type of ['flyingboat', 'carrier', 'battleship'] as const) {
+    const { game } = meet(type);
+    play(game, 5);
+    expect(game.things.some((t) => 'type' in t && t.type === 'zero'), type).toBe(false);
+    play(game, 2);
+    expect(game.things.some((t) => 'type' in t && t.type === 'zero'), type).toBe(true);
+  }
+});

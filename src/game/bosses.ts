@@ -1,6 +1,7 @@
 /* The boss at the end of each sector. */
 import { between, clamp, damp } from '../math';
 import { addAircraft } from './aircraft';
+import { usefulItem } from './crates';
 import { fan, ring } from './gunnery';
 import { difficulty } from './scoring';
 import type { BossType } from './sectors';
@@ -8,6 +9,7 @@ import { addShell } from './shells';
 import { addShip, gunPlace, HULLS } from './ships';
 import type { Game } from './state';
 import type { Aircraft, BossState, Enemy, Ship } from './things';
+import { launchWave } from './waves';
 
 export const BOSS_NAMES: Record<BossType, string> = {
   flyingboat: 'Flying boat', carrier: 'Carrier', battleship: 'Battleship',
@@ -37,6 +39,7 @@ function create(game: Game, type: BossType): Enemy {
 }
 
 export function stepBoss(game: Game, boss: Enemy, dt: number) {
+  callForHelp(game, boss.boss!, boss.type === 'carrier', dt);
   boss.reload -= dt;
   if (boss.kind === 'ship') {
     sail(game, boss, dt);
@@ -45,6 +48,16 @@ export function stepBoss(game: Game, boss: Enemy, dt: number) {
     hover(game, boss, dt);
     if (boss.reload <= 0 && boss.t > 3) turrets(game, boss, boss.boss!);
   }
+}
+
+/* Fighters from a carrier come more often, and from behind as well */
+function callForHelp(game: Game, state: BossState, carrier: boolean, dt: number) {
+  const { random, things } = game;
+  state.call -= dt;
+  if (state.call > 0 || things.length >= 16) return;
+  state.call = carrier ? 5 : 9;
+  const drop = random() < 0.5 ? usefulItem(game) : null;
+  launchWave(game, random() < 0.5 ? 'swoop' : carrier ? 'tail' : 'vee', drop);
 }
 
 /** Below half its strength, a boss shoots more. */
