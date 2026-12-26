@@ -38,7 +38,7 @@ function offLine({ plane }: Game, e: Enemy) {
 /** Sideways speed that makes a bullet meet the target where it will be. */
 function lead({ plane, run }: Game, e: Enemy) {
   if (e.kind === 'ship') {
-    const time = -e.z / (MUZZLE_SPEED + e.vz + run.speed);
+    const time = -e.z / (MUZZLE_SPEED + e.vz + (e.boss ? 0 : run.speed));
     return { vx: (e.x + e.vx * time - plane.x) / time, vy: (DECK - plane.y) / time };
   }
   const time = -e.z / (MUZZLE_SPEED + (e.vz ?? 0));

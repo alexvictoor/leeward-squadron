@@ -89,13 +89,16 @@ function shoot(game: Game, e: Ship, dt: number) {
 }
 
 const BEHIND = 60;
-const SECONDS_TO_SINK = 4;
+
 
 export function stepShip(game: Game, e: Ship, dt: number) {
   e.t += dt;
-  e.x += e.vx * dt;
-  e.z += (e.vz + game.run.speed) * dt;
+  if (e.boss) e.z += game.run.speed * 0.8 * dt;
+  else {
+    e.x += e.vx * dt;
+    e.z += (e.vz + game.run.speed) * dt;
+  }
   if (e.sinking !== undefined) e.sinking += dt;
   else if (game.run.mode === 'play') shoot(game, e, dt);
-  if (e.z > BEHIND || (e.sinking ?? 0) > SECONDS_TO_SINK) e.gone = true;
+  if (e.z > BEHIND || (e.sinking ?? 0) > (e.boss ? 6 : 4)) e.gone = true;
 }

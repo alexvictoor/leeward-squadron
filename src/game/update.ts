@@ -1,6 +1,7 @@
 /* The course of a run, one frame at a time. */
 import { stepAircraft } from './aircraft';
 import { loadBombs, stepBomb } from './bombs';
+import { stepBoss } from './bosses';
 import { moveRounds, moveTracers } from './bullets';
 import { stepCrate } from './crates';
 import { direct } from './director';
@@ -74,6 +75,10 @@ export function update(game: Game, dt: number, command: Command) {
 }
 
 function stepThing(game: Game, thing: Thing, dt: number) {
+  if (thing === game.run.boss) {
+    thing.t += dt;
+    return stepBoss(game, thing, dt);
+  }
   switch (thing.kind) {
     case 'aircraft':
       return stepAircraft(game, thing, dt);

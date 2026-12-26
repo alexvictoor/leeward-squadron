@@ -1,10 +1,11 @@
 /* The boss at the end of each sector. */
+import { clamp, damp } from '../math';
 import { addAircraft } from './aircraft';
 import { difficulty } from './scoring';
 import type { BossType } from './sectors';
 import { addShip } from './ships';
 import type { Game } from './state';
-import type { Enemy } from './things';
+import type { Aircraft, Enemy, Ship } from './things';
 
 export const BOSS_NAMES: Record<BossType, string> = {
   flyingboat: 'Flying boat', carrier: 'Carrier', battleship: 'Battleship',
@@ -31,4 +32,30 @@ function create(game: Game, type: BossType): Enemy {
   const boat = addAircraft(game, type, () => [0, -8, -520]);
   boat.hp *= hard;
   return Object.assign(boat, { x: 0, y: -8, z: -520 });
+}
+
+export function stepBoss(game: Game, boss: Enemy, dt: number) {
+  if (boss.kind === 'ship') sail(game, boss, dt);
+  else hover(game, boss, dt);
+}
+
+function hover({ area }: Game, boat: Aircraft, dt: number) {
+  const { x, y, t } = boat;
+  boat.x = Math.sin(t * 0.55) * area.X * 0.75;
+  boat.y = damp(y, -14 + Math.sin(t * 0.8) * 13, 1.6, dt);
+  boat.z = damp(boat.z, -100 + Math.sin(t * 0.4) * 12, 1.2, dt);
+  boat.vx = (boat.x - x) / dt;
+  boat.vy = (boat.y - y) / dt;
+  boat.vz = 0;
+  boat.bank = clamp(-boat.vx * 0.02, -0.4, 0.4);
+  boat.yaw = -boat.vx * 0.008;
+  boat.pitch = boat.vy * 0.008;
+}
+
+function sail({ area }: Game, ship: Ship, dt: number) {
+  const { x, t } = ship;
+  ship.x = damp(x, Math.sin(t * 0.3) * area.X * 0.55, 0.6, dt);
+  ship.z = damp(ship.z, -205 + Math.sin(t * 0.23) * 40, 0.75, dt);
+  ship.vx = (ship.x - x) / dt;
+  ship.yaw = 0.2 + Math.sin(t * 0.3 + 1.2) * 0.28;
 }
