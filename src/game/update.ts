@@ -60,6 +60,8 @@ function stepThing(game: Game, thing: Thing, dt: number) {
   switch (thing.kind) {
     case 'aircraft':
       return stepAircraft(game, thing, dt);
+    case 'ship':
+      return;
     case 'crate':
       return stepCrate(game, thing, dt);
   }

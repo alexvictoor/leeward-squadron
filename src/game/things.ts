@@ -53,6 +53,22 @@ export interface Aircraft extends Base {
   spin: number;
 }
 
+export type ShipType = 'destroyer' | 'carrier' | 'battleship';
+
+export interface Ship extends Base {
+  kind: 'ship';
+  type: ShipType;
+  hp: number;
+  score: number;
+  yaw: number;
+  vx: number;
+  vz: number;
+  /** Flashes from 1 to 0 after a hit. */
+  flash: number;
+  /** Once destroyed: seconds since then. */
+  sinking?: number;
+}
+
 export type Item = 'gun' | 'fix' | 'bomb' | 'wing';
 
 export interface Crate extends Base {
@@ -60,11 +76,11 @@ export interface Crate extends Base {
   item: Item;
 }
 
-export type Enemy = Aircraft;
+export type Enemy = Aircraft | Ship;
 export type Thing = Enemy | Crate;
 
 /** Shot down, and on its way to the surface. */
-export const goingDown = (e: Enemy) => e.fall !== undefined;
+export const goingDown = (e: Enemy) => (e.kind === 'ship' ? e.sinking : e.fall) !== undefined;
 /** Still fighting: in view, and not already going down. */
 export const alive = (e: Enemy) => !e.gone && e.t >= 0 && !goingDown(e);
-export const isEnemy = (thing: Thing): thing is Enemy => thing.kind === 'aircraft';
+export const isEnemy = (thing: Thing): thing is Enemy => thing.kind === 'aircraft' || thing.kind === 'ship';
