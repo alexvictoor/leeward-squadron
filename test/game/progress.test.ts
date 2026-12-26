@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { SECTOR_LENGTH } from '../../src/game/director';
-import { damage } from '../../src/game/scoring';
+import { damage, difficulty } from '../../src/game/scoring';
 import { begin } from '../../src/game/update';
 import { play, quietGame } from './helpers';
 
@@ -59,4 +59,16 @@ test('destroying the boss clears enemy fire and leads to the next sector, with s
   play(game, 6);
   expect(game.run).toMatchObject({ stage: 1, loop: 0, armor: 3, bombs: 3, power: 3, score: 8000 });
   expect(game.run.distance).toBeLessThan(100);
+});
+
+test('after the last sector comes the first one again, harder', () => {
+  const game = busyGame(3);
+  const before = difficulty(game);
+  game.run.distance = SECTOR_LENGTH;
+  play(game, 1);
+  damage(game, game.run.boss!, 99999);
+  play(game, 6);
+  expect(game.run).toMatchObject({ stage: 0, loop: 1 });
+  expect(difficulty(busyGame(4))).toBeGreaterThan(difficulty(busyGame(0)));
+  expect(difficulty(busyGame(7))).toBeGreaterThan(before);
 });
