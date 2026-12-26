@@ -38,3 +38,21 @@ test('atolls stay low, with a lagoon in the middle, however much it rains', () =
   expect(atoll.heights.reduce((a, b) => Math.max(a, b))).toBeLessThan(0.1);
   expect(heightAt(atoll, 0, 0)).toBeLessThan(0);
 });
+
+/* Heights at three points, taken from the released JavaScript version at full detail. */
+test.each([
+  ['volcano', 1.3, 0.97472, 0.49024, 0.21481],
+  ['volcano', 4.1, 0.9028, 0.35096, 0.25758],
+  ['range', 2.2, 0.368, 0.23375, 0.0986],
+  ['range', 7.7, 0.26254, 0.17507, 0.25829],
+  ['twin', 3.4, 0.19962, -0.15621, 0.41473],
+  ['twin', 9.2, 0.38331, -0.1266, 0.37729],
+  ['atoll', 5.5, -0.075, -0.01482, 0.07],
+  ['atoll', 1.9, -0.075, -0.0601, 0.00072],
+  ['islets', 6.6, 0.34661, 0.30354, 0.11146],
+  ['islets', 2.8, -0.06998, 0.44067, 0.18015],
+] as const)('%s %d is the same island as before the move to TypeScript', (kind, seed, ...expected) => {
+  const island = createIsland(kind, seed, 256, 34000);
+  const found = [heightAt(island, 0, 0), heightAt(island, 0.3, -0.2), heightAt(island, -0.45, 0.1)];
+  found.forEach((height, i) => expect(height).toBeCloseTo(expected[i], 2));
+});
