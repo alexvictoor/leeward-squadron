@@ -43,7 +43,12 @@ export class Archipelago {
 
   /** Give an island a new shape and place, with its near edge at `z`. */
   place(isle: Isle, sector: { kinds: readonly IslandKind[] }, z: number) {
-    const shape = this.shapes.find((s) => s.kind === sector.kinds[0])!;
+    const kind = this.pick(sector.kinds);
+    const shape = this.pick(this.shapes.filter((s) => s.kind === kind));
     Object.assign(isle, { on: true, shape, size: 100, height: 50, z: z - 100 });
+  }
+
+  private pick<T>(list: readonly T[]): T {
+    return list[Math.floor(this.random() * list.length)];
   }
 }

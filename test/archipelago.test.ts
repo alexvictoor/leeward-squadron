@@ -23,3 +23,13 @@ test('an island is solid where it stands, including when it is turned and stretc
   expect(sea.groundAt(40, -430)).toBeCloseTo(heightAt(volcano, 0.3, 0) * 50);
   expect(sea.groundAt(40 + 101, -400)).toBeLessThan(0);
 });
+
+test('only the island types of the current sector appear', () => {
+  const sea = create();
+  const seen = new Set<string>();
+  for (let i = 0; i < 60; i++) {
+    sea.place(sea.isles[0], mountains, -300);
+    seen.add(sea.isles[0].shape.kind);
+  }
+  expect([...seen].sort()).toEqual(['range', 'volcano']);
+});
