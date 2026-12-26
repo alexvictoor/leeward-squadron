@@ -29,8 +29,23 @@ function followGround(game: Game, dt: number) {
 
 /** Take one hit. */
 export function hurt({ run }: Game) {
-  if (run.safe > 0) return;
+  if (run.safe > 0 || run.roll > 0) return;
   run.armor--;
   run.safe = 1.8;
   run.chain = 0;
+}
+
+const ROLL_COST = 50;
+const ROLL_SECONDS = 0.95;
+
+/** Start a barrel roll, during which nothing can touch the aircraft. */
+export function roll({ run, plane }: Game) {
+  run.stunt -= ROLL_COST;
+  run.roll = 1;
+  run.rollDir = plane.vx < 0 ? -1 : 1;
+}
+
+export function restoreRoll({ run }: Game, dt: number) {
+  run.roll = Math.max(0, run.roll - dt / ROLL_SECONDS);
+  run.stunt = Math.min(100, run.stunt + 9 * dt);
 }

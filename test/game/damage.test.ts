@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { roll } from '../../src/game/player';
 import type { Game } from '../../src/game/state';
 import { play, quietGame } from './helpers';
 
@@ -19,4 +20,24 @@ test('an enemy round takes one armor, resets the chain and gives a moment of saf
   incoming(game);
   play(game, 0.4);
   expect(game.run.armor).toBe(3);
+});
+
+test('a round that passes beside the aircraft does no harm', () => {
+  const game = quietGame();
+  incoming(game, 4);
+  play(game, 0.4);
+  expect(game.run.armor).toBe(5);
+});
+
+test('a barrel roll dodges everything and costs half the bar', () => {
+  const game = quietGame();
+  roll(game);
+  incoming(game);
+  play(game, 0.4);
+  expect(game.run.armor).toBe(5);
+  expect(game.run.stunt).toBeLessThan(60);
+  play(game, 0.8);
+  incoming(game);
+  play(game, 0.4);
+  expect(game.run.armor).toBe(4);
 });

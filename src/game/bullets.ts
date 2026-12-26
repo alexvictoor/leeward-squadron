@@ -17,11 +17,11 @@ function advance<B extends Bullet>(bullets: B[], dt: number, spent: (bullet: B) 
 }
 
 export function moveRounds(game: Game, dt: number) {
-  const { plane } = game;
+  const { plane, run } = game;
   advance(game.rounds, dt, (round) => {
     if (round.z > 16 || round.y < SEA) return true;
     const before = round.z - round.vz * dt;
-    if (round.z < -0.8 || before > 0.8) return false;
+    if (round.z < -0.8 || before > 0.8 || run.roll > 0) return false;
     const ago = clamp(round.z / round.vz, 0, dt);
     const dx = (round.x - round.vx * ago - plane.x) * 0.8, dy = round.y - round.vy * ago - plane.y;
     if (Math.hypot(dx, dy) > 1.2 + round.size * 0.2) return false;
