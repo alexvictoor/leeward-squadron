@@ -16,7 +16,11 @@ export interface ScreenState {
   turn: Turn;
 }
 
-export function pictureTurn({ touch, want, width, height }: ScreenState): Turn {
+export function pictureTurn({ touch, want, width, height, angle, side, turn }: ScreenState): Turn {
   const fits = want === 'auto' || width > height === (want === 'landscape');
-  return !touch || fits ? 0 : 90;
+  if (!touch || fits) return 0;
+  if (angle === 90) return -90;
+  if (angle === 270) return 90;
+  if (Math.abs(side) > 0.35) return side > 0 === (angle === 0) ? 90 : -90;
+  return turn || 90;
 }
