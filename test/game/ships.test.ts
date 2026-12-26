@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { damage } from '../../src/game/scoring';
 import { addShip, launchDestroyer } from '../../src/game/ships';
 import { SEA } from '../../src/game/state';
 import { mountainAhead, play, quietGame } from './helpers';
@@ -37,4 +38,41 @@ test('bullets hit the hull of a ship, whichever way it lies', () => {
   expect(ship.hp).toBe(44);
   shootAt(34);
   expect(ship.hp).toBe(44);
+});
+
+test('a destroyed ship sinks, scores once, and sometimes leaves a crate', () => {
+  let crates = 0;
+  for (let seed = 1; seed <= 20; seed++) {
+    const game = quietGame(seed);
+    const ship = addShip(game, 'destroyer', { x: 0, z: -300, yaw: 0, hp: 5, score: 1200 });
+    play(game, 1 / 60);
+    damage(game, ship, 5);
+    damage(game, ship, 5);
+    expect(game.run.score).toBe(1200);
+    crates += game.things.filter((t) => t.kind === 'crate').length;
+    play(game, 5);
+    expect(game.things).toHaveLength(0);
+  }
+  expect(crates).toBeGreaterThan(4);
+  expect(crates).toBeLessThan(18);
+});
+
+test('guns are led down on to a ship ahead', () => {
+  const game = quietGame();
+  game.plane.y = -35;
+  const ship = addShip(game, 'destroyer', { x: 8, z: -330, yaw: 0, hp: 46, score: 1200 });
+  play(game, 2, { fire: true });
+  expect(ship.hp).toBeLessThan(40);
+});
+
+test('a destroyer shoots at the player with rounds and shells', () => {
+  const seen = new Set<string>();
+  for (let seed = 1; seed <= 6; seed++) {
+    const game = quietGame(seed);
+    addShip(game, 'destroyer', { x: 0, z: -420, yaw: 0, hp: 46, score: 1200 });
+    play(game, 1.5);
+    if (game.rounds.length) seen.add('rounds');
+    if (game.things.some((t) => t.kind === 'shell')) seen.add('shell');
+  }
+  expect([...seen].sort()).toEqual(['rounds', 'shell']);
 });

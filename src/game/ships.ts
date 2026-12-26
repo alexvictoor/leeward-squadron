@@ -1,10 +1,12 @@
 /* Enemy ships. */
 import { between, clamp, lerp } from '../math';
+import { fan, type Point } from './gunnery';
 import { difficulty } from './scoring';
+import { addShell } from './shells';
 import { type Game, SEA } from './state';
 import type { Ship, ShipType } from './things';
 
-type Point = readonly [x: number, y: number, z: number];
+
 interface Hull {
   length: number;
   beam: number;
@@ -30,8 +32,17 @@ export function hullDistance(ship: Ship, x: number, z: number): number {
   return Math.max(Math.abs(dx * cos - dz * sin) - beam / 2, Math.abs(dx * sin + dz * cos) - length / 2);
 }
 
+/** The spot on board, away from the edges, that is closest to a point on the water. */
+export function nearestOnDeck(ship: Ship, x: number, z: number) {
+  const { length, beam } = HULLS[ship.type];
+  const cos = Math.cos(ship.yaw), sin = Math.sin(ship.yaw), dx = x - ship.x, dz = z - ship.z;
+  const across = clamp(dx * cos - dz * sin, -beam / 4, beam / 4);
+  const along = clamp(dx * sin + dz * cos, 4 - length / 2, length / 2 - 4);
+  return { x: ship.x + across * cos + along * sin, z: ship.z - across * sin + along * cos };
+}
+
 export function addShip(game: Game, type: ShipType, place: Pick<Ship, 'x' | 'z' | 'yaw' | 'hp' | 'score'>): Ship {
-  const ship: Ship = { kind: 'ship', type, y: SEA + 4, vx: 0, vz: 0, t: 0, flash: 0, ...place };
+  const ship: Ship = { kind: 'ship', type, y: SEA + 4, vx: 0, vz: 0, t: 0, reload: 1.2, flash: 0, ...place };
   game.things.push(ship);
   return ship;
 }
@@ -59,11 +70,32 @@ function openSea({ islands }: Game, x: number, z: number) {
   return true;
 }
 
+/** Where a gun of a ship is in the world. */
+export function gunPlace(ship: Ship, [gx, gy, gz]: Point): Point {
+  const { scale } = HULLS[ship.type], cos = Math.cos(ship.yaw), sin = Math.sin(ship.yaw);
+  return [ship.x + (gx * cos + gz * sin) * scale, SEA + gy * scale + 1, ship.z + (gz * cos - gx * sin) * scale];
+}
+
+function shoot(game: Game, e: Ship, dt: number) {
+  const { plane, random, events } = game;
+  e.reload -= dt;
+  if (e.reload > 0 || e.z <= -430 || e.z >= -90) return;
+  const { guns } = HULLS[e.type];
+  const [x, y, z] = gunPlace(e, guns[Math.floor(random() * guns.length)]);
+  events.push({ type: 'muzzle', x, y, z });
+  if (random() < 0.4) addShell(game, plane.x + plane.vx * 0.4, plane.y + plane.vy * 0.4, 0);
+  else fan(game, [x, y, z], { rounds: 3, spread: 0.06, speed: 105 });
+  e.reload = 1.5 / Math.sqrt(difficulty(game));
+}
+
 const BEHIND = 60;
+const SECONDS_TO_SINK = 4;
 
 export function stepShip(game: Game, e: Ship, dt: number) {
   e.t += dt;
   e.x += e.vx * dt;
   e.z += (e.vz + game.run.speed) * dt;
-  if (e.z > BEHIND) e.gone = true;
+  if (e.sinking !== undefined) e.sinking += dt;
+  else if (game.run.mode === 'play') shoot(game, e, dt);
+  if (e.z > BEHIND || (e.sinking ?? 0) > SECONDS_TO_SINK) e.gone = true;
 }

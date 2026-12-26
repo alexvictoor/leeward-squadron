@@ -1,5 +1,6 @@
 /* The player's guns. */
-import type { Bullet, Command, Game } from './state';
+import { HULLS } from './ships';
+import { type Bullet, type Command, type Game, SEA } from './state';
 import { alive, type Enemy, isEnemy } from './things';
 
 const MUZZLE_SPEED = 380;
@@ -22,13 +23,24 @@ export function findTarget(game: Game) {
   }
 }
 
+const DECK = SEA + 5;
+
 /** How far off the line of fire an enemy is, where 1 is as far as the guns can turn. */
 function offLine({ plane }: Game, e: Enemy) {
+  if (e.kind === 'ship') {
+    /* The guns reach a wide way down to ships, but aircraft come first */
+    const down = Math.max(0, (plane.y - DECK) / -e.z - 0.1);
+    return Math.hypot((e.x - plane.x) / (13 + HULLS[e.type].length * 0.25), down * 2.6) + 0.35;
+  }
   return Math.hypot(e.x - plane.x, e.y - plane.y) / (e.r + 6 + -e.z * 0.06);
 }
 
 /** Sideways speed that makes a bullet meet the target where it will be. */
-function lead({ plane }: Game, e: Enemy) {
+function lead({ plane, run }: Game, e: Enemy) {
+  if (e.kind === 'ship') {
+    const time = -e.z / (MUZZLE_SPEED + e.vz + run.speed);
+    return { vx: (e.x + e.vx * time - plane.x) / time, vy: (DECK - plane.y) / time };
+  }
   const time = -e.z / (MUZZLE_SPEED + (e.vz ?? 0));
   return { vx: (e.x + e.vx * time - plane.x) / time, vy: (e.y + e.vy * time - plane.y) / time };
 }

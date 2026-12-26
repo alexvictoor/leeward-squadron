@@ -58,3 +58,11 @@ function collect(game: Game, item: Item) {
   run.score += SCORE;
   events.push({ type: 'collected' }, { type: 'notice', title, detail, seconds: detail ? 1.8 : 1.2 });
 }
+
+/** What to drop: more often than not, something that the player is short of. */
+export function usefulItem({ run, wingmen, random }: Game): Item {
+  if (run.armor < 3 && random() < 0.6) return 'fix';
+  if (run.power < 4 && random() < 0.55) return 'gun';
+  if (!wingmen.some((w) => w.on) && random() < 0.5) return 'wing';
+  return random() < 0.5 ? 'fix' : 'bomb';
+}

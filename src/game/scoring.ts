@@ -1,7 +1,7 @@
 /* What hits do to enemies, and what destroying them is worth. */
 import { between } from '../math';
 import type { Game } from './state';
-import { addCrate } from './crates';
+import { addCrate, usefulItem } from './crates';
 import { type Enemy, goingDown, type Team } from './things';
 
 /** Everything scores this many times its value, for ten enemies in a row without being hit. */
@@ -19,8 +19,14 @@ function destroy(game: Game, enemy: Enemy) {
   const { run, events, random } = game;
   run.chain = Math.min(run.chain + 1, LONGEST_CHAIN);
   run.score += enemy.score * multiplier(game);
-  if (enemy.team) scoreTeam(game, enemy, enemy.team);
   const { x, y, z } = enemy;
+  if (enemy.kind === 'ship') {
+    enemy.sinking = 0;
+    events.push({ type: 'destroyed', x, y, z, what: 'ship' });
+    if (random() < 0.6) addCrate(game, usefulItem(game), x, game.plane.y, -190);
+    return;
+  }
+  if (enemy.team) scoreTeam(game, enemy, enemy.team);
   events.push({ type: 'destroyed', x, y, z, what: enemy.r > 4 ? 'large' : 'small' });
   enemy.fall = 0;
   enemy.sink = 2;

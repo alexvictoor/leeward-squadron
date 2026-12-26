@@ -8,7 +8,8 @@ const shapes = (['volcano', 'range', 'twin', 'atoll', 'islets'] as const).map((k
 
 /** A run that has just started, over open sea, with nobody else around. */
 export function quietGame(seed = 5): Game {
-  const random = seeded(seed);
+  /* Small seeds all start with a small number, so spread them out */
+  const random = seeded(seed * 104729);
   const game = createGame({ random, islands: new Archipelago(shapes, random) });
   begin(game, 0);
   game.run.wave = Infinity;

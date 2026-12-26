@@ -1,11 +1,13 @@
 /* The course of a run, one frame at a time. */
 import { stepAircraft } from './aircraft';
+import { loadBombs, stepBomb } from './bombs';
 import { moveRounds, moveTracers } from './bullets';
 import { stepCrate } from './crates';
 import { findTarget, fireGuns } from './guns';
 import { fly, goDown, restoreRoll } from './player';
 import { SECTORS } from './sectors';
 import { type Command, type Game } from './state';
+import { stepShell } from './shells';
 import { stepShip } from './ships';
 import type { Thing } from './things';
 import { moveWingmen } from './wingmen';
@@ -13,7 +15,7 @@ import { moveWingmen } from './wingmen';
 /** Start a new run in a sector, counted from 0 across all tours. */
 export function begin(game: Game, sector: number) {
   Object.assign(game.run, {
-    mode: 'play', distance: 0, score: 0, chain: 0, armor: 5, power: 1, bombs: 3, stunt: 100, roll: 0, safe: 2, wave: 2,
+    mode: 'play', distance: 0, score: 0, chain: 0, armor: 5, power: 1, bombs: 3, bombWait: 0, loading: 0, stunt: 100, roll: 0, safe: 2, wave: 2,
   });
   game.things.length = game.rounds.length = game.tracers.length = 0;
   game.target = null;
@@ -49,6 +51,7 @@ export function update(game: Game, dt: number, command: Command) {
   else fly(game, dt, command);
   run.safe = Math.max(0, run.safe - dt);
   restoreRoll(game, dt);
+  if (run.mode === 'play') loadBombs(game, dt);
   findTarget(game);
   fireGuns(game, dt, command);
   moveTracers(game, dt);
@@ -65,6 +68,10 @@ function stepThing(game: Game, thing: Thing, dt: number) {
       return stepShip(game, thing, dt);
     case 'crate':
       return stepCrate(game, thing, dt);
+    case 'bomb':
+      return stepBomb(game, thing, dt);
+    case 'shell':
+      return stepShell(game, thing, dt);
   }
 }
 

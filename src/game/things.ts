@@ -63,6 +63,8 @@ export interface Ship extends Base {
   yaw: number;
   vx: number;
   vz: number;
+  /** Seconds before it shoots again. */
+  reload: number;
   /** Flashes from 1 to 0 after a hit. */
   flash: number;
   /** Once destroyed: seconds since then. */
@@ -76,8 +78,23 @@ export interface Crate extends Base {
   item: Item;
 }
 
+/** A heavy shell. A ring shows where it is about to burst. */
+export interface Shell extends Base {
+  kind: 'shell';
+}
+
+/** A bomb that the player dropped, on its way from where it was released to where it will land. */
+export interface Bomb extends Base {
+  kind: 'bomb';
+  from: { x: number; y: number };
+  to: { x: number; z: number };
+  /** The ship it is guided to, and where on that ship. */
+  ship: Ship | null;
+  offset: { x: number; z: number };
+}
+
 export type Enemy = Aircraft | Ship;
-export type Thing = Enemy | Crate;
+export type Thing = Enemy | Crate | Shell | Bomb;
 
 /** Shot down, and on its way to the surface. */
 export const goingDown = (e: Enemy) => (e.kind === 'ship' ? e.sinking : e.fall) !== undefined;

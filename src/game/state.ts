@@ -27,6 +27,9 @@ export interface Run {
   /** Gun power, 1 to 4. */
   power: number;
   bombs: number;
+  /** Seconds before another bomb can be dropped, and how far the next one is loaded, from 0 to 1. */
+  bombWait: number;
+  loading: number;
   /** What is left in the bar for barrel rolls, up to 100. */
   stunt: number;
   /** Counts down from 1 to 0 during a barrel roll, which turns towards `rollDir`. */
@@ -101,6 +104,14 @@ export type GameEvent =
   | { type: 'dirt'; x: number; y: number; z: number; land: boolean }
   /** The player caught a crate. */
   | { type: 'collected' }
+  /** The gun of a ship fired. */
+  | { type: 'muzzle'; x: number; y: number; z: number }
+  /** The player released a bomb. */
+  | { type: 'dropped' }
+  /** A bomb landed. */
+  | { type: 'bombed'; x: number; y: number; z: number; land: boolean }
+  /** A shell burst. */
+  | { type: 'burst'; x: number; y: number; z: number }
   /** An enemy was destroyed. */
   | { type: 'destroyed'; x: number; y: number; z: number; what: 'small' | 'large' | 'ship' | 'boss' }
   /** An aircraft that had been shot down reached the ground or the sea. */
@@ -143,7 +154,7 @@ export function createGame({ random, islands, best = 0 }: { random: Random; isla
     events: [],
     run: {
       mode: 'title', stage: 0, loop: 0, distance: 0, speed: 80, score: 0, best, chain: 0,
-      armor: 5, power: 1, bombs: 3, stunt: 100, roll: 0, rollDir: 1, reload: 0, over: 0, wave: 0, safe: 0,
+      armor: 5, power: 1, bombs: 3, bombWait: 0, loading: 0, stunt: 100, roll: 0, rollDir: 1, reload: 0, over: 0, wave: 0, safe: 0,
     },
     plane: { x: 0, y: CENTRE, vx: 0, vy: 0 },
     area: { portrait: false, X: 36, LOW: -46, HIGH: 12 },
