@@ -19,3 +19,17 @@ export const cross = (side: number, y: number, seconds: number): Path => (t) => 
   const from = p * p, middle = 2 * p * q, to = q * q;
   return [side * 210 * (from - to), from * (y + 34) + middle * (y - 8) + to * (y + 26), -(from * 330 + middle * 10 + to * 260)];
 };
+
+/** Overtakes low over the player, runs ahead, then wheels round and comes back. */
+export const overtake = (x: number, side: number, y: number, times = 1): Path => (t) => {
+  const OUT = 2.4, TURN = 1, BACK = 3.2, RADIUS = 24;
+  const round = OUT + TURN + BACK, u = t % round;
+  if (t >= times * round) return null;
+  if (u < OUT) return [x, y + 9 * (1 - u / OUT), 34 - u * 139];
+  if (u < OUT + TURN) {
+    const angle = (u - OUT) * Math.PI;
+    return [x + side * RADIUS * (1 - Math.cos(angle)), y + Math.sin(angle) * 10, -300 - Math.sin(angle) * RADIUS];
+  }
+  const q = (u - OUT - TURN) / BACK;
+  return [x + side * 2 * RADIUS * (1 - q), y, -300 + q * 345];
+};
