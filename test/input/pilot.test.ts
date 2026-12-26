@@ -21,3 +21,16 @@ test('arrows and WASD steer, and diagonals are not faster', () => {
   released.release('ArrowRight');
   expect(released.command(plane())).toMatchObject({ x: 0, y: 0 });
 });
+
+test('the mouse position sets where the aircraft goes', () => {
+  const pilot = new Pilot(area);
+  pilot.pointAt(0.5, 0.5);
+  expect(pilot.target).toEqual({ x: 0, y: -17 });
+  /* The edge of the flying area is reached before the edge of the picture */
+  pilot.pointAt(0.95, 0.05);
+  expect(pilot.target).toEqual({ x: 36, y: 12 });
+  expect(pilot.command(plane())).toMatchObject({ x: 1, y: 1 });
+  expect(pilot.command(plane(36, 12))).toMatchObject({ x: 0, y: 0 });
+  pilot.press('ArrowLeft');
+  expect(pilot.command(plane())).toMatchObject({ x: -1, y: 0 });
+});

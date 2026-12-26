@@ -1,24 +1,50 @@
 /* Turns whatever the player steers with into stick positions. */
 import type { Area, Command, Plane } from '../game/state';
+import { clamp, lerp } from '../math';
+
+export type Steering = 'keys' | 'mouse';
+const STEERING_KEY = /^Arrow|^Key[WASD]$/;
 
 export class Pilot {
+  /** What the player used last. */
+  steering: Steering = 'keys';
+  /** Where the aircraft should go, when it is not steered by keys. */
+  readonly target = { x: 0, y: 0 };
   private readonly keys = new Set<string>();
 
-  constructor(_area: Area) {}
+  constructor(private readonly area: Area) {}
 
   press(key: string) {
     this.keys.add(key);
+    if (STEERING_KEY.test(key)) this.steering = 'keys';
   }
 
   release(key: string) {
     this.keys.delete(key);
   }
 
-  command(_plane: Plane): Command {
+  /** Aim at a place in the picture, from 0 to 1 across and down. */
+  pointAt(across: number, down: number) {
+    const { X, LOW, HIGH } = this.area;
+    this.steering = 'mouse';
+    this.target.x = clamp((across * 2 - 1) * 1.3, -1, 1) * X;
+    this.target.y = lerp(LOW, HIGH, clamp((1 - down * 2) * 0.66 + 0.5, 0, 1));
+  }
+
+  command(plane: Plane): Command {
+    const { x, y } = this.steering === 'keys' ? this.fromKeys() : this.towardsTarget(plane);
+    return { x, y, fire: false };
+  }
+
+  private fromKeys() {
     const held = (...keys: string[]) => (keys.some((key) => this.keys.has(key)) ? 1 : 0);
     const x = held('ArrowRight', 'KeyD') - held('ArrowLeft', 'KeyA');
     const y = held('ArrowUp', 'KeyW') - held('ArrowDown', 'KeyS');
     const share = x && y ? 0.8 : 1;
-    return { x: x * share, y: y * share, fire: false };
+    return { x: x * share, y: y * share };
+  }
+
+  private towardsTarget({ x, y }: Plane) {
+    return { x: clamp((this.target.x - x) * 0.15, -1, 1), y: clamp((this.target.y - y) * 0.15, -1, 1) };
   }
 }
