@@ -1,5 +1,5 @@
 /* Islands are grids of heights, where 0 is the waterline and 1 about the height of the tallest peak. */
-import { lerp, smooth } from '../math';
+import { lerp, seeded, smooth } from '../math';
 import { layered, perlin, ridged } from './noise';
 
 export const ISLAND_KINDS = ['volcano', 'range', 'twin', 'atoll', 'islets'] as const;
@@ -56,7 +56,50 @@ const SHAPES: Record<IslandKind, Shape> = {
   },
 };
 
-export function createIsland(kind: IslandKind, seed: number, size: number, _raindrops: number): Island {
+const LONGEST_PATH = 44;
+
+/* Water runs downhill, digging where it is fast and dropping silt where it slows. That is what makes slopes look real. */
+function erode(h: Float32Array, size: number, drops: number, seed: number) {
+  const random = seeded(seed);
+  for (let n = 0; n < drops; n++) {
+    let x = 2 + random() * (size - 5), y = 2 + random() * (size - 5);
+    let dx = 0, dy = 0, speed = 1, water = 1, silt = 0;
+    if (h[(y | 0) * size + (x | 0)] < 0.03) continue;
+    for (let i = 0; i < LONGEST_PATH; i++) {
+      const X = x | 0, Y = y | 0, u = x - X, w = y - Y, o = Y * size + X;
+      const a = h[o], b = h[o + 1], c = h[o + size], d = h[o + size + 1];
+      const slopeX = (b - a) * (1 - w) + (d - c) * w;
+      const slopeY = (c - a) * (1 - u) + (d - b) * u;
+      const here = a * (1 - u) * (1 - w) + b * u * (1 - w) + c * (1 - u) * w + d * u * w;
+      dx = dx * 0.12 - slopeX * 0.88;
+      dy = dy * 0.12 - slopeY * 0.88;
+      const length = Math.hypot(dx, dy);
+      if (length < 1e-7) break;
+      dx /= length;
+      dy /= length;
+      x += dx;
+      y += dy;
+      if (x < 2 || y < 2 || x > size - 4 || y > size - 4) break;
+      const P = x | 0, Q = y | 0, f = x - P, g = y - Q, q = Q * size + P;
+      const next = h[q] * (1 - f) * (1 - g) + h[q + 1] * f * (1 - g) + h[q + size] * (1 - f) * g + h[q + size + 1] * f * g;
+      const climb = next - here;
+      const capacity = Math.max(-climb, 0.0008) * speed * water * 5;
+      let change: number;
+      if (silt > capacity || climb > 0) change = climb > 0 ? Math.min(climb, silt) : (silt - capacity) * 0.3;
+      else change = -Math.min((capacity - silt) * 0.3, -climb);
+      silt -= change;
+      h[o] += change * (1 - u) * (1 - w);
+      h[o + 1] += change * u * (1 - w);
+      h[o + size] += change * (1 - u) * w;
+      h[o + size + 1] += change * u * w;
+      speed = Math.sqrt(Math.max(0, speed * speed - climb * 9));
+      water *= 0.97;
+      if (next < -0.01) break;
+    }
+  }
+}
+
+export function createIsland(kind: IslandKind, seed: number, size: number, raindrops: number): Island {
   const heights = new Float32Array(size * size);
   for (let j = 0; j < size; j++)
     for (let i = 0; i < size; i++) {
@@ -65,5 +108,6 @@ export function createIsland(kind: IslandKind, seed: number, size: number, _rain
       const edge = smooth(0.82, 0.99, Math.max(Math.abs(x), Math.abs(y)));
       heights[j * size + i] = Math.max(lerp(SHAPES[kind](x, y, seed), DEEP, edge), DEEP);
     }
+  erode(heights, size, raindrops, seed * 1000 + 7);
   return { kind, size, heights };
 }
