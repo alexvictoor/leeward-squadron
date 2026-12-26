@@ -1,6 +1,7 @@
 /* Everything the rules know. The rules only change these values and announce events; drawing and sound follow. */
 import type { Archipelago } from '../land/archipelago';
 import type { Random } from '../math';
+import type { Thing } from './things';
 
 /* Distances are in metres. The aircraft stays at z = 0 and the world comes towards it, from negative z. */
 export const SEA = -60;
@@ -85,6 +86,8 @@ export type GameEvent =
   | { type: 'rolled' }
   /** The player's guns fired. */
   | { type: 'guns' }
+  /** A bullet hit an enemy. */
+  | { type: 'spark'; x: number; y: number; z: number; ship: boolean }
   /** The player was hit. */
   | { type: 'hurt' }
   /** The player was shot down. */
@@ -101,6 +104,7 @@ export interface Game {
   run: Run;
   plane: Plane;
   area: Area;
+  things: Thing[];
   rounds: Round[];
   /** The player's bullets. */
   tracers: Bullet[];
@@ -121,6 +125,7 @@ export function createGame({ random, islands, best = 0 }: { random: Random; isla
     },
     plane: { x: 0, y: CENTRE, vx: 0, vy: 0 },
     area: { portrait: false, X: 36, LOW: -46, HIGH: 12 },
+    things: [],
     rounds: [],
     tracers: [],
     islands,

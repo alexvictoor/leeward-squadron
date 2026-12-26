@@ -1,4 +1,5 @@
 /* The course of a run, one frame at a time. */
+import { stepAircraft } from './aircraft';
 import { moveRounds, moveTracers } from './bullets';
 import { fireGuns } from './guns';
 import { fly, goDown, restoreRoll } from './player';
@@ -10,7 +11,7 @@ export function begin(game: Game, sector: number) {
   Object.assign(game.run, {
     mode: 'play', distance: 0, score: 0, chain: 0, armor: 5, power: 1, bombs: 3, stunt: 100, roll: 0, safe: 2, wave: 2,
   });
-  game.rounds.length = game.tracers.length = 0;
+  game.things.length = game.rounds.length = game.tracers.length = 0;
   Object.assign(game.plane, { vx: 0, vy: 0, fall: undefined });
   enter(game, sector);
 }
@@ -44,5 +45,13 @@ export function update(game: Game, dt: number, command: Command) {
   restoreRoll(game, dt);
   fireGuns(game, dt, command);
   moveTracers(game, dt);
+  moveThings(game, dt);
   moveRounds(game, dt);
+}
+
+function moveThings(game: Game, dt: number) {
+  const { things } = game;
+  /* Things can add others while they move, and those join in at once */
+  for (let i = 0; i < things.length; i++) stepAircraft(game, things[i], dt);
+  for (let i = things.length - 1; i >= 0; i--) if (things[i].gone) things.splice(i, 1);
 }

@@ -1,7 +1,9 @@
 /* Bullets in flight. They are fast, so a hit is looked for along the whole stretch covered since the last frame. */
 import { clamp } from '../math';
 import { hurt } from './player';
+import { damage } from './scoring';
 import { type Bullet, type Game, HORIZON, SEA } from './state';
+import { type Aircraft, alive, isEnemy } from './things';
 
 /** Move bullets, and drop those for which `spent` says so. Order does not matter, which makes removal cheap. */
 function advance<B extends Bullet>(bullets: B[], dt: number, spent: (bullet: B) => boolean) {
@@ -17,7 +19,24 @@ function advance<B extends Bullet>(bullets: B[], dt: number, spent: (bullet: B) 
 }
 
 export function moveTracers(game: Game, dt: number) {
-  advance(game.tracers, dt, (tracer) => tracer.z < HORIZON - 30);
+  advance(game.tracers, dt, (tracer) => tracer.z < HORIZON - 30 || hitsEnemy(game, tracer, dt));
+}
+
+function hitsEnemy(game: Game, tracer: Bullet, dt: number): boolean {
+  for (const thing of game.things) if (isEnemy(thing) && alive(thing) && hitsAircraft(game, tracer, thing, dt)) return true;
+  return false;
+}
+
+function hitsAircraft({ events }: Game, tracer: Bullet, e: Aircraft, dt: number): boolean {
+  const before = tracer.z - tracer.vz * dt, near = e.r * 0.6;
+  if (e.z <= tracer.z - near || e.z >= before + near) return false;
+  const ago = (e.z - tracer.z) / -tracer.vz;
+  const x = tracer.x - tracer.vx * ago, y = tracer.y - tracer.vy * ago;
+  /* Aircraft are wider than they are tall, and bombers more so */
+  if (Math.hypot((x - e.x) * (e.r > 5 ? 0.62 : 0.85), (y - e.y) * 1.15) >= e.r) return false;
+  damage(e, 1);
+  events.push({ type: 'spark', x, y, z: e.z + 1, ship: false });
+  return true;
 }
 
 export function moveRounds(game: Game, dt: number) {

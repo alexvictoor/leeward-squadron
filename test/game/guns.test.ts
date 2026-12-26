@@ -1,4 +1,7 @@
 import { expect, test } from 'vitest';
+import { addAircraft } from '../../src/game/aircraft';
+import { type Game, IDLE } from '../../src/game/state';
+import { update } from '../../src/game/update';
 import { play, quietGame } from './helpers';
 
 test('guns fire at a steady rate while the trigger is held, with more barrels at higher power', () => {
@@ -13,4 +16,18 @@ test('guns fire at a steady rate while the trigger is held, with more barrels at
   expect(shotsIn(0.05, 4)).toBe(10);
   expect(shotsIn(1, 1)).toBeGreaterThanOrEqual(16);
   expect(shotsIn(1, 1)).toBeLessThanOrEqual(20);
+});
+
+/** An enemy fighter that hangs still in the air, `aside` metres to the right. */
+const parked = (game: Game, z: number, aside = 0) => addAircraft(game, 'zero', () => [aside, game.plane.y, z]);
+const bullet = (z: number, vz = -380) => ({ x: 0, y: -20, z, vx: 0, vy: 0, vz });
+
+test('a bullet that crosses a fighter between two frames still hits it', () => {
+  const game = quietGame();
+  const enemy = parked(game, -100);
+  play(game, 1 / 60);
+  game.tracers.push(bullet(-90, -1200));
+  update(game, 0.05, IDLE);
+  expect(enemy.hp).toBe(3);
+  expect(game.tracers).toHaveLength(0);
 });
