@@ -45,3 +45,15 @@ test('dragging a finger moves the aircraft by the same distance on every screen 
   pilot.drag(9999, 9999, 390);
   expect(pilot.target).toEqual({ x: 36, y: -46 });
 });
+
+test('pitch can be inverted for keys, mouse and dragging', () => {
+  const pilot = new Pilot(area);
+  pilot.inverted = true;
+  pilot.press('ArrowUp');
+  expect(pilot.command(plane()).y).toBe(-1);
+  pilot.pointAt(0.5, 0);
+  expect(pilot.target.y).toBe(-46);
+  pilot.grab(plane(0, -20));
+  pilot.drag(0, -39, 390);
+  expect(pilot.target.y).toBeCloseTo(-28.8);
+});
