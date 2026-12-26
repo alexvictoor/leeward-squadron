@@ -52,7 +52,8 @@ let tilt: Tilt | null = null;
 let phoneSide = 0;
 
 function applyScreen() {
-  const angle = ((screen.orientation?.angle ?? 0) + 360) % 360;
+  /* Older iPhones only have the second one, which counts from -90 to 180 */
+  const angle = ((screen.orientation?.angle ?? window.orientation ?? 0) + 360) % 360;
   phoneSide = tilt?.side ?? phoneSide;
   const { turn } = screenState;
   screenState.turn = pictureTurn({

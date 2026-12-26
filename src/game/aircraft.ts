@@ -45,6 +45,8 @@ export function addAircraft(
     reload: between(game.random, 0.3, 1.2),
     bursts: 0,
   };
+  /* Bosses set their own strength */
+  if (type !== 'zero' && type !== 'flyingboat') aircraft.hp *= lerp(1, difficulty(game), 0.5);
   if (team) {
     team.size++;
     team.left++;

@@ -55,6 +55,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] Aircraft point where they fly
 - [x] Bullets hit a ship on its hull, whichever way it lies
 - [x] Ships drift by, shoot, sink once, and sometimes leave a crate
+- [x] Aircraft get tougher in later sectors and tours, except the basic Zero
 - [x] A hit makes an enemy flash
 
 ## Flying
