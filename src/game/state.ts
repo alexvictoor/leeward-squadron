@@ -152,6 +152,12 @@ export interface Game {
 /** Height of whatever is under a point: land, or the surface of the sea. */
 export const surface = (game: Game, x: number, z: number) => SEA + Math.max(game.islands.groundAt(x, z), 0);
 
+/** Tell the rules which shape the picture has. */
+export function setPortrait({ area }: Game, portrait: boolean) {
+  area.portrait = portrait;
+  area.X = portrait ? 28 : 36;
+}
+
 export function createGame({ random, islands, best = 0 }: { random: Random; islands: Archipelago; best?: number }): Game {
   return {
     time: 0,

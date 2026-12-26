@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { setPortrait } from '../../src/game/state';
 import { mountainAhead, play, quietGame } from './helpers';
 
 test('the aircraft goes where the stick points and stays inside its limits', () => {
@@ -41,4 +42,14 @@ test('before a run and after losing, the aircraft flies by itself over any mount
   }
   expect(Math.abs(game.plane.x)).toBeLessThan(14);
   expect(game.run.armor).toBe(5);
+});
+
+test('held upright, a phone shows a narrower stretch of sky to fly in', () => {
+  const game = quietGame();
+  setPortrait(game, true);
+  play(game, 4, { x: 1 });
+  expect(game.plane.x).toBe(28);
+  setPortrait(game, false);
+  play(game, 4, { x: 1 });
+  expect(game.plane.x).toBe(36);
 });
