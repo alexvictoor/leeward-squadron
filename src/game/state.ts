@@ -83,6 +83,8 @@ export type GameEvent =
   | { type: 'hurt' }
   /** The player was shot down. */
   | { type: 'downed' }
+  /** Another sector begins. */
+  | { type: 'sector' }
   /** The run is over, and the best score is up to date. */
   | { type: 'ended' };
 

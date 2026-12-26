@@ -1,11 +1,27 @@
 /* The course of a run, one frame at a time. */
 import { moveRounds } from './bullets';
 import { fly, goDown, restoreRoll } from './player';
-import type { Command, Game } from './state';
+import { SECTORS } from './sectors';
+import { type Command, type Game } from './state';
 
-/** Start in a sector, counted from 0 across all tours. */
-export function begin(game: Game, _sector: number) {
-  Object.assign(game.run, { mode: 'play', armor: 5, bombs: 3 });
+/** Start a new run in a sector, counted from 0 across all tours. */
+export function begin(game: Game, sector: number) {
+  Object.assign(game.run, {
+    mode: 'play', distance: 0, score: 0, chain: 0, armor: 5, power: 1, bombs: 3, stunt: 100, roll: 0, safe: 2, wave: 2,
+  });
+  game.rounds.length = 0;
+  Object.assign(game.plane, { vx: 0, vy: 0, fall: undefined });
+  enter(game, sector);
+}
+
+/** Start over in the sector where the last run ended. */
+export const flyAgain = (game: Game) => begin(game, game.run.stage + game.run.loop * SECTORS.length);
+
+function enter({ run, events }: Game, sector: number) {
+  run.stage = sector % SECTORS.length;
+  run.loop = Math.floor(sector / SECTORS.length);
+  const { name, brief } = SECTORS[run.stage];
+  events.push({ type: 'sector' }, { type: 'notice', title: name, detail: run.loop ? `Tour ${run.loop + 1}` : brief, seconds: 2.8 });
 }
 
 export function update(game: Game, dt: number, command: Command) {
