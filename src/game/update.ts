@@ -1,4 +1,5 @@
 /* The course of a run, one frame at a time. */
+import { moveRounds } from './bullets';
 import { fly } from './player';
 import type { Command, Game } from './state';
 
@@ -8,5 +9,8 @@ export function begin(game: Game, _sector: number) {
 }
 
 export function update(game: Game, dt: number, command: Command) {
+  const { run } = game;
   fly(game, dt, command);
+  run.safe = Math.max(0, run.safe - dt);
+  moveRounds(game, dt);
 }

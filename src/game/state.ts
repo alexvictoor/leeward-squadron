@@ -37,6 +37,19 @@ export interface Plane {
   vy: number;
 }
 
+export interface Bullet {
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+}
+/** An enemy round. They are larger and slower than the player's, so that they can be seen and dodged. */
+export interface Round extends Bullet {
+  size: number;
+}
+
 /** What the pilot asks for: stick positions from -1 to 1, and the trigger. */
 export interface Command {
   x: number;
@@ -57,6 +70,7 @@ export interface Game {
   run: Run;
   plane: Plane;
   area: Area;
+  rounds: Round[];
   islands: Archipelago;
   random: Random;
 }
@@ -72,6 +86,7 @@ export function createGame({ random, islands, best = 0 }: { random: Random; isla
     },
     plane: { x: 0, y: CENTRE, vx: 0, vy: 0 },
     area: { portrait: false, X: 36, LOW: -46, HIGH: 12 },
+    rounds: [],
     islands,
     random,
   };

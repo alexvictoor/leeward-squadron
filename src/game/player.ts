@@ -29,5 +29,8 @@ function followGround(game: Game, dt: number) {
 
 /** Take one hit. */
 export function hurt({ run }: Game) {
+  if (run.safe > 0) return;
   run.armor--;
+  run.safe = 1.8;
+  run.chain = 0;
 }
