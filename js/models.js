@@ -1,0 +1,160 @@
+/* Aircraft and ships, built from lofted sections. Aircraft are in metres with the nose towards -z. */
+import * as THREE from 'three';
+
+const C = h => new THREE.Color(h);
+/* Collects parts into one geometry with vertex colours */
+class Kit {
+  constructor() { this.p = []; this.n = []; this.c = []; this.v = new THREE.Vector3(); }
+  add(g, color, m) {
+    if (m) g.applyMatrix4(m); const q = g.index ? g.toNonIndexed() : g, p = q.attributes.position, n = q.attributes.normal, f = typeof color === 'function' ? color : null, k = f ? null : C(color);
+    for (let i = 0; i < p.count; i++) { this.p.push(p.getX(i), p.getY(i), p.getZ(i)); this.n.push(n.getX(i), n.getY(i), n.getZ(i)); const t = f ? f(p.getX(i), p.getY(i), p.getZ(i), n.getY(i)) : k; this.c.push(t.r, t.g, t.b); }
+    return this;
+  }
+  box(w, h, d, x, y, z, c, ry = 0) { return this.add(new THREE.BoxGeometry(w, h, d), c, new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z)); }
+  tube(r1, r2, h, x, y, z, c, ax = 'y', seg = 14) { const m = new THREE.Matrix4(); if (ax === 'z') m.makeRotationX(-Math.PI / 2); if (ax === 'x') m.makeRotationZ(Math.PI / 2); return this.add(new THREE.CylinderGeometry(r1, r2, h, seg), c, m.setPosition(x, y, z)); }
+  done() { const g = new THREE.BufferGeometry(); for (const [k, a] of [['position', this.p], ['normal', this.n], ['color', this.c]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, 3)); g.computeBoundingSphere(); return g; }
+}
+function skin(rings, close = true) {
+  const n = rings[0].length, p = rings.flat(2), ix = [];
+  for (let r = 0; r < rings.length - 1; r++) for (let i = 0; i < n; i++) { const a = r * n + i, b = r * n + (i + 1) % n, c = a + n, d = b + n; ix.push(a, b, c, b, d, c); }
+  if (close) for (const [r, f] of [[0, 1], [rings.length - 1, 0]]) { const q = rings[r], m = [0, 1, 2].map(k => q.reduce((s, v) => s + v[k], 0) / n), o = p.length / 3; p.push(...m); for (let i = 0; i < n; i++) { const a = r * n + i, b = r * n + (i + 1) % n; f ? ix.push(o, b, a) : ix.push(o, a, b); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;
+}
+/* Fuselage sections: [z, half width, half height, centre y] */
+const body = (s, n = 18, x0 = 0) => skin(s.map(([z, w, h, y = 0]) => Array.from({length: n}, (_, i) => { const a = i / n * Math.PI * 2; return [x0 + Math.cos(a) * w, y + Math.sin(a) * h, z]; })));
+/* Wing sections: [x, y, leading edge z, chord, thickness]; `up` turns it into a fin */
+const FOIL = [[0, 0], [.03, .45], [.12, .85], [.3, 1], [.6, .68], [1, .05], [.6, -.4], [.3, -.55], [.12, -.5], [.03, -.3]];
+function wing(s, side = 1, up = false) { const rings = s.map(([x, y, z, c, t]) => FOIL.map(([q, h]) => up ? [h * t, y, z + q * c] : [side * x, y + h * t, z + q * c])); return skin(side < 0 || up ? rings.map(r => [...r].reverse()) : rings); }
+const both = (k, s, c) => k.add(wing(s, 1), c).add(wing(s, -1), c);
+const lathe = (x, y, z, r, l, k, c) => k.add(body([[z - l * .5, r * .82, r * .82, y], [z - l * .42, r, r, y], [z, r * 1.02, r * 1.02, y], [z + l * .5, r * .9, r * .9, y]], 18, x), c);
+
+/* Two-tone finish with darker leading edges of dirt and exhaust streaks added in the shader */
+const tone = (top, belly) => { const a = C(top), b = C(belly); return (x, y, z, ny) => ny < -.25 ? b : a; };
+
+function corsair() {
+  const k = new Kit(), top = tone('#4f7fb5', '#d9dfe2'), dark = '#22384f';
+  k.add(body([[-3.9, .74, .74], [-3.2, .76, .78], [-1.5, .74, .82, .02], [.6, .66, .8, .04], [2.4, .46, .6, .1], [4.2, .2, .34, .2], [4.9, .05, .1, .25]]), top);
+  lathe(0, 0, -4.35, .82, 1.15, k, '#e9b52e'); k.tube(.66, .66, .05, 0, 0, -4.93, '#191c20', 'z', 18); k.add(new THREE.SphereGeometry(.24, 12, 8), '#cfd3d6', new THREE.Matrix4().makeScale(1, 1, 1.7).setPosition(0, 0, -5.05));
+  const w = [[.3, -.1, -2.5, 3, .2], [1.3, -.5, -2.45, 2.85, .2], [2.1, -.72, -2.35, 2.7, .19], [3.2, -.5, -2.15, 2.4, .16], [4.6, -.16, -1.9, 2.05, .12], [5.7, .1, -1.62, 1.6, .08], [6.15, .2, -1.3, .95, .04], [6.3, .22, -1.02, .3, .01]]; both(k, w, top);
+  both(k, [[.1, .3, 3.3, 1.25, .08], [1.6, .3, 3.5, 1.02, .06], [2.25, .3, 3.72, .7, .03], [2.45, .3, 3.95, .2, .01]], top);
+  k.add(wing([[0, .25, 2.9, 1.9, .07], [0, 1.1, 3.35, 1.35, .06], [0, 1.75, 3.8, .8, .03], [0, 1.95, 4.1, .25, .01]], 1, true), top);
+  k.add(body([[-.1, .1, .1, .75], [.25, .34, .42, .84], [.9, .38, .52, .86], [1.6, .28, .4, .8], [2.3, .06, .1, .68]], 14), '#0d2233');
+  for (const z of [.3, .75, 1.2]) k.box(.74, .04, .05, 0, 1.3 - Math.abs(z - .8) * .16, z, '#5d86ad');
+  for (const x of [3, 3.35, 3.7]) for (const s of [-1, 1]) k.tube(.05, .05, .55, s * x, -.43 + (x - 3) * .25, -2.4, '#15181b', 'z', 6);
+  return {geo: k.done(), props: [[0, 0, -5.12, 1.95]], decal: [[-4.2, -1, .82, 1], [0, 2.1, .0, 1]], span: 12.6};
+}
+function zero(top, cowl = '#1b2026', flash = null) {
+  const k = new Kit(), t = tone(top, '#c5c9bd');
+  k.add(body([[-3.3, .56, .58], [-2, .58, .64], [.2, .52, .66, .03], [2.2, .32, .42, .1], [4.1, .1, .17, .2], [4.6, .03, .05, .22]]), t);
+  lathe(0, 0, -3.7, .62, .95, k, cowl); k.tube(.48, .48, .05, 0, 0, -4.18, '#101316', 'z', 16); k.add(new THREE.SphereGeometry(.2, 10, 8), '#b8bcbf', new THREE.Matrix4().makeScale(1, 1, 1.7).setPosition(0, 0, -4.25));
+  const wc = flash ? (x, y, z, n) => n < -.25 ? C('#c5c9bd') : Math.abs(x) > 1.2 && Math.abs(x) < 3.6 && z < -1.35 ? C(flash) : C(top) : t;
+  both(k, [[.3, -.2, -2, 2.6, .17], [2, -.08, -1.86, 2.25, .14], [4, .1, -1.62, 1.75, .1], [5.2, .22, -1.35, 1.3, .06], [5.8, .28, -1.02, .8, .03], [6, .3, -.75, .25, .01]], wc);
+  both(k, [[.1, .22, 3.1, 1.05, .06], [1.4, .22, 3.3, .8, .04], [2.1, .22, 3.6, .3, .01]], t); k.add(wing([[0, .2, 2.8, 1.6, .05], [0, 1.05, 3.4, 1, .04], [0, 1.6, 3.95, .3, .01]], 1, true), t);
+  k.add(body([[-1.1, .08, .1, .55], [-.7, .29, .36, .66], [.4, .31, .42, .7], [1.4, .22, .3, .62], [2, .05, .08, .5]], 12), '#10202a');
+  for (const z of [-.6, -.15, .3, .75, 1.15]) k.box(.6, .04, .05, 0, 1.08 - Math.abs(z - .3) * .1, z, top);
+  return {geo: k.done(), props: [[0, 0, -4.35, 1.6]], decal: [[4, -.8, .72, 0], [-4, -.8, .72, 0], [0, 2.4, 0, 0]], span: 12};
+}
+function bomber() {
+  const k = new Kit(), t = tone('#4d5a3a', '#b9b9a8');
+  k.add(body([[-9.4, .25, .3], [-8.8, .8, .85], [-7, 1.15, 1.25], [-2, 1.2, 1.35], [3, 1.1, 1.25], [6.5, .75, .85, .1], [9, .5, .55, .2], [9.7, .2, .22, .2]], 20), t);
+  both(k, [[.6, 0, -3.6, 5, .42], [4.5, .3, -3, 4, .32], [8.5, .65, -2.1, 2.8, .2], [11.4, .92, -1.35, 1.7, .1], [12.3, 1, -.8, .7, .03]], t);
+  both(k, [[.2, .45, 6.4, 2.2, .16], [2.7, .5, 6.9, 1.5, .1], [4.1, .5, 7.5, .6, .03]], t); k.add(wing([[0, .5, 5.6, 3.2, .15], [0, 2.4, 6.7, 2.2, .1], [0, 3.6, 7.8, .8, .03]], 1, true), t);
+  for (const s of [-1, 1]) { k.add(body([[-5.4, .72, .72, .2], [-3.5, .8, .82, .2], [-1, .7, .72, .2], [1.4, .15, .2, .25]], 14, s * 4.1), t); lathe(s * 4.1, .2, -5.6, .82, 1.1, k, '#1c2025'); k.tube(.62, .62, .05, s * 4.1, .2, -6.16, '#0f1214', 'z'); }
+  k.add(body([[-7.9, .1, .1, 1], [-7.3, .55, .5, 1.05], [-5.7, .6, .55, 1.1], [-4.9, .15, .15, 1]], 12), '#152831'); k.add(new THREE.SphereGeometry(.62, 14, 8), '#152831', new THREE.Matrix4().setPosition(0, 1.05, 1.2)); k.tube(.06, .06, 1.6, 0, 1.6, 2, '#0f1214', 'z', 6); k.add(new THREE.SphereGeometry(.42, 12, 8), '#152831', new THREE.Matrix4().setPosition(0, .2, 9.5));
+  return {geo: k.done(), props: [[4.1, .2, -6.3, 1.9], [-4.1, .2, -6.3, 1.9]], decal: [[8.4, -.7, 1.05, 0], [-8.4, -.7, 1.05, 0], [0, 4.6, .8, 0]], span: 25};
+}
+function flyingboat() {
+  const k = new Kit(), t = tone('#41543c', '#aab0a2'), E = [3.9, 8.3];
+  k.add(body([[-13, .3, .5, -.2], [-12.2, 1.1, 1.3], [-9, 1.55, 2], [-2, 1.6, 2.2], [4, 1.35, 1.8, .2], [9, .85, 1.1, .7], [13.6, .4, .6, 1.1], [14.4, .15, .2, 1.2]], 22), t);
+  both(k, [[.8, 2, -5, 6, .6], [6, 2.25, -4.4, 5.2, .5], [12, 2.6, -3.2, 3.7, .3], [17, 2.9, -2, 2.2, .14], [18.8, 3, -1.2, .8, .04]], t);
+  both(k, [[.2, 1.6, 9.8, 3, .2], [4, 1.75, 10.5, 2.1, .13], [6, 1.8, 11.4, .7, .04]], t); k.add(wing([[0, 1.3, 8.6, 4.6, .2], [0, 4, 10.2, 3, .14], [0, 6, 11.8, 1.1, .04]], 1, true), t);
+  for (const s of [-1, 1]) { for (const x of E) { k.add(body([[-7.3, .75, .75, 2.3], [-5, .85, .85, 2.3], [-2, .6, .6, 2.4], [0, .1, .1, 2.5]], 14, s * x), t); lathe(s * x, 2.3, -7.4, .9, 1.2, k, '#1c2025'); k.tube(.7, .7, .05, s * x, 2.3, -8, '#0f1214', 'z'); } k.add(body([[-3, .1, .1, .6], [-2, .4, .45, .5], [0, .42, .45, .5], [1.6, .05, .05, .7]], 10, s * 14), t); k.box(.12, 2, .5, s * 14, 1.6, -1, '#41543c'); }
+  k.add(body([[-10.6, .1, .1, 1.7], [-9.9, .8, .6, 1.8], [-7.6, .85, .65, 1.9], [-6.6, .1, .1, 1.8]], 12), '#152831');
+  for (const [z, y] of [[-11.9, 1.2], [1.4, 2.1], [6, 1.9]]) { k.add(new THREE.SphereGeometry(.75, 14, 8), '#152831', new THREE.Matrix4().setPosition(0, y, z)); k.tube(.09, .09, 2, 0, y + .5, z + (z < 0 ? -1 : 1), '#0f1214', 'z', 6); }
+  return {geo: k.done(), props: [...E, ...E.map(x => -x)].map(x => [x, 2.3, -8.15, 2]), decal: [[13.4, -1.3, 1.35, 0], [-13.4, -1.3, 1.35, 0], [0, 7, 0, 0]], span: 38};
+}
+
+/* ---------- Ships: bow towards -z, waterline at y = 0 ---------- */
+const hull = (k, L, B, D, c, deck, sharp = .55) => {
+  const s = []; for (let i = 0; i <= 14; i++) { const q = i / 14, w = Math.pow(Math.min(1, q / sharp), .62) * (q > .86 ? 1 - (q - .86) * 2.6 : 1) * B / 2 + .02, y = D * (1 + .45 * Math.pow(Math.max(0, 1 - q * 2.4), 2)), z = (q - .5) * L; s.push([[-w, y, z], [-w * .82, -1, z], [w * .82, -1, z], [w, y, z]]); }
+  const dk = C(deck), hc = C(c); k.add(skin(s).toNonIndexed(), (x, y, z, n) => n > .7 ? dk : hc);
+};
+const turret = (k, z, y, s, dir, n = 2, x = 0) => { k.box(1.9 * s, .8 * s, 2.2 * s, x, y + .4 * s, z, '#6f7a80'); k.tube(.95 * s, 1.05 * s, .5 * s, x, y, z, '#586268'); for (let i = 0; i < n; i++) k.tube(.11 * s, .14 * s, 2.6 * s, x + (i - (n - 1) / 2) * .55 * s, y + .5 * s, z + dir * 2.2 * s, '#3b4348', 'z', 7); };
+function destroyer() {
+  const k = new Kit(); hull(k, 34, 4.4, 1.7, '#7c878c', '#7a6550'); turret(k, -10.6, 2.1, .85, -1); turret(k, 8.4, 1.8, .85, 1); turret(k, 11.8, 1.8, .85, 1);
+  k.box(2.4, 1.6, 3.6, 0, 2.6, -6.4, '#8d989d'); k.box(2, 1.2, 2, 0, 3.9, -6.8, '#98a3a7'); k.box(2.2, .3, 1.2, 0, 4.6, -7, '#4a5358'); k.tube(.14, .2, 5, 0, 5.4, -4.6, '#4a5358'); k.box(2.2, .1, .1, 0, 6.6, -4.6, '#4a5358');
+  for (const z of [-2.2, 2.4]) { k.tube(.62, .72, 2.6, 0, 3, z, '#87929a'); k.tube(.63, .63, .4, 0, 4.4, z, '#1b1e20'); } k.box(1.7, .7, 3, 0, 2, .2, '#59646a'); k.box(1.7, .7, 3, 0, 2, 5, '#59646a');
+  return {geo: k.done(), L: 34, B: 4.4, guns: [[0, 2.4, -10.6], [0, 2.4, 8.4], [0, 2.4, 11.8]]};
+}
+function carrier() {
+  const k = new Kit(); hull(k, 84, 9.5, 3.4, '#6f7a80', '#6f7a80', .4); k.box(13, 2.4, 70, 0, 4.4, 2, '#77828a');
+  const wood = (x, y, z, n) => { if (n < .5) return C('#59636a'); const st = Math.abs(x) < .35 && Math.floor((z + 60) / 3) % 2 === 0 || Math.abs(Math.abs(x) - 5.4) < .16; return C(st ? '#eee9da' : z < -31 && Math.floor((x + 20) / 1.4) % 2 ? '#e6e1d2' : Math.floor(x * 2 + 50) % 2 ? '#a88b63' : '#9a7d57'); };
+  const deck = new THREE.BoxGeometry(14.5, .5, 78, 58, 1, 104); k.add(deck, wood, new THREE.Matrix4().setPosition(0, 6, 1));
+  for (const z of [-20, 4, 26]) k.box(5, .05, 5, 0, 6.29, z, '#7d6546');
+  k.box(2.6, 4, 7, 6.4, 8, -8, '#8d989d'); k.box(2.2, 2, 3.4, 6.4, 10.6, -9, '#98a3a7'); k.tube(.18, .25, 7, 6.4, 13, -7, '#434c51'); k.box(3, .12, .12, 6.4, 15, -7, '#434c51'); k.tube(1.1, 1.2, 3.4, 8, 5.4, 2, '#7a858b'); k.tube(1.12, 1.12, .3, 8, 7.2, 2, '#17191b');
+  for (const z of [-26, -14, 12, 24]) for (const s of [-1, 1]) turret(k, z, 5, .6, s > 0 ? 1 : -1, 2, s * 8);
+  const z0 = zero('#5a6b45'); for (const [x, z] of [[-3.4, 14], [3.2, 18], [-3.4, 22.5], [3.2, 27], [-3.4, 31]]) { const g = z0.geo.clone().scale(.42, .42, .42).translate(x, 6.7, z); const col = g.attributes.color; let i = 0; k.add(g, () => ({r: col.getX(i), g: col.getY(i), b: col.getZ(i++)})); }
+  return {geo: k.done(), L: 84, B: 15, sun: [0, 6.27, -27, 3], guns: [[-8, 6, -26], [8, 6, -26], [-8, 6, -14], [8, 6, -14], [-8, 6, 12], [8, 6, 12], [-8, 6, 24], [8, 6, 24]]};
+}
+function battleship() {
+  const k = new Kit(); hull(k, 88, 13.5, 3.4, '#6b767c', '#a08660', .5); k.box(8, 1.8, 40, 0, 4, 4, '#7f8a90');
+  turret(k, -25, 3.8, 2, -1, 3); turret(k, -17, 5.4, 2, -1, 3); turret(k, 27, 4, 2, 1, 3);
+  k.box(6, 3, 9, 0, 6.2, -7, '#8b969b'); k.box(4.6, 4, 5, 0, 9.4, -7, '#949fa4'); k.box(3.6, 3.4, 3.6, 0, 13, -7, '#9ca7ab'); k.box(5.6, .9, 1.1, 0, 15, -7, '#535d62'); k.tube(.2, .3, 6, 0, 17.5, -5.6, '#3f484d');
+  k.tube(1.9, 2.2, 5.4, 0, 7.6, 3, '#828d93'); k.tube(1.95, 1.95, .5, 0, 10.5, 3, '#141618'); k.box(4, 3, 5, 0, 6.2, 13, '#8b969b'); k.tube(.2, .3, 7, 0, 10, 11, '#3f484d');
+  const guns = [[0, 5, -25], [0, 6.6, -17], [0, 5, 27]]; for (const z of [-8, -2, 4, 10, 16]) for (const s of [-1, 1]) { turret(k, z, 4.3, .72, s, 2, s * 5.2); guns.push([s * 5.2, 5.4, z]); }
+  return {geo: k.done(), L: 88, B: 13.5, guns};
+}
+
+/* ---------- Materials ---------- */
+/* Insignia, panel lines, oil and exhaust are drawn in model space, so they stay sharp at any size */
+function paint(decal, env) {
+  const m = new THREE.MeshStandardMaterial({vertexColors: true, roughness: .42, metalness: .18, envMapIntensity: env}); m.userData.flash = {value: 0};
+  m.onBeforeCompile = s => {
+    s.uniforms.uDec = {value: Array.from({length: 3}, (_, i) => new THREE.Vector4(...(decal[i] ?? [0, 0, 0, 0])))}; s.uniforms.uHitF = m.userData.flash;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;varying float vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position;vUp=normal.y;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vO;varying float vUp;uniform vec4 uDec[3];uniform float uHitF;
+float h2(vec2 p){p=fract(p*vec2(.3183,.3678)+.1);p*=17.;return fract(p.x*p.y*(p.x+p.y));}
+float v2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float star5(vec2 p,float r){const vec2 k1=vec2(.809016994,-.587785252),k2=vec2(-.809016994,-.587785252);p.x=abs(p.x);p-=2.*max(dot(k1,p),0.)*k1;p-=2.*max(dot(k2,p),0.)*k2;p.x=abs(p.x);p.y-=r;vec2 ba=.382*vec2(-k1.y,k1.x)-vec2(0,1);float h=clamp(dot(p,ba)/dot(ba,ba),0.,r);return length(p-ba*h)*sign(p.y*ba.x-p.x*ba.y);}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+ vec2 g=vO.xz;float n=v2(g*1.3)*.6+v2(g*5.)*.4;float top=smoothstep(.35,.6,vUp);
+ vec2 ln=abs(fract(g*vec2(1.1,.95)+.5)-.5)/vec2(1.1,.95);float px=max(fwidth(g.x),fwidth(g.y));float line=1.-smoothstep(.012+px*.3,.03+px,min(ln.x,ln.y));
+ diffuseColor.rgb*=(.86+.26*n)*(1.-.24*line*step(px,.09));
+ for(int i=0;i<3;i++){vec4 d=uDec[i];if(d.z<=0.)continue;vec2 q=(g-d.xy)/d.z;float r=length(q),aa=max(fwidth(r),.001);
+  if(d.w<.5){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.85,.8),smoothstep(1.12+aa,1.12-aa,r)*top);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.025,.02),smoothstep(1.+aa,1.-aa,r)*top);}
+  else{float bar=max(abs(q.x)-1.95,abs(q.y)-.27),blue=min(r-1.13,bar-.13);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.035,.11),smoothstep(aa,-aa,blue)*top);
+   float w=min(star5(vec2(q.x,-q.y),1.),max(bar,1.-r));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.92),smoothstep(aa,-aa,w)*top);}}
+ diffuseColor.rgb*=1.-.4*smoothstep(.35,.0,abs(abs(g.x)-.62))*smoothstep(-3.4,-2.6,g.y)*smoothstep(1.6,-2.6,g.y)*(.5+n);
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.8,.6),uHitF*.22);`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vec3(.5,.26,.12)*uHitF;');
+  };
+  return m;
+}
+const propMat = new THREE.ShaderMaterial({transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: {uT: {value: 0}},
+  vertexShader: 'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: `varying vec2 vP;uniform float uT;void main(){float r=length(vP),a=atan(vP.y,vP.x);float b=pow(.5+.5*cos(a*3.-uT*23.),7.);float e=smoothstep(1.,.965,r);vec3 c=mix(vec3(.08,.09,.1),vec3(.95,.72,.15),smoothstep(.86,.89,r));gl_FragColor=vec4(c*(1.+b),e*(.2+.42*b)*smoothstep(.08,.16,r));}`});
+const propGeo = new THREE.CircleGeometry(1, 40);
+export const spin = t => { propMat.uniforms.uT.value = t; };
+
+const lib = {};
+export function buildModels() {
+  Object.assign(lib, {player: corsair(), zero: zero('#c3c9ae'), green: zero('#4c6644', '#1b2026', '#e2a52a'), ace: zero('#2f4a3c', '#b3261c', '#e2a52a'), bomber: bomber(), flyingboat: flyingboat(), destroyer: destroyer(), carrier: carrier(), battleship: battleship()});
+  const s = .62; for (const k of ['player', 'zero', 'green', 'ace']) lib[k].scale = s; lib.player.scale = .66; lib.bomber.scale = .62; lib.flyingboat.scale = .95; lib.destroyer.scale = .72; lib.carrier.scale = 1; lib.battleship.scale = 1;
+  return lib;
+}
+const shipMat = new THREE.MeshStandardMaterial({vertexColors: true, roughness: .75, metalness: .1});
+export function makeModel(name) {
+  const d = lib[name], g = new THREE.Group(), inner = new THREE.Group(); g.add(inner); inner.scale.setScalar(d.scale); g.userData = {inner, def: d, name};
+  if (d.props) { const m = paint(d.decal, .8), o = new THREE.Mesh(d.geo, m); inner.add(o); g.userData.flash = m.userData.flash; for (const [x, y, z, r] of d.props) { const p = new THREE.Mesh(propGeo, propMat); p.position.set(x, y, z); p.scale.setScalar(r); inner.add(p); } }
+  else { const m = shipMat.clone(); inner.add(new THREE.Mesh(d.geo, m)); g.userData.mat = m; if (d.sun) { const q = new THREE.Mesh(new THREE.CircleGeometry(d.sun[3], 32).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({color: '#a8140f', roughness: .8})); q.position.set(...d.sun); inner.add(q); } }
+  return g;
+}
+/* Top-down silhouettes, used as soft shadows on the sea and land */
+export function makeShadows(renderer) {
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 200), sc = new THREE.Scene(), black = new THREE.MeshBasicMaterial({color: 0xffffff, side: THREE.DoubleSide}), out = {}; cam.position.set(0, 100, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0);
+  const cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha(); renderer.setClearColor(0, 0);
+  for (const k in lib) { const d = lib[k]; if (!d.props) continue; const s = d.span * .56; cam.left = -s; cam.right = s; cam.top = s; cam.bottom = -s; cam.updateProjectionMatrix(); const m = new THREE.Mesh(d.geo, black); sc.add(m); const rt = new THREE.WebGLRenderTarget(128, 128, {generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter}); renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc, cam); sc.remove(m);
+    out[k] = {size: s * 2 * d.scale, mat: new THREE.ShaderMaterial({transparent: true, depthWrite: false, depthTest: false, uniforms: {t: {value: rt.texture}, k: {value: .5}}, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 vUv;uniform sampler2D t;uniform float k;void main(){float a=texture2D(t,vUv,2.2).r*.6+texture2D(t,vUv,3.4).r*.4;gl_FragColor=vec4(0.,.01,.03,a*k);}'})}; }
+  renderer.setRenderTarget(null); renderer.setClearColor(cc, ca); return out;
+}
