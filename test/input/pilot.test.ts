@@ -80,3 +80,19 @@ test('moving the stick of a gamepad takes over until something else is used', ()
   pilot.inverted = true;
   expect(pilot.command(plane(), { x: 0, y: 0.7, fire: false }).y).toBe(-0.7);
 });
+
+test('tilting moves the aircraft across the whole flying area, and pitch can be inverted', () => {
+  const pilot = new Pilot(area);
+  const settle = (x: number, y: number) => {
+    for (let i = 0; i < 60; i++) pilot.tilt({ x, y }, 1 / 60);
+    return pilot.target;
+  };
+  pilot.steering = 'tilt';
+  expect(settle(1, 1).x).toBeCloseTo(36);
+  expect(settle(1, 1).y).toBeCloseTo(12);
+  expect(settle(0, 0).y).toBeCloseTo(-20);
+  expect(settle(0, -1).y).toBeCloseTo(-46);
+  expect(pilot.command(plane()).fire).toBe(true);
+  pilot.inverted = true;
+  expect(settle(0, -1).y).toBeCloseTo(12);
+});

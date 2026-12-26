@@ -1,8 +1,8 @@
 /* Turns whatever the player steers with into stick positions. */
-import { type Area, type Command, IDLE, type Plane } from '../game/state';
-import { clamp, lerp } from '../math';
+import { type Area, CENTRE, type Command, IDLE, type Plane } from '../game/state';
+import { clamp, damp, lerp } from '../math';
 
-export type Steering = 'keys' | 'mouse' | 'touch' | 'pad';
+export type Steering = 'keys' | 'mouse' | 'touch' | 'tilt' | 'pad';
 /** How far the aircraft goes for a drag across the shorter side of the screen. */
 const DRAG_REACH = 88;
 const STEERING_KEY = /^Arrow|^Key[WASD]$/;
@@ -60,10 +60,17 @@ export class Pilot {
     this.target.y = clamp(this.target.y - down * this.up * scale, LOW, HIGH);
   }
 
+  /** Follow the tilt of a phone, given as stick positions from -1 to 1. */
+  tilt(stick: { x: number; y: number }, dt: number) {
+    const { X, LOW, HIGH } = this.area, y = stick.y * this.up;
+    this.target.x = damp(this.target.x, stick.x * X, 16, dt);
+    this.target.y = damp(this.target.y, lerp(CENTRE, y > 0 ? HIGH : LOW, Math.abs(y)), 16, dt);
+  }
+
   command(plane: Plane, pad: Command = IDLE): Command {
     if (pad.x || pad.y) this.steering = 'pad';
     const { x, y } = this.stick(plane, pad);
-    const automatic = this.steering === 'touch';
+    const automatic = this.steering === 'touch' || this.steering === 'tilt';
     return { x, y, fire: automatic || pad.fire || this.trigger || this.keys.has('Space') };
   }
 
