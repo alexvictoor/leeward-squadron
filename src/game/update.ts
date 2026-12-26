@@ -35,6 +35,8 @@ export function resume({ run }: Game) {
 export function update(game: Game, dt: number, command: Command) {
   const { run } = game;
   if (run.mode === 'pause') return;
+  game.time += dt;
+  game.islands.update(dt, run.speed, SECTORS[run.stage]);
   if (run.mode === 'dying') goDown(game, dt);
   else fly(game, dt, command);
   run.safe = Math.max(0, run.safe - dt);

@@ -1,9 +1,10 @@
 /* The player's aircraft. */
 import { clamp, damp } from '../math';
-import { type Command, type Game, SEA, surface } from './state';
+import { CENTRE, type Command, type Game, SEA, surface } from './state';
 
-export function fly(game: Game, dt: number, stick: Command) {
-  const { plane, area } = game;
+export function fly(game: Game, dt: number, command: Command) {
+  const { plane, area, run } = game;
+  const stick = run.mode === 'play' ? command : autopilot(game);
   plane.vx = damp(plane.vx, stick.x * 52, 6.5, dt);
   plane.vy = damp(plane.vy, stick.y * 40, 6.5, dt);
   plane.x += plane.vx * dt;
@@ -16,10 +17,17 @@ export function fly(game: Game, dt: number, stick: Command) {
   followGround(game, dt);
 }
 
+/** Weaves gently behind the title. */
+function autopilot({ plane, time }: Game) {
+  const x = Math.sin(time * 0.35) * 9, y = CENTRE + 6 + Math.sin(time * 0.27) * 4;
+  return { x: clamp((x - plane.x) * 0.06, -1, 1), y: clamp((y - plane.y) * 0.06, -1, 1) };
+}
+
 function followGround(game: Game, dt: number) {
   const { plane } = game;
+  const lift = game.run.mode === 'play' ? 24 : 60;
   const ahead = Math.max(surface(game, plane.x, -14), surface(game, plane.x, -28));
-  if (ahead > SEA + 1 && plane.y < ahead + 7) plane.y += Math.min(ahead + 7 - plane.y, 24 * dt);
+  if (ahead > SEA + 1 && plane.y < ahead + 7) plane.y += Math.min(ahead + 7 - plane.y, lift * dt);
   const floor = surface(game, plane.x, 0) + 2.2;
   if (plane.y >= floor) return;
   hurt(game);

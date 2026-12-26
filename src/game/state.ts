@@ -89,6 +89,8 @@ export type GameEvent =
   | { type: 'ended' };
 
 export interface Game {
+  /** Seconds since the page was opened. */
+  time: number;
   events: GameEvent[];
   run: Run;
   plane: Plane;
@@ -103,6 +105,7 @@ export const surface = (game: Game, x: number, z: number) => SEA + Math.max(game
 
 export function createGame({ random, islands, best = 0 }: { random: Random; islands: Archipelago; best?: number }): Game {
   return {
+    time: 0,
     events: [],
     run: {
       mode: 'title', stage: 0, loop: 0, distance: 0, speed: 80, score: 0, best, chain: 0,
