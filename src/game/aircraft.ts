@@ -1,8 +1,9 @@
 /* Enemy aircraft. */
-import { damp, lerp } from '../math';
+import { between, damp, lerp } from '../math';
+import { fan } from './gunnery';
 import type { Path } from './paths';
 import { hurt } from './player';
-import { damage } from './scoring';
+import { damage, difficulty } from './scoring';
 import { type Game, surface } from './state';
 import type { Aircraft, AircraftType, Team } from './things';
 
@@ -17,6 +18,7 @@ export function addAircraft(game: Game, type: AircraftType, path: Path, { delay 
   const aircraft: Aircraft = {
     kind: 'aircraft', type, ...TYPES[type], path, team,
     x: 0, y: 0, z: -999, vx: 0, vy: 0, t: -delay, flash: 0, sink: 0, spin: 0,
+    reload: between(game.random, 0.3, 1.2), bursts: 0,
   };
   if (team) {
     team.size++;
@@ -49,7 +51,19 @@ export function stepAircraft(game: Game, e: Aircraft, dt: number) {
     e.vz = lerp(e.vz ?? vz, vz, k);
   }
   Object.assign(e, { x, y, z });
+  if (game.run.mode === 'play') shoot(game, e, dt);
   collide(game, e);
+}
+
+function shoot(game: Game, e: Aircraft, dt: number) {
+  e.reload -= dt;
+  if (e.reload > 0) return;
+  e.reload = 0.3;
+  const { random, plane } = game, hard = difficulty(game);
+  const facing = (e.vz ?? 0) > 12 && Math.abs(e.x - plane.x) < 90;
+  if (!facing || e.z >= -85 || e.z <= -330) return;
+  fan(game, [e.x, e.y, e.z + 4], { rounds: 1, spread: 0, speed: 165 + 10 * hard });
+  e.reload = between(random, 0.7, 1.7) / hard;
 }
 
 function collide(game: Game, e: Aircraft) {

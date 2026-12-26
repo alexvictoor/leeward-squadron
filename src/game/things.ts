@@ -36,6 +36,9 @@ export interface Aircraft extends Base {
   vx: number;
   vy: number;
   vz?: number;
+  /** Seconds before it shoots again, and bursts fired so far. */
+  reload: number;
+  bursts: number;
   /** Flashes from 1 to 0 after a hit. */
   flash: number;
   /** Once shot down: seconds since then, speed of the fall, and how fast it spins. */

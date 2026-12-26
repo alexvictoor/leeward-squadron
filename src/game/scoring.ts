@@ -34,3 +34,6 @@ function scoreTeam(game: Game, { x, y, z }: Enemy, team: Team) {
   if (team.size > 1) game.run.score += 500 * multiplier(game);
   if (team.drop) addCrate(game, team.drop, x, y, z);
 }
+
+/** 1 in the first sector, and more in each one after it. */
+export const difficulty = ({ run }: Game) => 1 + run.stage * 0.14 + run.loop * 0.4;
