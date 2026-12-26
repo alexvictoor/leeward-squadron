@@ -2,7 +2,9 @@
 import type { Area, Command, Plane } from '../game/state';
 import { clamp, lerp } from '../math';
 
-export type Steering = 'keys' | 'mouse';
+export type Steering = 'keys' | 'mouse' | 'touch';
+/** How far the aircraft goes for a drag across the shorter side of the screen. */
+const DRAG_REACH = 88;
 const STEERING_KEY = /^Arrow|^Key[WASD]$/;
 
 export class Pilot {
@@ -29,6 +31,19 @@ export class Pilot {
     this.steering = 'mouse';
     this.target.x = clamp((across * 2 - 1) * 1.3, -1, 1) * X;
     this.target.y = lerp(LOW, HIGH, clamp((1 - down * 2) * 0.66 + 0.5, 0, 1));
+  }
+
+  /** Hold the aircraft where it is, ready to be dragged. */
+  grab({ x, y }: Plane) {
+    this.steering = 'touch';
+    Object.assign(this.target, { x, y });
+  }
+
+  /** Move by a distance in pixels, on a screen whose shorter side is `side` pixels. */
+  drag(right: number, down: number, side: number) {
+    const { X, LOW, HIGH } = this.area, scale = DRAG_REACH / side;
+    this.target.x = clamp(this.target.x + right * scale, -X, X);
+    this.target.y = clamp(this.target.y - down * scale, LOW, HIGH);
   }
 
   command(plane: Plane): Command {

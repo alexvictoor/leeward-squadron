@@ -34,3 +34,14 @@ test('the mouse position sets where the aircraft goes', () => {
   pilot.press('ArrowLeft');
   expect(pilot.command(plane())).toMatchObject({ x: -1, y: 0 });
 });
+
+test('dragging a finger moves the aircraft by the same distance on every screen shape', () => {
+  const pilot = new Pilot(area);
+  pilot.grab(plane(5, -20));
+  /* A tenth of the shorter side of the screen */
+  pilot.drag(39, -39, 390);
+  expect(pilot.target.x).toBeCloseTo(5 + 8.8);
+  expect(pilot.target.y).toBeCloseTo(-20 + 8.8);
+  pilot.drag(9999, 9999, 390);
+  expect(pilot.target).toEqual({ x: 36, y: -46 });
+});
