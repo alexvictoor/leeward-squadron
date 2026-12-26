@@ -31,3 +31,10 @@ test('height between two grid points is a blend of both', () => {
   expect(heightAt(island, x, y)).toBeCloseTo(at(30, 31), 5);
   expect(heightAt(island, x + cell / 2, y)).toBeCloseTo((at(30, 31) + at(31, 31)) / 2, 5);
 });
+
+test('atolls stay low, with a lagoon in the middle, however much it rains', () => {
+  const atoll = createIsland('atoll', 5.5, 96, 5000);
+  expect(atoll.heights).toEqual(createIsland('atoll', 5.5, 96, 0).heights);
+  expect(atoll.heights.reduce((a, b) => Math.max(a, b))).toBeLessThan(0.1);
+  expect(heightAt(atoll, 0, 0)).toBeLessThan(0);
+});

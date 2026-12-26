@@ -108,7 +108,8 @@ export function createIsland(kind: IslandKind, seed: number, size: number, raind
       const edge = smooth(0.82, 0.99, Math.max(Math.abs(x), Math.abs(y)));
       heights[j * size + i] = Math.max(lerp(SHAPES[kind](x, y, seed), DEEP, edge), DEEP);
     }
-  erode(heights, size, raindrops, seed * 1000 + 7);
+  /* Atolls are too flat for water to carve */
+  if (kind !== 'atoll') erode(heights, size, raindrops, seed * 1000 + 7);
   return { kind, size, heights };
 }
 
