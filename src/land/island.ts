@@ -1,5 +1,5 @@
 /* Islands are grids of heights, where 0 is the waterline and 1 about the height of the tallest peak. */
-import { lerp, seeded, smooth } from '../math';
+import { clamp, lerp, seeded, smooth } from '../math';
 import { layered, perlin, ridged } from './noise';
 
 export const ISLAND_KINDS = ['volcano', 'range', 'twin', 'atoll', 'islets'] as const;
@@ -110,4 +110,12 @@ export function createIsland(kind: IslandKind, seed: number, size: number, raind
     }
   erode(heights, size, raindrops, seed * 1000 + 7);
   return { kind, size, heights };
+}
+
+/** Height at any point of the map, with x and y from -1 to 1. */
+export function heightAt({ heights: h, size }: Island, x: number, y: number): number {
+  const u = clamp((x * 0.5 + 0.5) * (size - 1), 0, size - 1.001);
+  const v = clamp((y * 0.5 + 0.5) * (size - 1), 0, size - 1.001);
+  const X = u | 0, Y = v | 0, o = Y * size + X;
+  return lerp(lerp(h[o], h[o + 1], u - X), lerp(h[o + size], h[o + size + 1], u - X), v - Y);
 }

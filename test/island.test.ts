@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { createIsland, ISLAND_KINDS } from '../src/land/island';
+import { createIsland, heightAt, ISLAND_KINDS } from '../src/land/island';
 
 test('the same seed always gives the same island, and another seed gives another one', () => {
   const island = createIsland('volcano', 1.3, 64, 500);
@@ -22,4 +22,12 @@ test('rain moves soil and cuts into the land without raising the highest peak', 
   const lowered = wet.filter((h, i) => h < dry[i] - 0.01).length;
   expect(highest(wet)).toBeLessThanOrEqual(highest(dry));
   expect(lowered).toBeGreaterThan(200);
+});
+
+test('height between two grid points is a blend of both', () => {
+  const island = createIsland('volcano', 1.3, 64, 0);
+  const at = (i: number, j: number) => island.heights[j * 64 + i];
+  const x = (30 / 63) * 2 - 1, y = (31 / 63) * 2 - 1, cell = 2 / 63;
+  expect(heightAt(island, x, y)).toBeCloseTo(at(30, 31), 5);
+  expect(heightAt(island, x + cell / 2, y)).toBeCloseTo((at(30, 31) + at(31, 31)) / 2, 5);
 });
