@@ -4,20 +4,19 @@
 <meta charset="utf-8">
 <title>Leeward Squadron</title>
 <meta name="description" content="A 3D Pacific air combat game for the browser, seen from behind your aircraft. Fly a 1940s US Navy fighter over open ocean, volcanic islands and storm fronts. Plays offline, and phones steer by tilting.">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-180.png">
-<link rel="manifest" href="manifest.json">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-180.png">
+<link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#0b1a26">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Leeward">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 <style>
-@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(/fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(/fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(/fonts/big-shoulders-display-latin-800-normal.woff2) format("woff2")}
 :root{color-scheme:dark;--t:env(safe-area-inset-top,0px);--r:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--paper:#f6eedb;--yellow:#ffcf3f;--red:#ff6a4a;--ink:#0b1a26}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -106,6 +105,6 @@ button:disabled{opacity:.55;cursor:default}
 </div>
 </div>
 <script>addEventListener('error',()=>{if(!window.__ok)document.getElementById('fail').style.display='block'},true);</script>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="/src/main.js"></script>
 </body>
 </html>
