@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { SECTOR_LENGTH } from '../../src/game/director';
+import { damage } from '../../src/game/scoring';
 import { begin } from '../../src/game/update';
 import { play, quietGame } from './helpers';
 
@@ -44,4 +45,18 @@ test('the sea is kept clear of islands for a ship boss', () => {
   play(game, 40);
   expect(game.run.boss).toMatchObject({ kind: 'ship' });
   expect(game.islands.isles.some((isle) => isle.on)).toBe(false);
+});
+
+test('destroying the boss clears enemy fire and leads to the next sector, with some repairs', () => {
+  const game = busyGame(0);
+  game.run.distance = SECTOR_LENGTH;
+  play(game, 1);
+  game.rounds.push({ x: 0, y: 0, z: -400, vx: 0, vy: 0, vz: 1, size: 2 });
+  Object.assign(game.run, { armor: 2, bombs: 1, power: 3 });
+  damage(game, game.run.boss!, 99999);
+  expect(game.rounds).toHaveLength(0);
+  expect(game.run).toMatchObject({ boss: null, stage: 0, score: 8000 });
+  play(game, 6);
+  expect(game.run).toMatchObject({ stage: 1, loop: 0, armor: 3, bombs: 3, power: 3, score: 8000 });
+  expect(game.run.distance).toBeLessThan(100);
 });

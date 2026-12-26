@@ -16,7 +16,7 @@ import { moveWingmen } from './wingmen';
 /** Start a new run in a sector, counted from 0 across all tours. */
 export function begin(game: Game, sector: number) {
   Object.assign(game.run, {
-    mode: 'play', distance: 0, score: 0, chain: 0, armor: 5, power: 1, bombs: 3, bombWait: 0, loading: 0, stunt: 100, roll: 0, safe: 2, wave: 2,
+    mode: 'play', distance: 0, score: 0, chain: 0, leaving: 0, armor: 5, power: 1, bombs: 3, bombWait: 0, loading: 0, stunt: 100, roll: 0, safe: 2, wave: 2,
   });
   game.things.length = game.rounds.length = game.tracers.length = 0;
   game.target = game.run.boss = null;
@@ -27,6 +27,14 @@ export function begin(game: Game, sector: number) {
 
 /** Start over in the sector where the last run ended. */
 export const flyAgain = (game: Game) => begin(game, game.run.stage + game.run.loop * SECTORS.length);
+
+function leave(game: Game, dt: number) {
+  const { run } = game;
+  run.leaving -= dt;
+  if (run.leaving > 0) return;
+  Object.assign(run, { distance: 0, wave: 2.5, armor: Math.min(5, run.armor + 1), bombs: Math.max(3, run.bombs) });
+  enter(game, run.stage + run.loop * SECTORS.length + 1);
+}
 
 function enter({ run, events }: Game, sector: number) {
   run.stage = sector % SECTORS.length;
@@ -47,7 +55,10 @@ export function update(game: Game, dt: number, command: Command) {
   const { run } = game;
   if (run.mode === 'pause') return;
   game.time += dt;
-  if (run.mode === 'play') direct(game, dt);
+  if (run.mode === 'play') {
+    if (run.leaving > 0) leave(game, dt);
+    else direct(game, dt);
+  }
   game.islands.update(dt, run.speed, SECTORS[run.stage]);
   if (run.mode === 'dying') goDown(game, dt);
   else fly(game, dt, command);
