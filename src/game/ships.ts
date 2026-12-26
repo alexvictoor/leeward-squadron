@@ -32,3 +32,12 @@ function openSea({ islands }: Game, x: number, z: number) {
   for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (islands.groundAt(x + i * 14, z + j * 16) > -0.9) return false;
   return true;
 }
+
+const BEHIND = 60;
+
+export function stepShip(game: Game, e: Ship, dt: number) {
+  e.t += dt;
+  e.x += e.vx * dt;
+  e.z += (e.vz + game.run.speed) * dt;
+  if (e.z > BEHIND) e.gone = true;
+}

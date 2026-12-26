@@ -6,6 +6,7 @@ import { findTarget, fireGuns } from './guns';
 import { fly, goDown, restoreRoll } from './player';
 import { SECTORS } from './sectors';
 import { type Command, type Game } from './state';
+import { stepShip } from './ships';
 import type { Thing } from './things';
 import { moveWingmen } from './wingmen';
 
@@ -61,7 +62,7 @@ function stepThing(game: Game, thing: Thing, dt: number) {
     case 'aircraft':
       return stepAircraft(game, thing, dt);
     case 'ship':
-      return;
+      return stepShip(game, thing, dt);
     case 'crate':
       return stepCrate(game, thing, dt);
   }
