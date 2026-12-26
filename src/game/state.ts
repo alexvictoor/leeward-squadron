@@ -5,6 +5,8 @@ import type { Random } from '../math';
 /* Distances are in metres. The aircraft stays at z = 0 and the world comes towards it, from negative z. */
 export const SEA = -60;
 export const CENTRE = -20;
+/** Enemies come from this far ahead. */
+export const HORIZON = -460;
 
 export type Mode = 'title' | 'play' | 'pause' | 'dying' | 'over';
 
@@ -29,6 +31,8 @@ export interface Run {
   /** Counts down from 1 to 0 during a barrel roll, which turns towards `rollDir`. */
   roll: number;
   rollDir: 1 | -1;
+  /** Seconds before the guns can fire again. */
+  reload: number;
   /** Seconds left of the fall after the last hit. */
   over: number;
   /** Seconds before the next wave. */
@@ -79,6 +83,8 @@ export interface Area {
 export type GameEvent =
   | { type: 'notice'; title: string; detail?: string; seconds?: number }
   | { type: 'rolled' }
+  /** The player's guns fired. */
+  | { type: 'guns' }
   /** The player was hit. */
   | { type: 'hurt' }
   /** The player was shot down. */
@@ -96,6 +102,8 @@ export interface Game {
   plane: Plane;
   area: Area;
   rounds: Round[];
+  /** The player's bullets. */
+  tracers: Bullet[];
   islands: Archipelago;
   random: Random;
 }
@@ -109,11 +117,12 @@ export function createGame({ random, islands, best = 0 }: { random: Random; isla
     events: [],
     run: {
       mode: 'title', stage: 0, loop: 0, distance: 0, speed: 80, score: 0, best, chain: 0,
-      armor: 5, power: 1, bombs: 3, stunt: 100, roll: 0, rollDir: 1, over: 0, wave: 0, safe: 0,
+      armor: 5, power: 1, bombs: 3, stunt: 100, roll: 0, rollDir: 1, reload: 0, over: 0, wave: 0, safe: 0,
     },
     plane: { x: 0, y: CENTRE, vx: 0, vy: 0 },
     area: { portrait: false, X: 36, LOW: -46, HIGH: 12 },
     rounds: [],
+    tracers: [],
     islands,
     random,
   };

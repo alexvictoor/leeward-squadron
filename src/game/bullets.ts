@@ -1,7 +1,7 @@
 /* Bullets in flight. They are fast, so a hit is looked for along the whole stretch covered since the last frame. */
 import { clamp } from '../math';
 import { hurt } from './player';
-import { type Bullet, type Game, SEA } from './state';
+import { type Bullet, type Game, HORIZON, SEA } from './state';
 
 /** Move bullets, and drop those for which `spent` says so. Order does not matter, which makes removal cheap. */
 function advance<B extends Bullet>(bullets: B[], dt: number, spent: (bullet: B) => boolean) {
@@ -14,6 +14,10 @@ function advance<B extends Bullet>(bullets: B[], dt: number, spent: (bullet: B) 
     bullets[i] = bullets[bullets.length - 1];
     bullets.pop();
   }
+}
+
+export function moveTracers(game: Game, dt: number) {
+  advance(game.tracers, dt, (tracer) => tracer.z < HORIZON - 30);
 }
 
 export function moveRounds(game: Game, dt: number) {
