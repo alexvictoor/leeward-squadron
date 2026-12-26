@@ -9,7 +9,7 @@ import { direct } from './director';
 import { findTarget, fireGuns } from './guns';
 import { fly, goDown, restoreRoll } from './player';
 import { SECTORS } from './sectors';
-import { type Command, type Game } from './state';
+import { clearSky, type Command, type Game } from './state';
 import { stepShell } from './shells';
 import { stepShip } from './ships';
 import { isEnemy, type Thing } from './things';
@@ -23,8 +23,7 @@ export function begin(game: Game, sector: number) {
   Object.assign(game.run, {
     mode: 'play', distance: 0, score: 0, chain: 0, leaving: 0, armor: 5, power: 1, bombs: 3, bombWait: 0, loading: 0, stunt: 100, roll: 0, safe: 2, wave: 2,
   });
-  game.things.length = game.rounds.length = game.tracers.length = 0;
-  game.target = game.run.boss = null;
+  clearSky(game);
   for (const w of game.wingmen) w.on = false;
   Object.assign(game.plane, { vx: 0, vy: 0, fall: undefined });
   enter(game, sector);

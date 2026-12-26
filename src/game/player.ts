@@ -1,6 +1,6 @@
 /* The player's aircraft. */
 import { clamp, damp } from '../math';
-import { CENTRE, type Command, type Game, SEA, surface } from './state';
+import { CENTRE, clearSky, type Command, type Game, SEA, surface } from './state';
 import { loseWingman } from './wingmen';
 
 export function fly(game: Game, dt: number, command: Command) {
@@ -53,13 +53,15 @@ export function hurt(game: Game) {
 }
 
 /** Nothing can be done any more but watch the aircraft go down. */
-export function goDown({ run, plane, events }: Game, dt: number) {
+export function goDown(game: Game, dt: number) {
+  const { run, plane, events } = game;
   run.over -= dt;
   plane.fall! += dt;
   if (run.over > 0) return;
   run.mode = 'over';
   run.best = Math.max(run.best, run.score);
   plane.fall = undefined;
+  clearSky(game);
   events.push({ type: 'ended' });
 }
 

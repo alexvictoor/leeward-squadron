@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { addAircraft } from '../../src/game/aircraft';
 import { hurt } from '../../src/game/player';
 import { flyAgain, pause, resume } from '../../src/game/update';
 import { play, quietGame } from './helpers';
@@ -36,4 +37,16 @@ test('pausing freezes everything', () => {
   resume(game);
   play(game, 0.2, { x: 1 });
   expect(game.plane.x).toBeGreaterThan(before.plane.x);
+});
+
+test('the sky is empty once a run is over', () => {
+  const game = quietGame();
+  addAircraft(game, 'zero', () => [30, 0, -100]);
+  game.rounds.push({ x: 0, y: 0, z: -400, vx: 0, vy: 0, vz: 1, size: 2 });
+  game.run.armor = 1;
+  hurt(game);
+  play(game, 1);
+  expect(game.things).toHaveLength(1);
+  play(game, 2);
+  expect(game.things.length + game.rounds.length + game.tracers.length).toBe(0);
 });

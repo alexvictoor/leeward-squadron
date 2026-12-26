@@ -152,6 +152,12 @@ export interface Game {
 /** Height of whatever is under a point: land, or the surface of the sea. */
 export const surface = (game: Game, x: number, z: number) => SEA + Math.max(game.islands.groundAt(x, z), 0);
 
+/** Remove everything but the player and the islands. */
+export function clearSky(game: Game) {
+  game.things.length = game.rounds.length = game.tracers.length = 0;
+  game.target = game.run.boss = null;
+}
+
 /** Tell the rules which shape the picture has. */
 export function setPortrait({ area }: Game, portrait: boolean) {
   area.portrait = portrait;
