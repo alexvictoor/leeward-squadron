@@ -1,5 +1,8 @@
 import { expect, test } from 'vitest';
+import { addAircraft } from '../../src/game/aircraft';
+import { dropBomb } from '../../src/game/bombs';
 import { MISSIONS } from '../../src/game/missions';
+import { damage } from '../../src/game/scoring';
 import { addShip } from '../../src/game/ships';
 import type { Ship } from '../../src/game/things';
 import { begin } from '../../src/game/update';
@@ -38,4 +41,23 @@ test('trucks are unarmed, and tanks shoot', () => {
   };
   expect(fired('tank')).toBeGreaterThan(0);
   expect(fired('truck')).toBe(0);
+});
+
+test('what falls on land raises dust and no splash', () => {
+  const game = overLand();
+  dropBomb(game);
+  game.tracers.push({ x: 0, y: -59, z: -100, vx: 0, vy: -90, vz: -100 });
+  damage(
+    game,
+    addAircraft(game, 'zero', () => [20, -40, -200]),
+    99,
+  );
+  const landings = [];
+  for (let i = 0; i < 20; i++) {
+    play(game, 0.1);
+    for (const e of game.events) if ('land' in e) landings.push(e);
+    game.events.length = 0;
+  }
+  expect(landings.map((e) => e.type).sort()).toEqual(['bombed', 'crashed', 'dirt']);
+  for (const { land } of landings) expect(land).toBe(true);
 });

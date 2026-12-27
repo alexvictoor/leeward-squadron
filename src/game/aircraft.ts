@@ -4,7 +4,7 @@ import { fan } from './gunnery';
 import type { Path } from './paths';
 import { hurt } from './player';
 import { damage, difficulty } from './scoring';
-import { type Game, surface } from './state';
+import { type Game, isLand, surface } from './state';
 import type { Aircraft, AircraftType, Team } from './things';
 
 const TYPES: Record<AircraftType, { hp: number; r: number; score: number }> = {
@@ -157,7 +157,7 @@ function fall(game: Game, e: Aircraft, dt: number) {
       x: e.x,
       y: ground,
       z: e.z,
-      land: game.islands.groundAt(e.x, e.z) > 0,
+      land: isLand(game, e.x, e.z),
       large: e.r > 5,
     });
     e.gone = true;

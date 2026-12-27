@@ -118,7 +118,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 ## Flying over land
 
 - [x] Over land there are vehicles instead of ships
-- [ ] What falls on land raises dust and no splash
+- [x] What falls on land raises dust and no splash
 - [x] Mountains made for land: table mountains, towers and sharp peaks
 
 ## Controls

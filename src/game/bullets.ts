@@ -4,7 +4,7 @@ import { fitting } from './career';
 import { hurt } from './player';
 import { damage } from './scoring';
 import { HULLS, hullDistance } from './ships';
-import { type Bullet, type Game, HORIZON, SEA } from './state';
+import { type Bullet, type Game, HORIZON, isLand, SEA, surface } from './state';
 import { type Aircraft, alive, isEnemy, type Ship } from './things';
 
 /** Move bullets, and drop those for which `spent` says so. Order does not matter, which makes removal cheap. */
@@ -28,10 +28,9 @@ export function moveTracers(game: Game, dt: number) {
   );
 }
 
-function hitsGround({ islands, events }: Game, { x, y, z }: Bullet): boolean {
-  const ground = islands.groundAt(x, z);
-  if (y >= SEA + Math.max(ground, 0)) return false;
-  events.push({ type: 'dirt', x, y, z, land: ground > 0 });
+function hitsGround(game: Game, { x, y, z }: Bullet): boolean {
+  if (y >= surface(game, x, z)) return false;
+  game.events.push({ type: 'dirt', x, y, z, land: isLand(game, x, z) });
   return true;
 }
 

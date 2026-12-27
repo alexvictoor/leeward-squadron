@@ -2,6 +2,7 @@
 import { type Career, type Medal, newCareer } from './career';
 import type { Archipelago } from '../land/archipelago';
 import type { Random } from '../math';
+import { missionOf } from './missions';
 import type { Enemy, Thing } from './things';
 
 /* Distances are in metres. The aircraft stays at z = 0 and the world comes towards it, from negative z. */
@@ -175,6 +176,10 @@ export interface Game {
 
 /** Height of whatever is under a point: land, or the surface of the sea. */
 export const surface = (game: Game, x: number, z: number) => SEA + Math.max(game.islands.groundAt(x, z), 0);
+
+/** Whether a point is dry: on a mountain, or anywhere in a mission over land. */
+export const isLand = ({ islands, run }: Game, x: number, z: number) =>
+  !missionOf(run).sea || islands.groundAt(x, z) > 0;
 
 /** Remove everything but the player and the islands. */
 export function clearSky(game: Game) {

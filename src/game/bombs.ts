@@ -3,7 +3,7 @@ import { lerp } from '../math';
 import { fitting } from './career';
 import { damage } from './scoring';
 import { hullDistance, nearestOnDeck } from './ships';
-import { type Game, SEA, surface } from './state';
+import { type Game, isLand, surface } from './state';
 import { alive, type Bomb, type Ship } from './things';
 
 export const SECONDS_TO_FALL = 1.15;
@@ -70,7 +70,7 @@ export function stepBomb(game: Game, bomb: Bomb, dt: number) {
   bomb.z = lerp(-1, to.z, fallen);
   if (fallen < 1) return;
   bomb.gone = true;
-  game.events.push({ type: 'bombed', x: to.x, y: ground, z: to.z, land: ground > SEA });
+  game.events.push({ type: 'bombed', x: to.x, y: ground, z: to.z, land: isLand(game, to.x, to.z) });
   for (const thing of game.things) {
     if (thing.kind !== 'ship' || !alive(thing) || hullDistance(thing, to.x, to.z) >= BLAST) continue;
     damage(game, thing, DAMAGE);
