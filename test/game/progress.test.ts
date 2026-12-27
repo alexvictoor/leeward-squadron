@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { SECTOR_LENGTH } from '../../src/game/director';
+import { BOSS_DISTANCE } from '../../src/game/goals';
 import { MISSIONS } from '../../src/game/missions';
 import { begin } from '../../src/game/update';
 import { play, quietGame } from './helpers';
@@ -34,7 +34,7 @@ test('the boss of a mission appears at the end of it', () => {
   for (const [index, { goal }] of MISSIONS.entries()) {
     if (goal.type !== 'boss') continue;
     const game = busyGame(index);
-    game.run.distance = SECTOR_LENGTH - 20;
+    game.run.distance = BOSS_DISTANCE - 20;
     expect(game.run.boss).toBeNull();
     play(game, 0.5);
     expect(game.run.boss).toMatchObject({ type: goal.boss });
@@ -44,7 +44,7 @@ test('the boss of a mission appears at the end of it', () => {
 
 test('the sea is kept clear of islands for a ship boss', () => {
   const game = busyGame(CARRIER);
-  game.run.distance = SECTOR_LENGTH - 990;
+  game.run.distance = BOSS_DISTANCE - 990;
   game.islands.next = 100;
   play(game, 40);
   expect(game.run.boss).toMatchObject({ kind: 'ship' });
@@ -55,7 +55,7 @@ test('the aircraft slows down to fight a ship boss, and bombs load faster', () =
   const game = busyGame(CARRIER);
   play(game, 5);
   expect(game.run.speed).toBeCloseTo(82, 0);
-  game.run.distance = SECTOR_LENGTH;
+  game.run.distance = BOSS_DISTANCE;
   play(game, 8);
   expect(game.run.speed).toBeCloseTo(34, 0);
   game.run.bombs = 0;
@@ -65,7 +65,7 @@ test('the aircraft slows down to fight a ship boss, and bombs load faster', () =
 
 test('no new wave comes just before the boss', () => {
   const game = busyGame(CARRIER);
-  game.run.distance = SECTOR_LENGTH - 250;
+  game.run.distance = BOSS_DISTANCE - 250;
   play(game, 2.5);
   expect(game.run.boss).toBeNull();
   expect(game.things).toHaveLength(0);

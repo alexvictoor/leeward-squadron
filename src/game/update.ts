@@ -22,6 +22,8 @@ const BOSS_SPEED = 34;
 export function begin(game: Game, sector: number) {
   Object.assign(game.run, {
     mode: 'play',
+    done: 0,
+    won: false,
     distance: 0,
     score: 0,
     chain: 0,

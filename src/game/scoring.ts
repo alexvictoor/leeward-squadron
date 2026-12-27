@@ -1,5 +1,6 @@
 /* What hits do to enemies, and what destroying them is worth. */
 import { between } from '../math';
+import { countTowards } from './goals';
 import type { Game } from './state';
 import { addCrate, usefulItem } from './crates';
 import { type Enemy, goingDown, type Team } from './things';
@@ -20,6 +21,7 @@ function destroy(game: Game, enemy: Enemy) {
   run.chain = Math.min(run.chain + 1, LONGEST_CHAIN);
   run.score += enemy.score * multiplier(game);
   const { x, y, z } = enemy;
+  countTowards(game, enemy);
   if (enemy.boss) winSector(game);
   if (enemy.kind === 'ship') {
     enemy.sinking = 0;

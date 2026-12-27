@@ -1,6 +1,6 @@
 /* The readouts over the picture. */
 import { BOSS_NAMES } from '../game/bosses';
-import { SECTOR_LENGTH } from '../game/director';
+import { BOSS_DISTANCE } from '../game/goals';
 import { multiplier } from '../game/scoring';
 import { type BossType, missionOf } from '../game/missions';
 import type { Game } from '../game/state';
@@ -29,7 +29,7 @@ export class Hud {
     this.put('score', Math.floor(run.score), (v) => (element('score').textContent = v.toLocaleString()));
     this.put('chain', multiplier(game), (v) => (element('chain').textContent = v > 1 ? `×${v}` : ''));
     this.put('sector', missionOf(run).name, (v) => (element('sname').textContent = v));
-    this.put('progress', clamp(run.distance / SECTOR_LENGTH, 0, 1).toFixed(3), (v) => fill('prog', v));
+    this.put('progress', clamp(run.distance / BOSS_DISTANCE, 0, 1).toFixed(3), (v) => fill('prog', v));
     this.put('armor', run.armor, (v) => {
       light('pips', v);
       element('pips').classList.toggle('hurt', v < 3);

@@ -1,4 +1,5 @@
 /* Everything the rules know. The rules only change these values and announce events; drawing and sound follow. */
+import { type Career, newCareer } from './career';
 import type { Archipelago } from '../land/archipelago';
 import type { Random } from '../math';
 import type { Enemy, Thing } from './things';
@@ -16,7 +17,11 @@ export interface Run {
   /** Sector, from 0, and how many times all sectors have been flown. */
   stage: number;
   loop: number;
-  /** Distance flown in this sector. */
+  /** Aircraft shot down or targets destroyed, whichever the mission asks for. */
+  done: number;
+  /** The goal has been reached. */
+  won: boolean;
+  /** Distance flown in this mission. */
   distance: number;
   speed: number;
   score: number;
@@ -138,6 +143,7 @@ export interface Game {
   time: number;
   events: GameEvent[];
   run: Run;
+  career: Career;
   plane: Plane;
   area: Area;
   wingmen: Wingman[];
@@ -170,18 +176,23 @@ export function createGame({
   random,
   islands,
   best = 0,
+  career = newCareer(),
 }: {
   random: Random;
   islands: Archipelago;
   best?: number;
+  career?: Career;
 }): Game {
   return {
     time: 0,
     events: [],
+    career,
     run: {
       mode: 'title',
       stage: 0,
       loop: 0,
+      done: 0,
+      won: false,
       distance: 0,
       speed: 80,
       score: 0,

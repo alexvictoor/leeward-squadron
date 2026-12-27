@@ -2,12 +2,12 @@
 import { startBoss } from './bosses';
 import { usefulItem } from './crates';
 import { difficulty } from './scoring';
+import { BOSS_DISTANCE } from './goals';
 import { missionOf } from './missions';
 import type { Game } from './state';
 import { launchWave } from './waves';
 
-/** Length of a mission before its boss appears. Another kind of wave joins in after every stretch. */
-export const SECTOR_LENGTH = 5600;
+/** Another kind of wave joins in after every stretch. */
 const STRETCH = 330;
 
 export function direct(game: Game, dt: number) {
@@ -17,7 +17,7 @@ export function direct(game: Game, dt: number) {
   run.distance += run.speed * dt;
   run.wave -= dt;
   const { waves, goal } = missionOf(run);
-  const left = goal.type === 'boss' ? SECTOR_LENGTH - run.distance : Infinity;
+  const left = goal.type === 'boss' ? BOSS_DISTANCE - run.distance : Infinity;
   if (goal.type === 'boss') {
     if (left < 1000 && goal.boss !== 'flyingboat' && goal.boss !== 'heavy') game.islands.keepClear(200);
     if (left <= 0) startBoss(game, goal.boss);

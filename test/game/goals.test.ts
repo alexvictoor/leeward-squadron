@@ -1,0 +1,31 @@
+import { expect, test } from 'vitest';
+import { addAircraft } from '../../src/game/aircraft';
+import { MISSIONS, type Goal } from '../../src/game/missions';
+import { damage } from '../../src/game/scoring';
+import type { Game } from '../../src/game/state';
+import { begin } from '../../src/game/update';
+import { quietGame } from './helpers';
+
+/** The first mission with a certain kind of goal, without waves unless they are asked for. */
+function fly(type: Goal['type'], seed = 5) {
+  const game = quietGame(seed);
+  const stage = MISSIONS.findIndex(({ goal }) => goal.type === type);
+  begin(game, stage);
+  Object.assign(game.run, { wave: Infinity, safe: Infinity });
+  return { game, goal: MISSIONS[stage].goal };
+}
+const shootDown = (game: Game) =>
+  damage(
+    game,
+    addAircraft(game, 'zero', () => [0, 0, -100]),
+    99,
+  );
+
+test('a mission that asks for a number of aircraft is won once that many are shot down', () => {
+  const { game, goal } = fly('down');
+  if (goal.type !== 'down') throw new Error();
+  for (let i = 1; i < goal.count; i++) shootDown(game);
+  expect(game.run.won).toBe(false);
+  shootDown(game);
+  expect(game.run.won).toBe(true);
+});
