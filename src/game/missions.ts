@@ -37,6 +37,8 @@ export interface Mission {
   gap: readonly [number, number];
   /** A shore that runs along the whole flight. */
   coast?: Coast;
+  /** Height of hills that roll on through the whole flight. */
+  hills?: number;
   /** Waves in the order in which they join in. */
   waves: readonly Wave[];
   /** Root note of the music. */
@@ -718,8 +720,9 @@ export const CAMPAIGNS: readonly Campaign[] = [
         pay: 900,
         sea: false,
         land: 'fields',
-        kinds: ['hills'],
-        gap: [60, 260],
+        kinds: [],
+        gap: [0, 0],
+        hills: 34,
         waves: ['vee', 'turn', 'swoop', 'target', 'line', 'bomber', 'ace'],
         key: 45,
         look: {
@@ -747,8 +750,9 @@ export const CAMPAIGNS: readonly Campaign[] = [
         pay: 1000,
         sea: false,
         land: 'fields',
-        kinds: ['hills'],
-        gap: [100, 360],
+        kinds: [],
+        gap: [0, 0],
+        hills: 30,
         waves: ['swoop', 'target', 'tail', 'turn', 'vee', 'bomber', 'ace'],
         key: 43,
         look: {
@@ -776,8 +780,9 @@ export const CAMPAIGNS: readonly Campaign[] = [
         pay: 1100,
         sea: false,
         land: 'fields',
-        kinds: ['hills'],
-        gap: [0, 120],
+        kinds: [],
+        gap: [0, 0],
+        hills: 40,
         waves: ['tail', 'pincer', 'turn', 'line', 'target', 'ace', 'bomber'],
         key: 40,
         look: {
@@ -805,8 +810,9 @@ export const CAMPAIGNS: readonly Campaign[] = [
         pay: 1600,
         sea: false,
         land: 'fields',
-        kinds: ['hills'],
-        gap: [120, 420],
+        kinds: [],
+        gap: [0, 0],
+        hills: 34,
         waves: ['pincer', 'turn', 'target', 'ace', 'line', 'bomber', 'target'],
         key: 41,
         look: {

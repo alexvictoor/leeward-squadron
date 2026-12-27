@@ -1,6 +1,7 @@
 /* The islands around the aircraft. They drift towards it and are used again, with a new shape, once they are behind. */
 import { between, TAU, type Random } from '../math';
 import { type Coast, coastHeight } from './coast';
+import { hillHeight } from './hills';
 import { heightAt, type Island, type IslandKind } from './island';
 
 /** The shaders have room for this many islands at once. */
@@ -12,6 +13,8 @@ export interface Terrain {
   /** The least and greatest gap between two islands. */
   gap: readonly [number, number];
   coast?: Coast;
+  /** Height of hills that roll on through the whole flight. */
+  hills?: number;
 }
 
 export interface Isle {
@@ -41,6 +44,7 @@ export class Archipelago {
   /** The shore along the flight, if there is one, and how far the flight has come along it. */
   coast: Coast | null = null;
   way = 0;
+  hills = 0;
 
   constructor(
     private readonly shapes: readonly Island[],
@@ -60,6 +64,7 @@ export class Archipelago {
   /** Height of the ground above the waterline, negative under water. */
   groundAt(x: number, z: number): number {
     let height = this.coast ? Math.max(coastHeight(this.coast, x, z - this.way), -1) : -1;
+    if (this.hills) height = Math.max(height, hillHeight(this.hills, x, z - this.way));
     for (const isle of this.isles) {
       if (!isle.on) continue;
       const dx = x - isle.x,
@@ -98,6 +103,7 @@ export class Archipelago {
   /** Lay out land for a flight that is about to begin. */
   arrange(mission: Terrain) {
     this.coast = mission.coast ?? null;
+    this.hills = mission.hills ?? 0;
     this.way = 0;
     if (!mission.kinds.length) return this.clear();
     let edge = between(this.random, -350, -200);
@@ -113,7 +119,7 @@ export class Archipelago {
   update(dt: number, speed: number, mission: Terrain) {
     this.way += speed * dt;
     this.next -= speed * dt;
-    if (this.next <= 0) {
+    if (this.next <= 0 && mission.kinds.length) {
       const free = this.isles.find((isle) => !isle.on);
       if (free) this.place(free, mission, AHEAD);
       this.next = free ? free.size * 1.3 + between(this.random, ...mission.gap) : 20;
