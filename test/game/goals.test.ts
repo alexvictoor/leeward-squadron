@@ -47,3 +47,13 @@ test('a mission that asks for targets keeps sending them, and is won once enough
   expect(game.run.won).toBe(true);
   expect(met.size).toBe(goal.count);
 });
+
+test('a mission that asks for a place to be reached is won there', () => {
+  const { game, goal } = fly('reach');
+  if (goal.type !== 'reach') throw new Error();
+  game.run.distance = goal.distance - 60;
+  play(game, 0.5);
+  expect(game.run.won).toBe(false);
+  play(game, 0.5);
+  expect(game.run.won).toBe(true);
+});
