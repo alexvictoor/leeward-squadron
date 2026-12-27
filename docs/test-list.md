@@ -155,5 +155,5 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] Campaigns get harder within each theatre
 - [x] The way of a battleship is clear of the coast
 - [x] The sea is on the left and the land on the right in every coast mission
-- [ ] Hills in Normandy are wide, round and close together, on both sides of a flat valley with the road
-- [ ] The hills come towards the player at the speed of the flight
+- [x] Hills in Normandy are wide, round and close together, on both sides of a flat valley with the road
+- [x] The hills come towards the player at the speed of the flight

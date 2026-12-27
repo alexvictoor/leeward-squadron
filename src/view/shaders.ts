@@ -1,13 +1,18 @@
 /* The shaders of the scenery. All of them include COMMON, so that shallows, surf, shadows and fog agree. */
 import { SEA } from '../game/state';
+import { VALLEY } from '../land/hills';
 
 /* Height of the cloud layer */
 const CLOUD_LO = 16;
 const CLOUD_HI = 78;
 
-/* The same sum as `coastHeight`, so change both together */
+/* The same sums as `coastHeight` and `hillHeight`, so change both together */
 const COAST = `
-uniform vec2 uCoast;uniform float uWay;
+uniform vec2 uCoast;uniform float uWay,uHills;
+float hillAt(float x,float y){float u=x+34.*sin(y*.0071+1.),v=y+46.*sin(x*.0083);
+ float round_=(.5+.5*sin(u*.021+.6))*(.5+.5*sin(v*.0235)),broad=.5+.5*sin(u*.0095+2.)*sin(v*.0088+1.);
+ return uHills*smoothstep(${VALLEY.toFixed(1)},125.,abs(x))*(round_*(.55+.3*sin(y*.0043+x*.006))+broad*.3);}
+float hills(vec2 p){return uHills==0.||abs(p.x)<=${VALLEY.toFixed(1)}?-40.:hillAt(p.x,p.y-uWay);}
 float shoreAt(float y){return abs(uCoast.x)+14.*sin(y*.0043)+8.*sin(y*.0117+1.);}
 /* Height at some distance inland from the waterline */
 float coastAt(float d,float y){if(d<0.)return max(d*.05-max(-d-25.,0.)*.16,-40.);
@@ -34,14 +39,14 @@ ${COAST}
 float isl(sampler2D t,vec4 a,float H,vec2 p){if(H<=0.)return -40.;vec2 d=p-a.xy;float c=cos(a.z),s=sin(a.z);d=mat2(c,s,-s,c)*d/a.w;
  float m=max(abs(d.x),abs(d.y));if(m>=1.)return -40.;return mix(textureLod(t,(d*.5+.5)*.9955+.00225,0.).r*H,-40.,smoothstep(.86,1.,m));}
 /* Height of the ground above the waterline; negative under water */
-float ground(vec2 p){return max(coast(p),max(isl(uH0,uIs[0],uIsH[0],p),max(isl(uH1,uIs[1],uIsH[1],p),isl(uH2,uIs[2],uIsH[2],p))));}
+float ground(vec2 p){return max(max(coast(p),hills(p)),max(isl(uH0,uIs[0],uIsH[0],p),max(isl(uH1,uIs[1],uIsH[1],p),isl(uH2,uIs[2],uIsH[2],p))));}
 /* Noise is turned away from the flight direction, otherwise its grid shows up as streaks running to the horizon */
 #define TURN mat2(.857,.515,-.515,.857)
 float cover(vec2 p){vec2 s=TURN*vec2(p.x+uTime*1.4,p.y-uDist);return textureLod(uNoise,s*.0021,0.).r*.62+textureLod(uNoise,s*.0074+.37,0.).g*.38;}
 /* Shade cast on the ground by the clouds overhead */
 float cloudShade(vec3 p){vec2 q=p.xz+uSunDir.xz/uSunDir.y*(mix(CLO,CHI,.35)-p.y);return 1.-.62*min(uDens,1.2)*smoothstep(.62-uCover*.35,.8-uCover*.3,cover(q));}
 /* Shade cast by mountains, by walking towards the sun across the height maps */
-float hillShade(vec3 p,float h){if(uIsH[0]+uIsH[1]+uIsH[2]<=0.&&uCoast.x==0.)return 1.;float s=1.;vec3 d=uSunDir;float t=1.6;
+float hillShade(vec3 p,float h){if(uIsH[0]+uIsH[1]+uIsH[2]<=0.&&uCoast.x==0.&&uHills==0.)return 1.;float s=1.;vec3 d=uSunDir;float t=1.6;
  for(int i=0;i<HILL;i++){vec3 q=p+d*t;s=min(s,1.-clamp((ground(q.xz)-(q.y-SEA))*.55/(1.+t*.07),0.,1.));t*=HILLK;}return s;}
 /* The sky in any direction. Haze takes its colour from the sky at the horizon, which is what joins sea and sky */
 vec3 sky(vec3 d){float y=max(d.y,0.),mu=max(dot(d,uSunDir),0.);vec3 c=mix(uLow,uTop,pow(smoothstep(0.,.8,y),.62));return c+uSun*(pow(mu,6.)*.05+pow(mu,48.)*.14)+uFlash*vec3(.25,.3,.42);}
@@ -54,6 +59,10 @@ export const WORLD_VS = `varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(pos
 /* The strip of land along a coast. Its grid is laid out from the waterline, so that beach and cliff edge stay sharp */
 export const COAST_VS = `varying vec3 vW;${COAST}
 void main(){float z=position.z+mod(uWay,18.),y=z-uWay;vW=vec3((position.x+shoreAt(y))*sign(uCoast.x),${SEA.toFixed(1)}+coastAt(position.x,y),z);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`;
+
+/* Rolling hills on both sides of the valley. They sink into the plain where haze hides them, before the grid ends */
+export const HILLS_VS = `varying vec3 vW;${COAST}
+void main(){float z=position.z+mod(uWay,18.);vW=vec3(position.x,${SEA.toFixed(1)}+hillAt(position.x,z-uWay)*smoothstep(1300.,1100.,length(vec2(position.x,z))),z);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`;
 
 export const SKY_FS = `varying vec3 vW;${COMMON}
 void main(){vec3 d=normalize(vW-cameraPosition);vec3 c=sky(d);float mu=dot(d,uSunDir);
@@ -155,7 +164,7 @@ void main(){
  float tree=0.,grass=0.;vec2 q=s*mix(1.15,.5,jungle);float cr=0.;s+=h*vec2(.55,.4);vec3 N=G;
  if(EUROPE){
   grass=smoothstep(.42,.22,slope+(n3-.5)*.2)*max(smoothstep(2.,3.6,h+(n2-.5)),uDry);
-  tree=smoothstep(uDry>0.?3.:9.,uDry>0.?7.:12.,h+(n2-.5)*6.)*smoothstep(.42,.3,slope)*(uDry>0.?smoothstep(.36,.42,n1):smoothstep(.62,.66,n1));
+  tree=smoothstep(uHills>0.||uDry<.5?9.:3.,uHills>0.||uDry<.5?12.:7.,h+(n2-.5)*6.)*smoothstep(.42,.3,slope)*(uDry>0.&&uHills==0.?smoothstep(.36,.42,n1):smoothstep(.62,.66,n1));
  }else if(uLand<1.5){
   tree=smoothstep(.52,.34,slope-jungle*.12+(n2-.5)*.35)*max(smoothstep(1.3,2.6,h+(n2-.5)*2.6),uDry)*(1.-smoothstep(22.+jungle*30.,33.+jungle*36.,hh+(n1-.5)*16.)*.96)*(1.-uAsh*smoothstep(12.,21.,hh+(n2-.5)*10.));
   grass=smoothstep(.6,.3,slope-jungle*.1+(n3-.5)*.3)*max(smoothstep(1.,2.,h),uDry)*(1.-uAsh*smoothstep(16.,25.,hh+(n2-.5)*9.));
@@ -180,7 +189,7 @@ void main(){
   rock=uDry>0.?mix(vec3(.2,.16,.1),vec3(.34,.29,.2),rockN):mix(vec3(.56,.54,.48),vec3(.82,.8,.73),smoothstep(.25,.7,rockN*.6+strata*.4))*(1.-.38*flint)*(.72+.5*smoothstep(.3,.65,stain));
   rock=mix(rock,vec3(.3,.32,.2),(1.-uDry)*smoothstep(5.,1.5,h)*.6);
   float hedge=99.;vec3 field=farmland(w,near,n1*.5+n3*.5,hedge),turf=mix(vec3(.13,.2,.055),vec3(.25,.3,.1),n1*.6+n3*.4);
-  float inland=uDry>0.?smoothstep(5.,2.,h):smoothstep(48.,58.,vW.x*sign(uCoast.x)-shoreAt(vW.z-uWay))*smoothstep(.16,.09,slope);
+  float inland=uHills>0.?1.:uDry>0.?smoothstep(5.,2.,h):smoothstep(48.,58.,vW.x*sign(uCoast.x)-shoreAt(vW.z-uWay))*smoothstep(.16,.09,slope);
   c=mix(rock,mix(turf,field,inland),grass);
   if(uLand>5.5){float built=isTown(floor(w.y/60.))*smoothstep(271.,269.,abs(w.x));c=mix(c,streets(w,n3,smoothstep(520.,680.,dist)),built*smoothstep(1.5,.5,h));
    float quay=river(w);c=mix(c,vec3(.36,.34,.3),smoothstep(3.2,2.8,quay)*smoothstep(1.,.2,h));}
@@ -228,7 +237,7 @@ void main(){
  float gone=smoothstep(900.,2200.,dist);
 #else
  /* Haze is drawn at a lower resolution, which would leave a dark line along the edge of far cliffs */
- float gone=smoothstep(800.,1150.,dist)*step(.5,abs(uCoast.x));
+ float gone=smoothstep(800.,1150.,dist)*step(.5,abs(uCoast.x)+uHills);
 #endif
  lit=mix(lit,sky(normalize(vec3(vW.x-cameraPosition.x,0.,vW.z-cameraPosition.z))),gone);
  gl_FragColor=vec4(lit,1.);}`;

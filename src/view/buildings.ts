@@ -212,13 +212,18 @@ export class Buildings {
       mesh = this.byKind[kind];
     if (Math.abs(x) > this.wide || mesh.count >= mesh.instanceMatrix.count) return;
     const side = coast ? Math.sign(coast.shore) * (Math.abs(coast.shore) + INLAND) + x : x;
-    const ground = Math.max(islands.groundAt(side, y + distance), 0);
-    /* No houses on hills, or on the edge of a cliff */
+    /* Built into the slope, at the height of the lowest corner */
+    const reach = Math.max(width, depth) * 0.4;
+    const corners = [-reach, reach].flatMap((dx) =>
+      [-reach, reach].map((dz) => Math.max(islands.groundAt(side + dx, y + distance + dz), 0)),
+    );
+    const ground = Math.min(...corners);
+    /* No houses on steep ground, or on the edge of a cliff */
     if (
       coast
         ? ground < 5 ||
           Math.abs(islands.groundAt(side + 12, y + distance) - islands.groundAt(side - 12, y + distance)) > 5
-        : ground > 0.6
+        : Math.max(...corners) - ground > (islands.hills ? 3.5 : 0.6)
     )
       return;
     const matrix = new THREE.Matrix4()

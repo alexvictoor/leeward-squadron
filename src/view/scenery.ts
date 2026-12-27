@@ -4,12 +4,13 @@ import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import type { Land, Look, Mission } from '../game/missions';
 import { SEA } from '../game/state';
 import { type Archipelago, type Isle, SLOTS } from '../land/archipelago';
+import { VALLEY } from '../land/hills';
 import { createIsland, heightAt, type Island, type IslandKind } from '../land/island';
 import { layered } from '../land/noise';
 import { lerp, seeded } from '../math';
 import { Buildings } from './buildings';
 import { Forest } from './forest';
-import { CLOUD_FS, COAST_VS, LAND_FS, MIX_FS, QUAD_VS, SEA_FS, SKY_FS, WORLD_VS } from './shaders';
+import { CLOUD_FS, COAST_VS, HILLS_VS, LAND_FS, MIX_FS, QUAD_VS, SEA_FS, SKY_FS, WORLD_VS } from './shaders';
 import { heightTexture, noiseTexture, volumeTexture, waveTexture } from './textures';
 
 const vector = () => ({ value: new THREE.Vector3() });
@@ -41,6 +42,7 @@ export const U = {
   uShore: color(),
   uCoast: { value: new THREE.Vector2() },
   uWay: number(),
+  uHills: number(),
   uWave: texture(),
   uNoise: texture(),
   uVol: texture(),
@@ -134,6 +136,7 @@ export class Scenery {
   private readonly plain: THREE.Mesh;
   private readonly dome: THREE.Mesh;
   private readonly shore: THREE.Mesh;
+  private readonly hills: THREE.Mesh;
   private readonly forest: Forest;
   private readonly buildings: Buildings;
   private palmsGrow = true;
@@ -175,15 +178,18 @@ export class Scenery {
     );
     this.sea.position.set(0, SEA, -2200);
     this.plain.position.copy(this.sea.position);
-    this.shore = new THREE.Mesh(
-      shoreGeometry(phone),
-      material(LAND_FS, {
-        uniforms: { ...U, uAsh: number() },
-        defines: { ...defines, FLOOR: 0 },
-        vertexShader: COAST_VS,
-        side: THREE.DoubleSide,
-      }),
-    );
+    const strip = (geometry: THREE.BufferGeometry, vertexShader: string) =>
+      new THREE.Mesh(
+        geometry,
+        material(LAND_FS, {
+          uniforms: { ...U, uAsh: number() },
+          defines: { ...defines, FLOOR: 0 },
+          vertexShader,
+          side: THREE.DoubleSide,
+        }),
+      );
+    this.shore = strip(shoreGeometry(phone), COAST_VS);
+    this.hills = strip(hillGeometry(phone), HILLS_VS);
     this.forest = new Forest(this.scene, islands, phone);
     this.buildings = new Buildings(this.scene, islands, phone);
     this.dome = new THREE.Mesh(
@@ -191,7 +197,7 @@ export class Scenery {
       material(SKY_FS, { side: THREE.BackSide, depthWrite: false }),
     );
     this.dome.renderOrder = -10;
-    for (const mesh of [this.sea, this.plain, this.shore, this.dome]) {
+    for (const mesh of [this.sea, this.plain, this.shore, this.hills, this.dome]) {
       mesh.frustumCulled = false;
       this.scene.add(mesh);
     }
@@ -264,7 +270,7 @@ export class Scenery {
   }
 
   /** Another mission: change what the land is made of, and what grows on it. */
-  settle({ land, sea, coast, look }: Mission) {
+  settle({ land, sea, coast, hills, look }: Mission) {
     U.uLand.value = LANDS.indexOf(land);
     U.uDry.value = sea ? 0 : 1;
     U.uShore.value.set(BEACHES[land]);
@@ -274,6 +280,8 @@ export class Scenery {
     this.sea.visible = sea;
     this.plain.visible = !sea;
     this.shore.visible = !!coast;
+    this.hills.visible = !!hills;
+    U.uHills.value = hills ?? 0;
     U.uCoast.value.set(coast?.shore ?? 0, coast?.cliffs ?? 0);
     this.palmsGrow = sea && (land === 'tropic' || land === 'jungle');
     this.followIslands();
@@ -362,7 +370,9 @@ export class Scenery {
 
   /** Prepare the shaders of the plain, coast and houses while loading, because three.js skips whatever is hidden. */
   warmUp(renderer: THREE.WebGLRenderer, camera: THREE.Camera) {
-    const hidden = [this.plain, this.shore, ...this.buildings.meshes].filter(({ visible }) => !visible);
+    const hidden = [this.plain, this.shore, this.hills, ...this.buildings.meshes].filter(
+      ({ visible }) => !visible,
+    );
     for (const mesh of hidden) mesh.visible = true;
     renderer.compile(this.scene, camera);
     for (const mesh of hidden) mesh.visible = false;
@@ -382,6 +392,20 @@ function shoreGeometry(phone: boolean) {
   /* Steps that divide 18, because the shader moves the grid by up to that much */
   const ahead: number[] = [];
   for (let z = 72; z > -2300; z -= z > -560 ? (phone ? 4.5 : 3) : z > -1000 ? 9 : 18) ahead.push(z);
+  return stripGeometry(across, ahead);
+}
+
+/** Two strips along the flight, with a gap for the valley between them. */
+function hillGeometry(phone: boolean) {
+  const right: number[] = [],
+    ahead: number[] = [];
+  for (let x = VALLEY; x < 1500; x *= 1 + (x < 400 ? 1 : 2) * (phone ? 0.09 : 0.055)) right.push(x);
+  for (let z = 72; z > -1300; z -= phone || z < -500 ? 9 : 6) ahead.push(z);
+  return stripGeometry([...right.map((x) => -x).reverse(), ...right], ahead, right.length);
+}
+
+/** A flat grid that a shader lifts into shape. No land is drawn before column `gap`. */
+function stripGeometry(across: readonly number[], ahead: readonly number[], gap = 0) {
   const places: number[] = [],
     triangles: number[] = [],
     n = across.length;
@@ -389,6 +413,7 @@ function shoreGeometry(phone: boolean) {
     for (const x of across) places.push(x, 0, z);
     if (j)
       for (let i = 1; i < n; i++) {
+        if (i === gap) continue;
         const a = j * n + i;
         triangles.push(a, a - 1, a - n, a - 1, a - n - 1, a - n);
       }
