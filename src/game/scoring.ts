@@ -56,5 +56,5 @@ function scoreTeam(game: Game, { x, y, z }: Enemy, team: Team) {
 /** 1 in the first mission, and more in every mission, campaign and tour after it. */
 export function difficulty({ run }: Game) {
   const { campaign, place } = placeOf(run.stage);
-  return 1 + place * 0.14 + campaign * 0.28 + run.loop * 0.4;
+  return 1 + place * 0.14 + campaign * 0.38 + run.loop * 0.4;
 }
