@@ -87,3 +87,22 @@ test('a place that has just been chosen already has land in sight, but none on t
   for (const { z, size } of sea.isles) expect(z + size).toBeLessThan(-150);
   expect(Math.max(...sea.isles.map(({ z, size }) => z + size))).toBeGreaterThan(-400);
 });
+
+test('sea stacks stand in the water off a coast, and hills leave the way in the middle free', () => {
+  const shapes = (['stacks', 'hills'] as const).map((kind) => createIsland(kind, 2.2, 64, 0));
+  for (const shore of [90, -90]) {
+    const land = new Archipelago(shapes, seeded(9)),
+      [isle] = land.isles;
+    land.arrange({ kinds: ['stacks'], gap: [0, 90], coast: { shore, cliffs: 1 } });
+    for (let i = 0; i < 100; i++) {
+      land.place(isle, { kinds: ['stacks'] }, -300);
+      expect(isle.x * Math.sign(shore)).toBeLessThan(46);
+      expect(isle.height).toBeLessThan(50);
+    }
+    land.clear();
+    for (let i = 0; i < 100; i++) {
+      land.place(isle, { kinds: ['hills'] }, -300);
+      expect(Math.abs(isle.x) - isle.size * 0.9).toBeGreaterThan(20);
+    }
+  }
+});

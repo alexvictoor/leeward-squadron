@@ -142,9 +142,9 @@ side by side, and are covered by the browser tests in `test/browser`.
 
 ## Europe
 
-- [ ] A coast has deep water on one side, then a beach, then higher ground, all along the flight
-- [ ] Cliffs rise steeply behind the beach, and a coast without cliffs stays low
-- [ ] The coast comes towards the player at the speed of the flight, on the side the mission asks for
+- [x] A coast has deep water on one side, then a beach, then higher ground, all along the flight
+- [x] Cliffs rise steeply behind the beach, and a coast without cliffs stays low
+- [x] The coast comes towards the player at the speed of the flight, on the side the mission asks for
 - [ ] Sea stacks and hills are islands like the others, and stay off a road or a coast
 - [ ] Buildings always stand in the same places, off the roads and out of the river
 - [ ] Whatever stands where the player can fly is lower than the lowest flying height

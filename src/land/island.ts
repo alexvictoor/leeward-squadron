@@ -12,6 +12,8 @@ export const ISLAND_KINDS = [
   'towers',
   'peaks',
   'dunes',
+  'stacks',
+  'hills',
 ] as const;
 export type IslandKind = (typeof ISLAND_KINDS)[number];
 const DEEP = -0.5;
@@ -26,6 +28,19 @@ export interface Island {
 /* Each shape gives a height for x and y from -1 to 1. Negative heights are under water. `s` is the seed. */
 type Shape = (x: number, y: number, s: number) => number;
 const SHAPES: Record<IslandKind, Shape> = {
+  /* Pillars that the sea has cut off from the cliffs, on a shelf just under water */
+  stacks(x, y, s) {
+    const inland = 1 - (Math.hypot(x, y * 1.4) + layered(x * 2 + s, y * 2, s, 3) * 0.3) / 0.7;
+    if (inland < 0) return inland * 0.8;
+    const place = perlin(x * 3.6 + s, y * 3.6, s) + perlin(x * 11, y * 11, s) * 0.12;
+    const pillar = smooth(0.14, 0.24, place) * smooth(0.02, 0.2, inland);
+    return -0.05 + pillar * (0.6 + perlin(x * 2.3, y * 2.3 + s, 7) * 0.7);
+  },
+  hills(x, y, s) {
+    const inland = 1 - (Math.hypot(x, y) + layered(x * 1.6 + s, y * 1.6, s, 3) * 0.35) / 0.85;
+    if (inland < 0) return inland * 0.8;
+    return 0.01 + smooth(0, 0.75, inland) * (0.72 + layered(x * 2.4, y * 2.4 + s, s, 3) * 0.6);
+  },
   dunes(x, y, s) {
     const inland = 1 - (Math.hypot(x, y) + layered(x * 2 + s, y * 2, s, 3) * 0.3) / 0.85;
     if (inland < 0) return inland * 0.8;

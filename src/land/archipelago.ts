@@ -31,6 +31,9 @@ export interface Isle {
 const AHEAD = -1050;
 const BEHIND = 70;
 
+/** These are always low. */
+const FLAT: readonly IslandKind[] = ['atoll', 'islets', 'dunes', 'stacks', 'hills'];
+
 export class Archipelago {
   readonly isles: Isle[];
   /** Distance to fly before the next island appears. */
@@ -75,10 +78,12 @@ export class Archipelago {
   place(isle: Isle, mission: { kinds: readonly IslandKind[] }, z: number) {
     const kind = this.pick(mission.kinds);
     const shape = this.pick(this.shapes.filter((s) => s.kind === kind));
-    const flat = kind === 'atoll' || kind === 'islets' || kind === 'dunes';
-    const inPath = this.random() < 0.42;
+    const flat = FLAT.includes(kind);
+    /* Hills have roads and villages between them, so they stay to the sides */
+    const inPath = this.random() < 0.42 && kind !== 'hills';
     const size = flat ? between(this.random, 85, 130) : between(this.random, 105, 170);
-    const side = this.random() < 0.5 ? -1 : 1;
+    const either = this.random() < 0.5 ? -1 : 1;
+    const side = this.coast ? -Math.sign(this.coast.shore) : either;
     Object.assign(isle, {
       on: true,
       shape,
