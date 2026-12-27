@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { MISSIONS } from '../../src/game/missions';
 import { hurt } from '../../src/game/player';
 import type { Game } from '../../src/game/state';
-import { begin } from '../../src/game/update';
+import { begin, flyAgain } from '../../src/game/update';
 import { play, quietGame } from './helpers';
 
 const REACH = MISSIONS.findIndex(({ goal }) => goal.type === 'reach');
@@ -47,4 +47,18 @@ test('money is kept at a safe point, and lost when shot down before one', () => 
   crash(game);
   expect(game.run).toMatchObject({ mode: 'over', cash: 0, lost: 80 });
   expect(game.career.money).toBe(120);
+});
+
+test('flying again starts from the last safe point, with full armor and the guns and progress of that moment', () => {
+  const game = along(1 / 3);
+  Object.assign(game.run, { power: 3, score: 700, hits: 2, armor: 2, bombs: 0 });
+  play(game, 0.5);
+  const passed = game.run.distance;
+  game.run.distance += 900;
+  game.run.power = 4;
+  crash(game);
+  flyAgain(game);
+  expect(game.run).toMatchObject({ mode: 'play', stage: REACH, point: 1, power: 3, score: 700, hits: 2 });
+  expect(game.run).toMatchObject({ armor: 5, bombs: 3, won: false });
+  expect(Math.abs(game.run.distance - passed)).toBeLessThan(30);
 });

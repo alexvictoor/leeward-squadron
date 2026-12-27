@@ -51,8 +51,15 @@ export function begin(game: Game, sector: number) {
   enter(game, sector);
 }
 
-/** Start over in the sector where the last run ended. */
-export const flyAgain = (game: Game) => begin(game, game.run.stage + game.run.loop * MISSIONS.length);
+/** Go on from the last safe point of the mission, or from its beginning if there is none. */
+export function flyAgain(game: Game) {
+  const { run, career } = game,
+    { safe } = career;
+  begin(game, run.stage);
+  if (safe?.mission !== missionOf(run).id) return;
+  const { mission: _, ...rest } = safe;
+  Object.assign(run, rest);
+}
 
 function leave(game: Game, dt: number) {
   const { run } = game;
