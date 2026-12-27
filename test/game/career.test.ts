@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { buy, isOpen, newCareer, nextMission, priceOf } from '../../src/game/career';
+import { buy, isOpen, newCareer, nextMission, nextTour, priceOf } from '../../src/game/career';
 import { MISSIONS } from '../../src/game/missions';
 
 test('an upgrade costs money, gets dearer with each level, and stops at the last one', () => {
@@ -48,4 +48,14 @@ test('the next mission to fly is the one with a safe point, or else the first th
   career.safe = null;
   for (const { id } of MISSIONS) career.medals[id] = 'bronze';
   expect(nextMission(career)).toBe(0);
+});
+
+test('after the last mission a harder tour can begin, which keeps the money and the upgrades', () => {
+  const career = newCareer();
+  Object.assign(career, { money: 700 });
+  career.upgrades.guns = 2;
+  expect(nextTour(career)).toBe(false);
+  for (const { id } of MISSIONS) career.medals[id] = 'bronze';
+  expect(nextTour(career)).toBe(true);
+  expect(career).toMatchObject({ tour: 1, medals: {}, safe: null, money: 700, upgrades: { guns: 2 } });
 });

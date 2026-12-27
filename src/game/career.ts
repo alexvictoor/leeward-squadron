@@ -20,6 +20,8 @@ export interface SafePoint {
 }
 
 export interface Career {
+  /** How many times all campaigns have been won. Every tour is harder than the one before. */
+  tour: number;
   safe: SafePoint | null;
   money: number;
   /** The best medal of each mission that has been won, by its id. */
@@ -39,6 +41,7 @@ export const PRICES: Record<Upgrade, readonly number[]> = {
 };
 
 export const newCareer = (): Career => ({
+  tour: 0,
   safe: null,
   money: 0,
   medals: {},
@@ -72,4 +75,12 @@ export function nextMission(career: Career): number {
     0,
     MISSIONS.findIndex((_, stage) => !isWon(career, stage)),
   );
+}
+
+export const allWon = (career: Career) => MISSIONS.every((_, stage) => isWon(career, stage));
+
+export function nextTour(career: Career): boolean {
+  if (!allWon(career)) return false;
+  Object.assign(career, { tour: career.tour + 1, medals: {}, safe: null });
+  return true;
 }
