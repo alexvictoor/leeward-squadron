@@ -49,6 +49,8 @@ export interface Run {
   boss: Enemy | null;
   /** Seconds before the next sector, once the boss is destroyed. */
   leaving: number;
+  /** Waves so far. */
+  waves: number;
   /** Seconds before the next wave. */
   wave: number;
   /** Seconds during which nothing can hurt the player. */
@@ -210,6 +212,7 @@ export function createGame({
       over: 0,
       boss: null,
       leaving: 0,
+      waves: 0,
       wave: 0,
       safe: 0,
     },

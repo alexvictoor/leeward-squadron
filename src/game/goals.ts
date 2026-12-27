@@ -10,7 +10,8 @@ export const BOSS_DISTANCE = 5600;
 export function countTowards(game: Game, enemy: Enemy) {
   const { run } = game,
     { goal } = missionOf(run);
-  if (goal.type !== 'down' || enemy.kind !== 'aircraft') return;
+  const wanted = { down: 'aircraft', strike: 'ship', boss: null, reach: null }[goal.type];
+  if (enemy.kind !== wanted || !('count' in goal)) return;
   run.done++;
   if (run.done >= goal.count) run.won = true;
 }

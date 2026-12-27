@@ -24,7 +24,9 @@ export function direct(game: Game, dt: number) {
   }
   if (run.wave > 0 || left < 260) return;
   const known = Math.floor(run.distance / STRETCH) + 1;
-  const wave = waves[Math.min(Math.floor(random() * waves.length), known)];
+  /* Targets come at least every other time to whoever is sent for them */
+  const due = goal.type === 'strike' && ++run.waves % 2 === 1;
+  const wave = due ? 'target' : waves[Math.min(Math.floor(random() * waves.length), known)];
   const drop = random() < 0.5 ? usefulItem(game) : run.power < 2 ? 'gun' : null;
   run.wave = launchWave(game, wave, drop) / Math.min(difficulty(game), 1.9);
 }

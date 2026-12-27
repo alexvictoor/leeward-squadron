@@ -24,6 +24,7 @@ export function begin(game: Game, sector: number) {
     mode: 'play',
     done: 0,
     won: false,
+    waves: 0,
     distance: 0,
     score: 0,
     chain: 0,
