@@ -99,7 +99,9 @@ export class Archipelago {
       size,
       height: flat ? 34 : inPath ? between(this.random, 30, 42) : between(this.random, 46, 76),
       turn: between(this.random, 0, TAU),
-      x: inPath ? between(this.random, -45, 45) : side * (size * 0.85 + between(this.random, 30, 180)),
+      x: inPath
+        ? between(this.random, -45, 45)
+        : side * (size * 0.85 + (kind === 'hills' ? 25 : 0) + between(this.random, 30, 180)),
       z: z - size,
     });
   }

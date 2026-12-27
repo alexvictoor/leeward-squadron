@@ -162,3 +162,12 @@ side by side, and are covered by the browser tests in `test/browser`.
 
 - [x] No mountain is much higher than the aircraft can fly
 - [x] Islands in the sea are much wider than mountains on land
+
+## Towns that look grown
+
+- [x] Streets wind, and never touch each other
+- [x] Houses follow their street, and differ a lot in size
+- [x] Houses stay off the streets, out of the rivers and parks, and do not overlap
+- [x] There are parks, and a church in every town
+- [x] Rivers cross the way, and every street crosses them on a bridge
+- [x] Vehicles follow the bends of the main street

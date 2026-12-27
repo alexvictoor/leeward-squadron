@@ -257,21 +257,24 @@ export class Scenery {
     this.mixUniforms.uPx.value.set(0.9 / w, 0.9 / h);
   }
 
-  update(dt: number, speed: number, look: Look) {
+  update(dt: number, look: Look) {
     U.uTime.value += dt;
-    U.uDist.value += speed * dt;
+    const step = this.islands.way - U.uDist.value;
+    U.uDist.value = this.islands.way;
     U.uFlash.value = Math.max(0, U.uFlash.value - dt * 2.6);
     if (look.rain && Math.random() < dt * 0.22) {
       U.uFlash.value = 0.8;
       this.onLightning();
     }
     this.followIslands();
-    this.forest.move(speed * dt, U.uDist.value);
+    this.forest.move(step, U.uDist.value);
     this.buildings.move(U.uDist.value);
   }
 
   /** Another mission: change what the land is made of, and what grows on it. */
   settle({ land, sea, coast, hills, look }: Mission) {
+    /* Vehicles follow bends that are painted on the ground, so both must count from the same place */
+    U.uDist.value = this.islands.way;
     U.uLand.value = LANDS.indexOf(land);
     U.uDry.value = sea ? 0 : 1;
     U.uShore.value.set(BEACHES[land]);

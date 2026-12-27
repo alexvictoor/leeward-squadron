@@ -136,17 +136,30 @@ vec3 farmland(vec2 w,float near,float n,out float hedge){float u=(w.x+9.*sin(w.y
  vec3 c=k<.42?mix(vec3(.13,.2,.05),vec3(.2,.27,.08),n):k<.6?mix(vec3(.42,.32,.12),vec3(.52,.41,.17),n):k<.76?mix(vec3(.25,.3,.1),vec3(.33,.37,.14),n):k<.9?mix(vec3(.2,.13,.075),vec3(.28,.19,.11),n):vec3(.2,.27,.07);
  float lines=k<.42?.05:.2;c*=1.+lines*sin(row*(k>.76?2.1:1.4))*near;
  c*=1.-.35*smoothstep(6.,2.,hedge);return mix(c,vec3(.035,.065,.022)*(.7+.8*n),smoothstep(2.7,1.5,hedge+(n-.5)*2.));}
-/* Distance from the river beside the towns, negative in the water, as riverSide in settlement.ts */
-float river(vec2 w){return abs(w.x+142.+20.*sin(w.y*.0043)+7.*sin(w.y*.0131))-15.;}
-float isTown(float row){return step(mod(floor(row/6.),5.),3.5);}
-/* Streets, back gardens and church squares, in the grid of settlement.ts */
-vec3 streets(vec2 w,float n,float far){float row=floor(w.y/60.),block=floor(w.x/30.);
- float side=min(abs(mod(w.x+15.,30.)-15.),abs(mod(w.y+30.,60.)-30.));
- float square=step(abs(mod(row,6.)-2.),.5)*step(abs(block-(mod(floor(row/6.),2.)>.5?2.:-3.)),.5);
+/* The plan of the towns. All of this is also in town.ts, so change both together */
+float street(float k,float y){return 44.*k+17.*sin(y*.0112+k*.4)+5.*sin(y*.027+1.+k*.9);}
+float crossStreet(float j,float x){return 74.*j+11.*sin(j*2.4)+12.*sin(x*.024+j*1.7);}
+float river(vec2 w){float n=floor(w.y/640.);return min(abs(w.x-street(-3.,w.y))-11.,abs(w.y-640.*(n+.5)-30.*sin(w.x*.011+n*2.)-7.*sin(w.x*.027+n))*.92-11.);}
+float inTown(vec2 w){float place=mod(w.y,1800.);return min(min(place,1430.-place),205.+24.*sin(w.y*.0123)+13.*sin(w.y*.031)-abs(w.x));}
+/* Streets, back gardens, church squares, and parks with a path around a pond */
+vec3 streets(vec2 w,float n,float far,out float pond){float k=floor(w.x/44.+.5)+1.,j=floor(w.y/74.+.5)+1.;
+ for(int i=0;i<3;i++){if(street(k,w.y)>w.x)k-=1.;if(crossStreet(j,w.x)>w.y)j-=1.;}
+ float left=w.x-street(k,w.y),right=street(k+1.,w.y)-w.x;if(abs(k+3.)<.5)left=99.;if(abs(k+4.)<.5)right=99.;
+ float side=min(min(left,right),min(w.y-crossStreet(j,w.x),crossStreet(j+1.,w.x)-w.y));
+ float square=step(abs(mod(j,6.)-3.),.5)*step(abs(k-(mod(floor(j/6.),2.)>.5?2.:-3.)),.5);
+ float m=mod(3.*k*k+5.*j+k*j+.5,11.),park=step(m,1.)*(1.-square);
  vec3 stone=mix(vec3(.13,.125,.12),vec3(.2,.185,.17),n),yard=mix(vec3(.1,.14,.05),vec3(.2,.18,.11),n);
- vec3 c=mix(stone,vec3(.3,.28,.25),smoothstep(3.6,3.8,side)*smoothstep(5.2,4.9,side));c=mix(c,yard,smoothstep(4.9,5.2,side)*(1.-square));c=mix(c,vec3(.42,.38,.32)*(.8+.4*n),square*smoothstep(3.8,4.2,side));
- vec2 lot=floor(vec2(w.x/7.5,w.y/10.));vec3 roof=mix(vec3(.3,.1,.055),vec3(.46,.2,.11),hash(lot))*(.72+.5*step(.5,fract(w.x/7.5)));
- return mix(c,roof,far*smoothstep(4.5,5.5,side)*(1.-square)*step(.12,hash(lot+3.)));}
+ /* Every garden is different: lawn, vegetables or a gravel yard */
+ float plot=hash(vec2(floor(w.y/11.)+j*31.,k*2.+step(right,left)));yard=mix(yard,plot<.3?vec3(.12,.2,.05):plot<.5?vec3(.2,.14,.08)*(.85+.3*sin(w.y*3.)):plot<.65?vec3(.33,.3,.25):yard,.75);
+ vec3 c=mix(stone,vec3(.3,.28,.25),smoothstep(3.6,3.8,side)*smoothstep(5.2,4.9,side));
+ /* Rounds off the corners */
+ float in_=-5.*log(exp(-min(left,60.)/5.)+exp(-min(right,60.)/5.)+exp(-(w.y-crossStreet(j,w.x))/5.)+exp(-(crossStreet(j+1.,w.x)-w.y)/5.));
+ vec3 lawn=mix(vec3(.1,.19,.04),vec3(.17,.27,.07),n);lawn=mix(lawn,vec3(.42,.35,.24),smoothstep(1.2,.7,abs(in_-10.)));
+ pond=park*smoothstep(12.8,13.3,in_+(n-.5)*2.)*step(.5,mod(j,2.));
+ c=mix(c,mix(yard,lawn,park),smoothstep(4.9,5.2,side)*(1.-square));c=mix(c,vec3(.42,.38,.32)*(.8+.4*n),square*smoothstep(3.8,4.2,side));
+ /* Far away, roofs are only painted */
+ vec2 lot=floor(vec2(min(left,right)/9.+k*7.,w.y/9.));vec3 roof=mix(vec3(.3,.1,.055),vec3(.46,.2,.11),hash(lot))*(.72+.5*step(.5,fract(w.x/9.)));
+ return mix(c,roof,far*smoothstep(4.5,5.5,side)*smoothstep(18.,17.,min(left,right))*(1.-square)*(1.-park)*step(.12,hash(lot+3.)));}
 float feet(vec2 p){float h=ground(p);return mix(h,max(h,0.),uDry);}
 void main(){
  vec2 s=vec2(vW.x,vW.z-uDist);float dist=distance(vW,cameraPosition),near=smoothstep(330.,60.,dist);float e=mix(1.4,.5,near);
@@ -160,7 +173,7 @@ void main(){
  float hh=h*.5,slope=1.-G.y;
  if(uDry>0.&&uLand<5.5&&h<12.&&dist<1400.){float w=swell(s);G=normalize(G+vec3(w-swell(s+vec2(3.,0.)),0.,w-swell(s+vec2(0.,3.)))/3.*smoothstep(12.,0.,h)*smoothstep(1400.,900.,dist));}
  float n1=nz(s*.012),n2=nz(s*.05+.3),n3=nz(s*.19+.7);
- float rockN=n2*.6+n3*.4,jungle=step(.5,uLand)*step(uLand,1.5),shine=0.;
+ float rockN=n2*.6+n3*.4,jungle=step(.5,uLand)*step(uLand,1.5),shine=0.,pond=0.;
  float tree=0.,grass=0.;vec2 q=s*mix(1.15,.5,jungle);float cr=0.;s+=h*vec2(.55,.4);vec3 N=G;
  if(EUROPE){
   grass=smoothstep(.42,.22,slope+(n3-.5)*.2)*max(smoothstep(2.,3.6,h+(n2-.5)),uDry);
@@ -191,10 +204,10 @@ void main(){
   float hedge=99.;vec3 field=farmland(w,near,n1*.5+n3*.5,hedge),turf=mix(vec3(.13,.2,.055),vec3(.25,.3,.1),n1*.6+n3*.4);
   float inland=uHills>0.?1.:uDry>0.?smoothstep(5.,2.,h):smoothstep(48.,58.,vW.x*sign(uCoast.x)-shoreAt(vW.z-uWay))*smoothstep(.16,.09,slope);
   c=mix(rock,mix(turf,field,inland),grass);
-  if(uLand>5.5){float built=isTown(floor(w.y/60.))*smoothstep(271.,269.,abs(w.x));c=mix(c,streets(w,n3,smoothstep(520.,680.,dist)),built*smoothstep(1.5,.5,h));
+  if(uLand>5.5){float built=smoothstep(-1.,1.,inTown(w));c=mix(c,streets(w,n3,smoothstep(520.,680.,dist),pond),built*smoothstep(1.5,.5,h));pond*=built;
    float quay=river(w);c=mix(c,vec3(.36,.34,.3),smoothstep(3.2,2.8,quay)*smoothstep(1.,.2,h));}
   /* Roads outside towns */
-  float lane=uLand>5.5?(abs(w.x)<45.?abs(mod(w.x+15.,30.)-15.):99.)+99.*isTown(floor(w.y/60.)):uLand>4.5?abs(w.x):abs(vW.x*sign(uCoast.x)-abs(uCoast.x)-95.);
+  float lane=uLand>5.5?abs(w.x-street(0.,w.y))+99.*step(0.,inTown(w)):uLand>4.5?abs(w.x):abs(vW.x*sign(uCoast.x)-abs(uCoast.x)-95.);
   c=mix(c,mix(vec3(.15,.2,.06),vec3(.23,.2,.155)*(.8+.4*n3)*(1.-.25*smoothstep(.9,.2,abs(lane-2.))),smoothstep(4.4,3.9,lane)),smoothstep(6.6,5.6,lane)*smoothstep(1.5,.5,uDry>0.?h:0.)*grass);
   vec3 leaf=mix(vec3(.03,.065,.022),vec3(.1,.15,.045),smoothstep(.3,.75,n2*.6+n1*.4))*(.45+.85*cr);c=mix(c,leaf,tree*(1.-smoothstep(6.6,5.6,lane)));
  }else if(uLand<1.5){
@@ -222,7 +235,7 @@ void main(){
  /* Water in the plain: rivers and lakes in the jungle, frozen lakes in the snow */
  float off=water(vec2(vW.x,s.y))+(n2-.5)*9.;
  if(jungle>.5){c=mix(c,vec3(.24,.19,.11),smoothstep(5.,0.,off));shine=smoothstep(.5,-.5,off);tree*=1.-smoothstep(5.,0.,off);}
- if(uLand>5.5)shine=smoothstep(.4,-.4,river(w));
+ if(uLand>5.5)shine=max(smoothstep(.4,-.4,river(w)),pond);
  if(SNOW)shine=smoothstep(.655,.665,texture2D(uNoise,s*.0036+.4).g+(n2-.5)*.05)*.75;
  if(shine>0.){N=normalize(mix(N,vec3(0.,1.,0.),shine));c=mix(c,SNOW?vec3(.2,.34,.44):EUROPE?vec3(.06,.1,.09):vec3(.09,.1,.05),shine);}
 #endif

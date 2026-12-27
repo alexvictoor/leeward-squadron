@@ -4,7 +4,7 @@ import { damage } from '../../src/game/scoring';
 import { addShip, launchTargets } from '../../src/game/ships';
 import { SEA } from '../../src/game/state';
 import { begin } from '../../src/game/update';
-import { LANES } from '../../src/land/settlement';
+import { roadAt } from '../../src/land/settlement';
 import { mountainAhead, play, quietGame } from './helpers';
 
 test('ships appear only where there is sea room', () => {
@@ -87,9 +87,19 @@ test('vehicles drive on the roads, where there are any', () => {
     for (let seed = 1; seed <= 20; seed++) {
       const game = quietGame(seed);
       begin(game, stage);
+      game.run.wave = Infinity;
       if (!launchTargets(game)) continue;
       sent++;
-      for (const { x } of game.things) expect(LANES[land]).toContain(x);
+      const winding = new Set<string>();
+      for (let i = 0; i < 40; i++) {
+        play(game, 0.1);
+        for (const e of game.things) {
+          if (e.kind !== 'ship') continue;
+          expect(e.x).toBeCloseTo(roadAt(land, e.z - game.islands.way), 1);
+          winding.add(e.yaw.toFixed(2));
+        }
+      }
+      expect(winding.size > 5).toBe(land === 'town');
     }
     expect(sent).toBeGreaterThan(15);
   }

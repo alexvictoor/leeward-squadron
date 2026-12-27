@@ -13,8 +13,8 @@ const BEHIND = 60;
 
 const at = (x: number, y: number, z: number) => new THREE.Matrix4().makeTranslation(x, y, z);
 
-/** A roof with its ridge along z, from height `low` to `top`. */
-function roof(width: number, depth: number, low: number, top: number) {
+/** A roof with its ridge along z, from height `low` to `top`. With `hip`, its ends slope as well. */
+function roof(width: number, depth: number, low: number, top: number, hip = 0) {
   const w = width / 2,
     d = depth / 2;
   const corners = {
@@ -22,8 +22,8 @@ function roof(width: number, depth: number, low: number, top: number) {
     b: [w, low, -d],
     c: [w, low, d],
     e: [-w, low, d],
-    f: [0, top, -d],
-    g: [0, top, d],
+    f: [0, top, -d * (1 - hip)],
+    g: [0, top, d * (1 - hip)],
   };
   const faces = ['afg', 'age', 'bcg', 'bgf', 'abf', 'ceg'];
   const places = faces.flatMap((face) => {
@@ -60,6 +60,46 @@ function house(walls: string, tiles: string, eaves: number, floors: readonly num
   kit.box(0.1, 0.3, 0.09, 0.2, 0.88, 0.28, '#7a5a4a');
   windows(kit, floors, 0.11, '#2c3036');
   return kit;
+}
+
+/** A town house with a roof that slopes on all sides, and a porch. */
+function villa() {
+  const kit = new Kit();
+  kit.box(1, 0.7, 1, 0, 0.3, 0, '#e2d6bd');
+  kit.box(1.05, 0.03, 1.05, 0, 0.34, 0, '#b7a88c');
+  kit.add(roof(1.16, 1.14, 0.62, 0.96, 0.5), '#5d5f68');
+  for (const z of [-0.2, 0.24]) kit.box(0.08, 0.2, 0.07, 0.16, 0.88, z, '#7a5a4a');
+  windows(kit, [0.18, 0.5], 0.13, '#2c3036');
+  for (const side of [-1, 1]) kit.box(0.1, 0.24, 0.2, side * 0.53, 0.12, 0, '#a08d70');
+  return kit.done();
+}
+
+/** Long and tall, of brick: a school, a town hall or a warehouse. */
+function hall() {
+  const kit = new Kit(),
+    trim = '#cdb898';
+  kit.box(1, 0.72, 1, 0, 0.31, 0, '#a8674a');
+  for (const y of [0.24, 0.45, 0.65]) kit.box(1.03, 0.018, 1.02, 0, y, 0, trim);
+  kit.add(roof(1.14, 1.06, 0.66, 0.92, 0.25), '#74402f');
+  for (const y of [0.14, 0.35, 0.55])
+    for (let i = 0; i < 6; i++)
+      for (const side of [-1, 1]) kit.box(0.02, 0.11, 0.06, side * 0.5, y, -0.4 + i * 0.16, '#2c3036');
+  kit.box(0.24, 0.2, 0.12, 0, 0.88, 0, trim);
+  kit.add(new THREE.ConeGeometry(0.16, 0.1, 4).rotateY(Math.PI / 4).scale(1, 1, 0.5), '#5f9583', at(0, 1, 0));
+  return kit.done();
+}
+
+/** A stone deck level with the street, between two walls with lamps. */
+function bridge() {
+  const kit = new Kit(),
+    stone = '#a89d88';
+  kit.box(1, 0.1, 1, 0, 0, 0, '#8b8780');
+  for (const side of [-1, 1]) {
+    kit.box(0.09, 0.42, 1, side * 0.46, 0.2, 0, stone);
+    kit.box(0.13, 0.06, 1.01, side * 0.46, 0.43, 0, '#c4baa4');
+    for (const z of [-0.47, -0.16, 0.16, 0.47]) kit.box(0.17, 0.75, 0.05, side * 0.47, 0.37, z, '#c4baa4');
+  }
+  return kit.done();
 }
 
 function timberHouse() {
@@ -129,6 +169,10 @@ const SHAPES: Record<BuildingKind, () => THREE.BufferGeometry> = {
   house: () => house('#cbbfa4', '#6a727c', 0.52, [0.25]).done(),
   farm: () => house('#b3a283', '#7d5038', 0.46, [0.22]).done(),
   tall: () => house('#ddd0b2', '#96503a', 0.6, [0.17, 0.42]).done(),
+  cottage: () => house('#d8c9a8', '#7b4a34', 0.45, [0.22]).done(),
+  villa,
+  hall,
+  bridge,
   timber: timberHouse,
   church,
   cathedral,
@@ -137,10 +181,14 @@ const SHAPES: Record<BuildingKind, () => THREE.BufferGeometry> = {
 const MOST: Record<BuildingKind, number> = {
   house: 17,
   farm: 2,
-  tall: 130,
-  timber: 130,
+  tall: 60,
+  cottage: 60,
+  villa: 40,
+  hall: 25,
+  bridge: 12,
+  timber: 60,
   church: 1,
-  cathedral: 1,
+  cathedral: 2,
 };
 
 const TINTS = ['#ffffff', '#ffe9c8', '#f3d9c4', '#e3e6df', '#f6e3a8', '#d8d3c8'].map(

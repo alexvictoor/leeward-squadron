@@ -91,7 +91,7 @@ export class View {
       { run } = game;
     this.shake = Math.max(0, this.shake - dt * 1.7);
     this.hit = Math.max(0, this.hit - dt * 2);
-    this.scenery.update(dt, run.speed, missionOf(run).look);
+    this.scenery.update(dt, missionOf(run).look);
     for (const event of game.events) this.show(event);
     this.drawThings();
     this.explosions.update(dt, run.speed);

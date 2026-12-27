@@ -3,7 +3,18 @@ import * as THREE from 'three';
 import type { Land } from '../game/missions';
 import { SEA } from '../game/state';
 import type { Archipelago } from '../land/archipelago';
-import { BLOCK, isTown, LANES, riverSide, ROW, squareIn, VILLAGE } from '../land/settlement';
+import { roadAt, ROW, VILLAGE } from '../land/settlement';
+import {
+  blockAt,
+  inPark,
+  inTown,
+  isSquare,
+  RIVER,
+  riverAt,
+  street,
+  streetSide,
+  WATERWAY,
+} from '../land/town';
 import { between, TAU } from '../math';
 import { Kit } from './models';
 
@@ -197,17 +208,9 @@ export class Forest {
       { sin, abs, floor, round } = Math,
       row = floor(y / ROW),
       village = land === 'fields' && [3, 4].includes(((row % VILLAGE) + VILLAGE) % VILLAGE);
-    const built = land === 'town' && isTown(row);
     if (land === 'fields' && i % 3 === 0)
       return village ? null : { x: i % 2 ? 7.6 : -7.6, y: round(y / 13) * 13, turn: 0, size: 1 };
-    if (built) {
-      if (i % 5 === 0) {
-        const bank = -142 - 20 * sin(y * 0.0043) - 7 * sin(y * 0.0131);
-        return { x: bank + (i % 2 ? 19.5 : -19.5), y: round(y / 12) * 12, turn: 0, size: 1 };
-      }
-      const block = floor(between(Math.random, -8, 8));
-      return block === squareIn(row) ? null : { x: (block + 0.5) * BLOCK, y, turn: i, size: 0.8 };
-    }
+    if (land === 'town' && inTown(0, y) > 0 && i % 6) return this.inTown(i, y);
     const place = { x: between(Math.random, -WIDE, WIDE) * 0.8, y, turn: 0, size: 1 };
     if (islands.coast) {
       const { shore } = islands.coast;
@@ -221,10 +224,43 @@ export class Forest {
       place.turn = Math.PI / 2;
     }
     const road = islands.coast ? abs(place.x) - abs(islands.coast.shore) - 95 : place.x;
-    const lanes = land === 'town' ? LANES.town : LANES.fields;
-    if (lanes.some((lane) => abs(road - lane) < 9) || (village && abs(place.x) < 70)) return null;
-    if (land === 'town' && riverSide(place.x, place.y) < 5) return null;
+    const lane = land === 'town' ? roadAt(land, place.y) : 0;
+    if (abs(road - lane) < 9 || (village && abs(place.x) < 70)) return null;
+    if (land === 'town' && (riverAt(place.x, place.y) < 5 || inTown(place.x, place.y) > -25)) return null;
     return place;
+  }
+
+  /** Along the river, in a park or in a back garden. */
+  private inTown(i: number, y: number) {
+    const tree = (x: number, size: number) => ({ x, y, turn: i, size });
+    if (i % 6 === 1) {
+      const x = street(WATERWAY, y) + (i % 4 < 2 ? 1 : -1) * (RIVER + 4.5);
+      return riverAt(x, y) > 3 && streetSide(x, y) > 6 ? tree(x, 1) : null;
+    }
+    if (i % 6 < 4) {
+      const parks = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4].filter((k) =>
+        inPark((street(k, y) + street(k + 1, y)) / 2, y),
+      );
+      for (const k of parks.slice(i % Math.max(parks.length, 1))) {
+        const x = between(Math.random, street(k, y) + 6.5, street(k + 1, y) - 6.5),
+          side = streetSide(x, y);
+        if (inTown(x, y) > 5 && riverAt(x, y) > 5 && side > 6.5 && side < 11) return tree(x, 1.15);
+      }
+    }
+    for (let attempt = 0; attempt < 14; attempt++) {
+      const x = between(Math.random, -215, 215),
+        { k, j } = blockAt(x, y);
+      if (inTown(x, y) < 5 || riverAt(x, y) < 5 || isSquare(k, j)) continue;
+      const side = streetSide(x, y);
+      if (inPark(x, y)) {
+        if (side > 6.5 && side < 11) return tree(x, 1.15);
+      } else if (attempt > 6 || i % 2) {
+        const [left, right] = [street(k, y), street(k + 1, y)];
+        if (right - left > 36 && side > 6)
+          return tree((left + right) / 2 + between(Math.random, -2, 2), between(Math.random, 0.6, 0.95));
+      }
+    }
+    return null;
   }
 
   private put(place: { x: number; z: number }, i: number, z: number, distance: number) {

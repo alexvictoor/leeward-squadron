@@ -1,5 +1,5 @@
 /* Enemy ships. */
-import { LANES } from '../land/settlement';
+import { roadAt } from '../land/settlement';
 import { between, clamp, lerp } from '../math';
 import { fan, type Point } from './gunnery';
 import { missionOf } from './missions';
@@ -86,7 +86,8 @@ export function launchTargets(game: Game): boolean {
     { sea, land } = missionOf(game.run);
   for (let attempt = 0; attempt < 10; attempt++) {
     const near = clamp(plane.x + between(random, -34, 34), -area.X, area.X);
-    const x = land === 'fields' || land === 'town' ? nearest(LANES[land], near) : near;
+    const onRoad = land === 'fields' || land === 'town';
+    const x = onRoad ? roadAt(land, SPAWN - game.islands.way) : near;
     const yaw = between(random, -0.6, 0.6) + (random() < 0.5 ? Math.PI : 0);
     /* A column drives on for a while, and its last truck is far behind */
     if (!isClear(game, x, SPAWN - (sea ? 32 : 120), SPAWN + (sea ? 32 : 80))) continue;
@@ -96,9 +97,6 @@ export function launchTargets(game: Game): boolean {
   }
   return false;
 }
-
-const nearest = (list: readonly number[], x: number) =>
-  list.reduce((best, one) => (Math.abs(one - x) < Math.abs(best - x) ? one : best));
 
 const COLUMN = ['tank', 'truck', 'truck'] as const;
 const TARGETS = {
@@ -145,6 +143,14 @@ function shoot(game: Game, e: Ship, dt: number) {
   e.reload = 1.5 / Math.sqrt(difficulty(game));
 }
 
+/** Keep to the bends of the main street. */
+function followRoad({ islands }: Game, e: Ship) {
+  const y = e.z - islands.way,
+    ahead = roadAt('town', y - 5);
+  e.x = roadAt('town', y);
+  e.yaw = Math.atan((e.x - ahead) / 5);
+}
+
 const BEHIND = 60;
 
 export function stepShip(game: Game, e: Ship, dt: number) {
@@ -153,6 +159,7 @@ export function stepShip(game: Game, e: Ship, dt: number) {
   else {
     e.x += e.vx * dt;
     e.z += (e.vz + game.run.speed) * dt;
+    if (missionOf(game.run).land === 'town') followRoad(game, e);
   }
   if (e.sinking !== undefined) e.sinking += dt;
   else if (game.run.mode === 'play') shoot(game, e, dt);
