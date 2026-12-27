@@ -1,0 +1,32 @@
+import { expect, test } from 'vitest';
+import { MISSIONS } from '../../src/game/missions';
+import type { Game } from '../../src/game/state';
+import { begin } from '../../src/game/update';
+import { play, quietGame } from './helpers';
+
+const REACH = MISSIONS.findIndex(({ goal }) => goal.type === 'reach');
+const { goal } = MISSIONS[REACH];
+const length = goal.type === 'reach' ? goal.distance : 0;
+
+/** A mission without waves, some way along. */
+function along(share: number, game: Game = quietGame()) {
+  begin(game, REACH);
+  Object.assign(game.run, { wave: Infinity, distance: length * share - 20 });
+  game.islands.clear();
+  game.islands.next = Infinity;
+  return game;
+}
+
+test('a mission has two safe points on the way, announced as they are passed', () => {
+  const game = along(1 / 3);
+  expect(game.career.safe).toBeNull();
+  play(game, 0.5);
+  expect(game.career.safe).toMatchObject({ mission: MISSIONS[REACH].id, point: 1 });
+  expect(game.events).toContainEqual(expect.objectContaining({ type: 'notice', title: 'Safe point' }));
+  game.run.distance = length * (2 / 3) + 1;
+  play(game, 0.1);
+  expect(game.career.safe).toMatchObject({ point: 2 });
+  game.events.length = 0;
+  play(game, 5);
+  expect(game.events.filter((e) => e.type === 'saved')).toHaveLength(0);
+});

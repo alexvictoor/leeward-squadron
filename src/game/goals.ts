@@ -6,6 +6,18 @@ import type { Enemy } from './things';
 /** Distance to fly before the boss of a mission appears. */
 export const BOSS_DISTANCE = 5600;
 
+/** How much of the mission is done, from 0 to 1. */
+export function progress(run: { stage: number; done: number; distance: number }): number {
+  const { goal } = missionOf(run);
+  const share =
+    goal.type === 'boss'
+      ? run.distance / BOSS_DISTANCE
+      : goal.type === 'reach'
+        ? run.distance / goal.distance
+        : run.done / goal.count;
+  return Math.min(share, 1);
+}
+
 /** An enemy was destroyed, which may be what the mission is about. */
 export function countTowards(game: Game, enemy: Enemy) {
   const { run } = game,

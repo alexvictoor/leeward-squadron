@@ -11,6 +11,7 @@ import { fly, goDown, restoreRoll } from './player';
 import { MISSIONS, missionOf } from './missions';
 import { collectPay } from './pay';
 import { clearSky, type Command, type Game } from './state';
+import { passSafePoints } from './safe';
 import { stepShell } from './shells';
 import { stepShip } from './ships';
 import { isEnemy, type Thing } from './things';
@@ -25,6 +26,7 @@ export function begin(game: Game, sector: number) {
     mode: 'play',
     done: 0,
     cash: 0,
+    point: 0,
     hits: 0,
     result: null,
     won: false,
@@ -88,6 +90,7 @@ export function update(game: Game, dt: number, command: Command) {
   if (run.mode === 'play') {
     if (run.leaving > 0) leave(game, dt);
     else direct(game, dt);
+    passSafePoints(game);
   }
   game.islands.update(dt, run.speed, missionOf(run));
   if (run.mode === 'dying') goDown(game, dt);

@@ -19,6 +19,8 @@ export interface Run {
   loop: number;
   /** Aircraft shot down or targets destroyed, whichever the mission asks for. */
   done: number;
+  /** Safe points passed in this mission. */
+  point: number;
   /** Hits taken in this mission. */
   hits: number;
   /** What the last mission brought in. */
@@ -205,6 +207,7 @@ export function createGame({
       loop: 0,
       done: 0,
       cash: 0,
+      point: 0,
       hits: 0,
       result: null,
       won: false,
