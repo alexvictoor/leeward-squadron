@@ -40,7 +40,7 @@ void main(){vec3 d=normalize(vW-cameraPosition);vec3 c=sky(d);float mu=dot(d,uSu
  if(d.y>.02){vec2 q=d.xz/(d.y+.12);float n=texture2D(uNoise,q*vec2(.05,.13)+uTime*.0006).r*.6+texture2D(uNoise,q*vec2(.16,.42)+.3).g*.4;c=mix(c,uLow*1.05+uSun*.12*pow(max(mu,0.),3.),smoothstep(.46,.8,n)*.5*smoothstep(.02,.22,d.y));}
  c+=uSun*(smoothstep(.9992,.9996,mu)*5.*step(uCover,.6)+pow(max(mu,0.),700.)*.7);
  if(uAurora>0.&&d.y>.01){vec2 q=d.xz/(d.y+.35);float n=texture2D(uNoise,vec2(q.x*.045+uTime*.0012,q.y*.02+uTime*.0006)).r,rays=texture2D(uNoise,vec2(q.x*.5+uTime*.004,q.y*.03)).g;
-  float band=pow(smoothstep(.15,.0,abs(n-.5)),2.);c+=uAurora*band*(.45+1.3*smoothstep(.3,.75,rays))*mix(vec3(.08,1.,.45),vec3(.5,.22,.95),smoothstep(.16,.55,d.y+rays*.1))*smoothstep(.0,.1,d.y)*1.7;
+  float band=pow(smoothstep(.15,.0,abs(n-.5)),2.);c+=uAurora*band*(.45+1.3*smoothstep(.3,.75,rays))*mix(vec3(.08,1.,.45),vec3(.5,.22,.95),smoothstep(.16,.55,d.y+rays*.1))*smoothstep(.0,.1,d.y)*.75;
   vec2 g=vec2(atan(d.x,-d.z),d.y)*70.,i=floor(g);float k=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5);c+=uAurora*step(.93,k)*smoothstep(.16,.0,length(fract(g)-.5))*vec3(.8,.9,1.)*(1.-band);}
  /* Mountains on the horizon, in two ranges that take on the colour of the air */
  if(uRidge>0.){float a=atan(d.x,-d.z);for(int i=0;i<2;i++){float k=float(i),n=texture2D(uNoise,vec2(a*(.16+k*.07)+k*.4,.37+k*.21)).r*.6+texture2D(uNoise,vec2(a*.71+k*.3,.71)).g*.3+texture2D(uNoise,vec2(a*2.9,.13+k*.3)).b*.1;

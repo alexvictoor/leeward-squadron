@@ -163,6 +163,7 @@ export class View {
         return sfx.crate();
       case 'mission':
         this.paletteTime = 0;
+        this.rainAmount = missionOf(game.run).look.rain;
         explosions.land = missionOf(game.run).land;
         return this.scenery.settle(missionOf(game.run));
       case 'notice':
