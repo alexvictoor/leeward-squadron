@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { createIsland, heightAt, ISLAND_KINDS } from '../src/land/island';
+import { createIsland, heightAt, ISLAND_KINDS, type IslandKind } from '../src/land/island';
 
 test('the same seed always gives the same island, and another seed gives another one', () => {
   const island = createIsland('volcano', 1.3, 64, 500);
@@ -59,4 +59,17 @@ test.each([
   expect(heightAt(island, 0, 0)).toBeCloseTo(middle, 2);
   expect(heightAt(island, 0.3, -0.2)).toBeCloseTo(east, 2);
   expect(heightAt(island, -0.45, 0.1)).toBeCloseTo(west, 2);
+});
+
+/** Share of the land that lies between two heights, where 1 is the highest point. */
+const share = (kind: IslandKind, from: number, to: number) => {
+  const { heights } = createIsland(kind, 8.1, 96, 0);
+  const top = heights.reduce((a, b) => Math.max(a, b)),
+    land = heights.filter((h) => h > 0.02);
+  return land.filter((h) => h / top >= from && h / top <= to).length / land.length;
+};
+
+test('a table mountain is mostly flat top, with steep sides', () => {
+  expect(share('mesa', 0.75, 1)).toBeGreaterThan(0.4);
+  expect(share('mesa', 0.3, 0.6)).toBeLessThan(0.2);
 });

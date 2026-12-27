@@ -2,7 +2,7 @@
 import { clamp, lerp, seeded, smooth } from '../math';
 import { layered, perlin, ridged } from './noise';
 
-export const ISLAND_KINDS = ['volcano', 'range', 'twin', 'atoll', 'islets'] as const;
+export const ISLAND_KINDS = ['volcano', 'range', 'twin', 'atoll', 'islets', 'mesa'] as const;
 export type IslandKind = (typeof ISLAND_KINDS)[number];
 const DEEP = -0.5;
 
@@ -16,6 +16,13 @@ export interface Island {
 /* Each shape gives a height for x and y from -1 to 1. Negative heights are under water. `s` is the seed. */
 type Shape = (x: number, y: number, s: number) => number;
 const SHAPES: Record<IslandKind, Shape> = {
+  mesa(x, y, s) {
+    const wobble = layered(x * 2 + s, y * 2, s, 4) * 0.3;
+    const inland = 1 - (Math.hypot(x, y) + wobble) / 0.75;
+    if (inland < 0) return inland * 0.8;
+    const cliff = smooth(0.1, 0.2, inland + perlin(x * 9, y * 9, s) * 0.05);
+    return 0.02 + inland * 0.12 + cliff * 0.62 + ridged(x * 3, y * 3, s) * inland * 0.12;
+  },
   volcano(x, y, s) {
     const wobble = layered(x * 2.2 + s, y * 2.2, s, 4) * 0.34;
     const r = Math.hypot(x, y) + wobble;
