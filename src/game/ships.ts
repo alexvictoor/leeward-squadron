@@ -40,7 +40,7 @@ export const HULLS: Record<ShipType, Hull> = {
     guns: [[0, 5, -25], [0, 6.6, -17], [0, 5, 27], ...SECONDARY_GUNS],
   },
   tank: { length: 14, beam: 7.5, scale: 1.9, guns: [[0, 1.6, -2.5]] },
-  truck: { length: 14, beam: 6, scale: 1.9, guns: [[0, 1.8, 1.5]] },
+  truck: { length: 14, beam: 6, scale: 1.9, guns: [] },
   train: { length: 66 * 1.9, beam: 5 * 1.9, scale: 1.9, guns: TRAIN_GUNS },
 };
 
@@ -130,6 +130,7 @@ function shoot(game: Game, e: Ship, dt: number) {
   e.reload -= dt;
   if (e.reload > 0 || e.z <= -430 || e.z >= -90) return;
   const { guns } = HULLS[e.type];
+  if (!guns.length) return;
   const [x, y, z] = gunPlace(e, guns[Math.floor(random() * guns.length)]);
   events.push({ type: 'muzzle', x, y, z });
   if (random() < 0.4) addShell(game, plane.x + plane.vx * 0.4, plane.y + plane.vy * 0.4, 0);
