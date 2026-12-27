@@ -105,7 +105,7 @@ void main(){
  vec3 G=normalize(vec3(-hx,2.*e,-hz));
 #endif
  float hh=h*.5,slope=1.-G.y;
- if(uDry>0.){float w=swell(s);G=normalize(G+vec3(w-swell(s+vec2(3.,0.)),0.,w-swell(s+vec2(0.,3.)))/3.*smoothstep(12.,0.,h));}
+ if(uDry>0.&&h<12.&&dist<1400.){float w=swell(s);G=normalize(G+vec3(w-swell(s+vec2(3.,0.)),0.,w-swell(s+vec2(0.,3.)))/3.*smoothstep(12.,0.,h)*smoothstep(1400.,900.,dist));}
  float n1=nz(s*.012),n2=nz(s*.05+.3),n3=nz(s*.19+.7);
  float rockN=n2*.6+n3*.4,jungle=step(.5,uLand)*step(uLand,1.5),shine=0.;
  float tree=0.,grass=0.;vec2 q=s*mix(1.15,.5,jungle);float cr=0.;s+=h*vec2(.55,.4);vec3 N=G;
@@ -156,7 +156,7 @@ void main(){
 #endif
  float sh=cloudShade(vW)*hillShade(vW+G*.35,h);
  float dif=max(dot(N,uSunDir),0.);
- float ao=clamp(1.-(feet(vW.xz+vec2(3.,0.))+feet(vW.xz-vec2(3.,0.))+feet(vW.xz+vec2(0.,3.))+feet(vW.xz-vec2(0.,3.))-4.*h)*.045,.35,1.15);
+ float ao=1.;if(dist<500.)ao=mix(clamp(1.-(feet(vW.xz+vec2(3.,0.))+feet(vW.xz-vec2(3.,0.))+feet(vW.xz+vec2(0.,3.))+feet(vW.xz-vec2(0.,3.))-4.*h)*.045,.35,1.15),1.,smoothstep(300.,500.,dist));
  vec3 lit=c*(uSun*dif*sh*.92+ambient(N.y*.5+.5)*ao*.95);
  lit+=c*uSun*vec3(.5,.7,.1)*tree*cr*.12*sh*step(uLand,1.5);
  if(shine>0.){vec3 V=normalize(cameraPosition-vW),r=reflect(-V,normalize(N+vec3(n3-.5,0.,n2-.5)*.06));r.y=abs(r.y);lit=mix(lit,sky(r)*.85,shine*(.12+.75*pow(1.-max(V.y,0.),4.)));lit+=uSun*sh*shine*pow(max(dot(r,uSunDir),0.),180.)*.8;}
