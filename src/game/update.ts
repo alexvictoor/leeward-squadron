@@ -8,7 +8,7 @@ import { stepCrate } from './crates';
 import { direct } from './director';
 import { findTarget, fireGuns } from './guns';
 import { fly, goDown, restoreRoll } from './player';
-import { MISSIONS, missionOf } from './missions';
+import { missionOf } from './missions';
 import { collectPay } from './pay';
 import { clearSky, type Command, type Game } from './state';
 import { passSafePoints } from './safe';
@@ -20,8 +20,13 @@ import { moveWingmen } from './wingmen';
 const CRUISE_SPEED = 82;
 const BOSS_SPEED = 34;
 
-/** Start a new run in a sector, counted from 0 across all tours. */
-export function begin(game: Game, sector: number) {
+/** Fly a mission from its beginning. */
+export function begin(game: Game, stage: number) {
+  game.career.safe = null;
+  takeOff(game, stage);
+}
+
+function takeOff(game: Game, stage: number) {
   Object.assign(game.run, {
     mode: 'play',
     done: 0,
@@ -48,14 +53,14 @@ export function begin(game: Game, sector: number) {
   clearSky(game);
   for (const w of game.wingmen) w.on = false;
   Object.assign(game.plane, { vx: 0, vy: 0, fall: undefined });
-  enter(game, sector);
+  enter(game, stage);
 }
 
 /** Go on from the last safe point of the mission, or from its beginning if there is none. */
 export function flyAgain(game: Game) {
   const { run, career } = game,
     { safe } = career;
-  begin(game, run.stage);
+  takeOff(game, run.stage);
   if (safe?.mission !== missionOf(run).id) return;
   const { mission: _, ...rest } = safe;
   Object.assign(run, rest);
@@ -71,14 +76,11 @@ function leave(game: Game, dt: number) {
   game.events.push({ type: 'finished' });
 }
 
-function enter({ run, events }: Game, sector: number) {
-  run.stage = sector % MISSIONS.length;
-  run.loop = Math.floor(sector / MISSIONS.length);
+function enter({ run, career, events }: Game, stage: number) {
+  run.stage = stage;
+  run.loop = career.tour;
   const { name, brief } = missionOf(run);
-  events.push(
-    { type: 'sector' },
-    { type: 'notice', title: name, detail: run.loop ? `Tour ${run.loop + 1}` : brief, seconds: 2.8 },
-  );
+  events.push({ type: 'mission' }, { type: 'notice', title: name, detail: brief, seconds: 2.8 });
 }
 
 export function pause({ run }: Game) {

@@ -62,3 +62,11 @@ test('flying again starts from the last safe point, with full armor and the guns
   expect(game.run).toMatchObject({ armor: 5, bombs: 3, won: false });
   expect(Math.abs(game.run.distance - passed)).toBeLessThan(30);
 });
+
+test('starting a mission from the beginning forgets its safe point', () => {
+  const game = along(1 / 3);
+  play(game, 0.5);
+  begin(game, REACH);
+  expect(game.run).toMatchObject({ point: 0, distance: 0 });
+  expect(game.career.safe).toBeNull();
+});

@@ -159,7 +159,7 @@ export class View {
         return sfx.drop();
       case 'collected':
         return sfx.crate();
-      case 'sector':
+      case 'mission':
         this.paletteTime = 0;
         return;
       case 'notice':

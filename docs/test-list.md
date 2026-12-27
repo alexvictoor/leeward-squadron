@@ -94,7 +94,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] Winning ends in a debriefing, and no longer in the next sector
 - [x] A mission has two safe points on the way, announced as they are passed
 - [x] Flying again after losing starts from the last safe point, with full armor and the guns and the progress of that moment
-- [ ] Starting a mission from the beginning forgets its safe point
+- [x] Starting a mission from the beginning forgets its safe point
 - [ ] Choosing another mission shows its land behind the menu
 - [ ] The first mission of a flight already has land in sight
 
