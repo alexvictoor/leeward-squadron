@@ -70,3 +70,12 @@ test('starting a mission from the beginning forgets its safe point', () => {
   expect(game.run).toMatchObject({ point: 0, distance: 0 });
   expect(game.career.safe).toBeNull();
 });
+
+test('winning a mission forgets its safe point, so that the next one is up', () => {
+  const game = along(1 / 3);
+  play(game, 0.5);
+  game.run.distance = length;
+  play(game, 6);
+  expect(game.run.mode).toBe('won');
+  expect(game.career.safe).toBeNull();
+});

@@ -22,5 +22,6 @@ export function collectPay(game: Game) {
   run.result = { medal, cash: run.cash, pay: Math.round((pay * BONUS[medal]) / (before ? 3 : 1)) };
   if (!before || BONUS[medal] > BONUS[before]) career.medals[id] = medal;
   career.money += run.result.pay;
+  career.safe = null;
   bank(game);
 }
