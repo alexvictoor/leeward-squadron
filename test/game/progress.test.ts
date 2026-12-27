@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { BOSS_DISTANCE } from '../../src/game/goals';
 import { MISSIONS } from '../../src/game/missions';
+import { difficulty } from '../../src/game/scoring';
 import { begin } from '../../src/game/update';
 import { play, quietGame } from './helpers';
 
@@ -69,4 +70,20 @@ test('no new wave comes just before the boss', () => {
   play(game, 2.5);
   expect(game.run.boss).toBeNull();
   expect(game.things).toHaveLength(0);
+});
+
+test('each campaign, each mission in it, and each tour is harder than the one before', () => {
+  const at = (stage: number, tour = 0) => {
+    const game = quietGame();
+    game.career.tour = tour;
+    begin(game, stage);
+    return difficulty(game);
+  };
+  expect(at(0)).toBe(1);
+  expect(at(1)).toBeGreaterThan(at(0));
+  expect(at(4)).toBeGreaterThan(at(0));
+  /* A new campaign starts a little easier than the last one ended */
+  expect(at(4)).toBeLessThan(at(3));
+  expect(at(15)).toBeGreaterThan(at(11));
+  expect(at(0, 1)).toBeGreaterThan(at(0));
 });

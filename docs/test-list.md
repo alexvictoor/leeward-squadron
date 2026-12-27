@@ -55,7 +55,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] Aircraft point where they fly
 - [x] Bullets hit a ship on its hull, whichever way it lies
 - [x] Ships drift by, shoot, sink once, and sometimes leave a crate
-- [x] Aircraft get tougher in later sectors and tours, except the basic Zero
+- [x] Aircraft get tougher in later missions and tours, except the basic Zero
 - [x] A hit makes an enemy flash
 
 ## Flying
@@ -68,18 +68,17 @@ side by side, and are covered by the browser tests in `test/browser`.
 
 ## Game progress
 
-- [x] A new run starts with full armor and three bombs in the first sector
-- [x] Waves arrive one after another, and later ones join in as the sector goes on
+- [x] A new run starts with full armor and three bombs in the first mission
+- [x] Waves arrive one after another, and later ones join in as the mission goes on
 - [x] Each flight path starts and ends where it should
 - [x] Ships appear only where there is sea room
-- [x] The boss of the sector appears at the end of it
+- [x] The boss of a mission appears at the end of it
 - [x] No new wave comes just before the boss
 - [x] Bosses stay in front, sweep from side to side, shoot, and call for help
 - [x] The aircraft slows down for a ship boss, and bombs load faster
-- [x] Destroying the boss clears enemy fire and leads to the next sector
-- [x] After the last sector comes the first one again, harder
 - [x] Losing the last armor ends the run and keeps the best score
-- [x] Flying again after losing restarts the same sector with no score
+- [x] Each campaign, mission and tour is harder than the one before
+- [x] Flying again without a safe point starts the same mission over
 - [x] Pausing freezes everything
 - [x] The sky is empty once a run is over
 

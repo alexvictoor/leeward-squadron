@@ -1,6 +1,7 @@
 /* What hits do to enemies, and what destroying them is worth. */
 import { between } from '../math';
 import { countTowards, win } from './goals';
+import { placeOf } from './missions';
 import type { Game } from './state';
 import { addCrate, usefulItem } from './crates';
 import { type Enemy, goingDown, type Team } from './things';
@@ -52,5 +53,8 @@ function scoreTeam(game: Game, { x, y, z }: Enemy, team: Team) {
   if (team.drop) addCrate(game, team.drop, x, y, z);
 }
 
-/** 1 in the first sector, and more in each one after it. */
-export const difficulty = ({ run }: Game) => 1 + run.stage * 0.14 + run.loop * 0.4;
+/** 1 in the first mission, and more in every mission, campaign and tour after it. */
+export function difficulty({ run }: Game) {
+  const { campaign, place } = placeOf(run.stage);
+  return 1 + place * 0.14 + campaign * 0.28 + run.loop * 0.4;
+}
