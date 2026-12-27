@@ -19,6 +19,9 @@ const DUST: Record<Land, string> = {
   jungle: '#77694c',
   desert: '#c07a48',
   snow: '#eaf1f6',
+  coast: '#cfc6ae',
+  fields: '#8a7452',
+  town: '#9a8b78',
 };
 
 export class Explosions {

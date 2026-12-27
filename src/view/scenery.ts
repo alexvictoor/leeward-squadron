@@ -68,14 +68,21 @@ const ISLANDS: readonly [IslandKind, seed: number][] = [
   ['peaks', 2.9],
   ['dunes', 8.1],
   ['dunes', 4.4],
+  ['stacks', 3.7],
+  ['stacks', 8.6],
+  ['hills', 2.3],
+  ['hills', 6.1],
 ];
 
-const LANDS: readonly Land[] = ['tropic', 'jungle', 'desert', 'snow'];
+const LANDS: readonly Land[] = ['tropic', 'jungle', 'desert', 'snow', 'coast', 'fields', 'town'];
 const BEACHES: Record<Land, string> = {
   tropic: '#ffffff',
   jungle: '#d6cdb8',
   desert: '#ffcf9a',
   snow: '#8b929c',
+  coast: '#f4ead2',
+  fields: '#d9c9a6',
+  town: '#c9c0ae',
 };
 
 type Palm = [x: number, height: number, z: number, scale: number, turn: number];

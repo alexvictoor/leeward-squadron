@@ -38,7 +38,7 @@ function highestAhead(seed: number, stage: number, from: 'start' | 'safe point')
 }
 
 test('the way of a large ship or a train is free of mountains', () => {
-  expect(LARGE).toHaveLength(3);
+  expect(LARGE).toHaveLength(5);
   for (const stage of LARGE)
     for (let seed = 1; seed <= 12; seed++) expect(highestAhead(seed, stage, 'start')).toBeLessThan(0);
 });

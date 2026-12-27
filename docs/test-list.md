@@ -147,8 +147,8 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] The coast comes towards the player at the speed of the flight, on the side the mission asks for
 - [x] Sea stacks and hills are islands like the others, and stay off a road or a coast
 - [x] Buildings always stand in the same places, off the roads and out of the river
-- [ ] Whatever stands where the player can fly is lower than the lowest flying height
-- [ ] Every village has one church, and so has every quarter of a town
+- [x] Whatever stands where the player can fly is lower than the lowest flying height
+- [x] Every village has one church, and so has every quarter of a town
 - [ ] Vehicles drive on the roads
 - [ ] Europe is open from the start, and its campaigns open one after another
 - [ ] Campaigns get harder within each theatre

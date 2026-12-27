@@ -1,10 +1,18 @@
 import { expect, test } from 'vitest';
 import { CAMPAIGNS, MISSIONS } from '../../src/game/missions';
 
-test('there are four campaigns, each over its own land, and every mission has a goal, pay and fitting islands', () => {
-  expect(CAMPAIGNS.map((c) => c.missions[0].land)).toEqual(['tropic', 'jungle', 'desert', 'snow']);
-  expect(MISSIONS).toHaveLength(16);
-  expect(new Set(MISSIONS.map((m) => m.id)).size).toBe(16);
+test('there are seven campaigns, each over its own land, and every mission has a goal, pay and fitting islands', () => {
+  expect(CAMPAIGNS.map((c) => c.missions[0].land)).toEqual([
+    'tropic',
+    'jungle',
+    'desert',
+    'snow',
+    'coast',
+    'fields',
+    'town',
+  ]);
+  expect(MISSIONS).toHaveLength(28);
+  expect(new Set(MISSIONS.map((m) => m.id)).size).toBe(28);
   for (const campaign of CAMPAIGNS) {
     expect(campaign.missions).toHaveLength(4);
     /* The last mission of a campaign is a fight against a boss */
@@ -38,4 +46,13 @@ test('every desert mission has dunes and mountains', () => {
       name,
     ).toBe(true);
   }
+});
+
+test('Europe has one campaign along a coast and two over land', () => {
+  const europe = CAMPAIGNS.filter(({ theatre }) => theatre === 'Europe');
+  expect(europe.map(({ missions }) => missions.map(({ sea, coast }) => sea && !!coast))).toEqual([
+    [true, true, true, true],
+    [false, false, false, false],
+    [false, false, false, false],
+  ]);
 });

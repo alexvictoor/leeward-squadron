@@ -1,4 +1,5 @@
 /* The campaigns: what each mission asks for, the land it flies over, and its weather. */
+import type { Coast } from '../land/coast';
 import type { IslandKind } from '../land/island';
 import type { Wave } from './waves';
 
@@ -15,7 +16,10 @@ export type Goal =
   | { type: 'reach'; distance: number };
 
 /** What grows on the land, and what it is made of. */
-export type Land = 'tropic' | 'jungle' | 'desert' | 'snow';
+export type Land = 'tropic' | 'jungle' | 'desert' | 'snow' | 'coast' | 'fields' | 'town';
+
+/** Where a campaign takes place, which also decides whose aircraft are in the way. */
+export type Theatre = 'Pacific' | 'Europe';
 
 export interface Mission {
   /** Never changes, because saved games refer to it. */
@@ -31,6 +35,8 @@ export interface Mission {
   /** Kinds of island or mountain, and the least and greatest gap between two of them. */
   kinds: readonly IslandKind[];
   gap: readonly [number, number];
+  /** A shore that runs along the whole flight. */
+  coast?: Coast;
   /** Waves in the order in which they join in. */
   waves: readonly Wave[];
   /** Root note of the music. */
@@ -42,6 +48,9 @@ export interface Campaign {
   id: string;
   name: string;
   brief: string;
+  theatre: Theatre;
+  /** How hard it is to begin with: 0 for the first campaign, and about 1 more for each one after it. */
+  level: number;
   missions: readonly Mission[];
 }
 
@@ -75,6 +84,8 @@ export const CAMPAIGNS: readonly Campaign[] = [
     id: 'coral',
     name: 'Coral Sea',
     brief: 'Warm water, green islands and the first fleet.',
+    theatre: 'Pacific',
+    level: 0,
     missions: [
       {
         id: 'lagoon',
@@ -194,6 +205,8 @@ export const CAMPAIGNS: readonly Campaign[] = [
     id: 'jungle',
     name: 'Green Hell',
     brief: 'Over the mountains and rivers of New Guinea.',
+    theatre: 'Pacific',
+    level: 1,
     missions: [
       {
         id: 'delta',
@@ -317,6 +330,8 @@ export const CAMPAIGNS: readonly Campaign[] = [
     id: 'desert',
     name: 'Red Desert',
     brief: 'Heat, dust and red stone in the north-west of Australia.',
+    theatre: 'Pacific',
+    level: 2,
     missions: [
       {
         id: 'dryseason',
@@ -440,6 +455,8 @@ export const CAMPAIGNS: readonly Campaign[] = [
     id: 'snow',
     name: 'Aleutian Winter',
     brief: 'Ice, snow and long nights in the far north.',
+    theatre: 'Pacific',
+    level: 3,
     missions: [
       {
         id: 'icewater',
@@ -561,6 +578,381 @@ export const CAMPAIGNS: readonly Campaign[] = [
       },
     ],
   },
+  {
+    id: 'coast',
+    name: 'French Coast',
+    brief: 'Chalk cliffs and long beaches on the Channel.',
+    theatre: 'Europe',
+    level: 0.5,
+    missions: [
+      {
+        id: 'chalk',
+        name: 'Chalk Cliffs',
+        brief: 'Clear the air along the white cliffs',
+        goal: { type: 'down', count: 38 },
+        pay: 600,
+        sea: true,
+        land: 'coast',
+        kinds: ['stacks'],
+        gap: [120, 420],
+        coast: { shore: 74, cliffs: 1 },
+        waves: ['vee', 'tail', 'swoop', 'vee', 'target', 'turn', 'line', 'bomber'],
+        key: 45,
+        look: {
+          deep: '#1d4a5e',
+          shallow: '#5fa8a0',
+          skyTop: '#3f7fc0',
+          skyLow: '#cfe0ea',
+          sun: '#fff1d8',
+          sunPower: 2.8,
+          sunDirection: [-0.5, 0.5, -0.7],
+          cloud: 0.36,
+          cloudDensity: 1,
+          fog: 0.05,
+          haze: 0.95,
+          chop: 0.25,
+          rain: 0,
+        },
+      },
+      {
+        id: 'longbeach',
+        name: 'Long Beach',
+        brief: 'Sink the patrol boats off the beaches',
+        goal: { type: 'strike', count: 8 },
+        pay: 700,
+        sea: true,
+        land: 'coast',
+        kinds: ['stacks'],
+        gap: [900, 1800],
+        coast: { shore: -58, cliffs: 0.1 },
+        waves: ['swoop', 'target', 'vee', 'tail', 'turn', 'bomber', 'ace'],
+        key: 43,
+        look: {
+          deep: '#2a4f58',
+          shallow: '#7fae9f',
+          skyTop: '#7f9fb5',
+          skyLow: '#dde3e2',
+          sun: '#fff0d6',
+          sunPower: 2.2,
+          sunDirection: [0.5, 0.45, -0.75],
+          cloud: 0.5,
+          cloudDensity: 1,
+          fog: 0.12,
+          haze: 1.05,
+          chop: 0.4,
+          rain: 0,
+        },
+      },
+      {
+        id: 'gale',
+        name: 'Channel Gale',
+        brief: 'Follow the cliffs home through the storm',
+        goal: { type: 'reach', distance: 8600 },
+        pay: 800,
+        sea: true,
+        land: 'coast',
+        kinds: ['stacks'],
+        gap: [60, 300],
+        coast: { shore: 66, cliffs: 1 },
+        waves: ['pincer', 'line', 'turn', 'tail', 'bomber', 'target', 'ace'],
+        key: 40,
+        look: {
+          deep: '#17303a',
+          shallow: '#4f7f7a',
+          skyTop: '#46565f',
+          skyLow: '#919fa5',
+          sun: '#d5dfe6',
+          sunPower: 1.3,
+          sunDirection: [-0.3, 0.7, -0.6],
+          cloud: 0.68,
+          cloudDensity: 1.35,
+          fog: 0.3,
+          haze: 1.3,
+          chop: 1,
+          rain: 1,
+        },
+      },
+      {
+        id: 'breakout',
+        name: 'Breakout',
+        brief: 'A battleship is running for its home port',
+        goal: { type: 'boss', boss: 'battleship' },
+        pay: 1200,
+        sea: true,
+        land: 'coast',
+        kinds: ['stacks'],
+        gap: [200, 500],
+        coast: { shore: 122, cliffs: 0.9 },
+        waves: ['pincer', 'turn', 'target', 'ace', 'line', 'bomber', 'tail'],
+        key: 41,
+        look: {
+          deep: '#1b4468',
+          shallow: '#4f93a0',
+          skyTop: '#4c68ac',
+          skyLow: '#e8b190',
+          sun: '#ffb374',
+          sunPower: 3.2,
+          sunDirection: [-0.4, 0.17, -0.9],
+          cloud: 0.36,
+          cloudDensity: 1,
+          fog: 0.08,
+          haze: 0.95,
+          chop: 0.25,
+          rain: 0,
+        },
+      },
+    ],
+  },
+  {
+    id: 'normandy',
+    name: 'Normandy',
+    brief: 'Hedgerows, orchards and stone villages behind the beaches.',
+    theatre: 'Europe',
+    level: 1.5,
+    missions: [
+      {
+        id: 'hedgerows',
+        name: 'Hedgerows',
+        brief: 'Hold the air above the villages',
+        goal: { type: 'down', count: 46 },
+        pay: 900,
+        sea: false,
+        land: 'fields',
+        kinds: ['hills'],
+        gap: [60, 260],
+        waves: ['vee', 'turn', 'swoop', 'target', 'line', 'bomber', 'ace'],
+        key: 45,
+        look: {
+          deep: '#1d4a5e',
+          shallow: '#5fa8a0',
+          skyTop: '#3f7fc0',
+          skyLow: '#cfe0ea',
+          sun: '#fff1d8',
+          sunPower: 2.8,
+          sunDirection: [-0.5, 0.48, -0.72],
+          cloud: 0.38,
+          cloudDensity: 1,
+          fog: 0.05,
+          haze: 0.85,
+          chop: 0.25,
+          rain: 0,
+          ridge: 0.2,
+        },
+      },
+      {
+        id: 'highroad',
+        name: 'The High Road',
+        brief: 'Stop the tanks on the road to the coast',
+        goal: { type: 'strike', count: 21 },
+        pay: 1000,
+        sea: false,
+        land: 'fields',
+        kinds: ['hills'],
+        gap: [100, 360],
+        waves: ['swoop', 'target', 'tail', 'turn', 'vee', 'bomber', 'ace'],
+        key: 43,
+        look: {
+          deep: '#1d4a5e',
+          shallow: '#5fa8a0',
+          skyTop: '#3a78bd',
+          skyLow: '#d9e4e4',
+          sun: '#fff1d8',
+          sunPower: 3,
+          sunDirection: [0.55, 0.42, -0.72],
+          cloud: 0.42,
+          cloudDensity: 1,
+          fog: 0.05,
+          haze: 0.85,
+          chop: 0.25,
+          rain: 0,
+          ridge: 0.2,
+        },
+      },
+      {
+        id: 'morningmist',
+        name: 'Morning Mist',
+        brief: 'Carry the maps over the misty valleys',
+        goal: { type: 'reach', distance: 9200 },
+        pay: 1100,
+        sea: false,
+        land: 'fields',
+        kinds: ['hills'],
+        gap: [0, 120],
+        waves: ['tail', 'pincer', 'turn', 'line', 'target', 'ace', 'bomber'],
+        key: 40,
+        look: {
+          deep: '#1d4a5e',
+          shallow: '#5fa8a0',
+          skyTop: '#7d9cc0',
+          skyLow: '#efd9bd',
+          sun: '#ffdba6',
+          sunPower: 2.3,
+          sunDirection: [0.4, 0.24, -0.88],
+          cloud: 0.3,
+          cloudDensity: 1,
+          fog: 0.75,
+          haze: 1.1,
+          chop: 0.25,
+          rain: 0,
+          ridge: 0.25,
+        },
+      },
+      {
+        id: 'nightexpress',
+        name: 'Evening Express',
+        brief: 'Stop the armored train before nightfall',
+        goal: { type: 'boss', boss: 'train' },
+        pay: 1600,
+        sea: false,
+        land: 'fields',
+        kinds: ['hills'],
+        gap: [120, 420],
+        waves: ['pincer', 'turn', 'target', 'ace', 'line', 'bomber', 'target'],
+        key: 41,
+        look: {
+          deep: '#1d4a5e',
+          shallow: '#5fa8a0',
+          skyTop: '#4d5fa6',
+          skyLow: '#f0ae80',
+          sun: '#ffa666',
+          sunPower: 3.2,
+          sunDirection: [-0.4, 0.18, -0.9],
+          cloud: 0.34,
+          cloudDensity: 1,
+          fog: 0.12,
+          haze: 0.95,
+          chop: 0.25,
+          rain: 0,
+          ridge: 0.22,
+        },
+      },
+    ],
+  },
+  {
+    id: 'germany',
+    name: 'Over Germany',
+    brief: 'Red roofs, tall spires and the last squadrons.',
+    theatre: 'Europe',
+    level: 2.5,
+    missions: [
+      {
+        id: 'redroofs',
+        name: 'Red Roofs',
+        brief: 'Clear a way for the bombers',
+        goal: { type: 'down', count: 56 },
+        pay: 1300,
+        sea: false,
+        land: 'town',
+        kinds: ['hills'],
+        gap: [300, 900],
+        waves: ['vee', 'pincer', 'turn', 'line', 'ace', 'target', 'bomber'],
+        key: 45,
+        look: {
+          deep: '#1d4a5e',
+          shallow: '#5fa8a0',
+          skyTop: '#4482c2',
+          skyLow: '#d3e0e8',
+          sun: '#fff1d8',
+          sunPower: 2.8,
+          sunDirection: [-0.55, 0.46, -0.7],
+          cloud: 0.36,
+          cloudDensity: 1,
+          fog: 0.05,
+          haze: 0.95,
+          chop: 0.25,
+          rain: 0,
+          ridge: 0.35,
+        },
+      },
+      {
+        id: 'riverside',
+        name: 'Riverside',
+        brief: 'Stop the columns in the river towns',
+        goal: { type: 'strike', count: 27 },
+        pay: 1400,
+        sea: false,
+        land: 'town',
+        kinds: ['hills'],
+        gap: [300, 900],
+        waves: ['target', 'turn', 'ace', 'pincer', 'line', 'bomber', 'tail'],
+        key: 43,
+        look: {
+          deep: '#1d4a5e',
+          shallow: '#5fa8a0',
+          skyTop: '#5d86ac',
+          skyLow: '#dde2df',
+          sun: '#ffeccc',
+          sunPower: 2.5,
+          sunDirection: [0.5, 0.36, -0.78],
+          cloud: 0.5,
+          cloudDensity: 1,
+          fog: 0.15,
+          haze: 0.95,
+          chop: 0.25,
+          rain: 0,
+          ridge: 0.35,
+        },
+      },
+      {
+        id: 'smoke',
+        name: 'Rain on the Spires',
+        brief: 'Cross the front in the worst of the weather',
+        goal: { type: 'reach', distance: 10200 },
+        pay: 1500,
+        sea: false,
+        land: 'town',
+        kinds: ['hills'],
+        gap: [200, 700],
+        waves: ['tail', 'pincer', 'ace', 'turn', 'line', 'target', 'bomber'],
+        key: 40,
+        look: {
+          deep: '#1d4a5e',
+          shallow: '#5fa8a0',
+          skyTop: '#5a6871',
+          skyLow: '#a3adb1',
+          sun: '#dbe3e6',
+          sunPower: 1.5,
+          sunDirection: [-0.3, 0.65, -0.7],
+          cloud: 0.66,
+          cloudDensity: 1.25,
+          fog: 0.3,
+          haze: 1.25,
+          chop: 0.25,
+          rain: 1,
+          ridge: 0.3,
+        },
+      },
+      {
+        id: 'lastraid',
+        name: 'The Last Raider',
+        brief: 'Bring down the last long-range bomber',
+        goal: { type: 'boss', boss: 'heavy' },
+        pay: 2600,
+        sea: false,
+        land: 'town',
+        kinds: ['hills'],
+        gap: [300, 900],
+        waves: ['pincer', 'ace', 'target', 'turn', 'line', 'bomber', 'ace'],
+        key: 41,
+        look: {
+          deep: '#1d4a5e',
+          shallow: '#5fa8a0',
+          skyTop: '#40508f',
+          skyLow: '#eaa07c',
+          sun: '#ff9f62',
+          sunPower: 3.2,
+          sunDirection: [0.38, 0.17, -0.91],
+          cloud: 0.36,
+          cloudDensity: 1,
+          fog: 0.12,
+          haze: 0.95,
+          chop: 0.25,
+          rain: 0,
+          ridge: 0.35,
+        },
+      },
+    ],
+  },
 ];
 
 /** Every mission, in the order in which they are flown. */
@@ -568,6 +960,8 @@ export const MISSIONS: readonly Mission[] = CAMPAIGNS.flatMap((campaign) => camp
 
 /** The mission being flown, or shown behind the menu. */
 export const missionOf = (run: { stage: number }): Mission => MISSIONS[run.stage];
+
+export const campaignOf = (run: { stage: number }): Campaign => CAMPAIGNS[placeOf(run.stage).campaign];
 
 /** Campaign of a mission, from 0, and its place in that campaign. */
 export const placeOf = (stage: number) => ({ campaign: Math.floor(stage / 4), place: stage % 4 });
