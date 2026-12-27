@@ -168,7 +168,7 @@ void main(){
  cr=n3;
 #endif
  float r0=nz(s*.11),rx=nz(s*.11+vec2(.006,0.)),rz=nz(s*.11+vec2(0.,.006));
- N=normalize(N+vec3(r0-rx,0.,r0-rz)*3.4*(1.-tree)*mix(1.,(DESERT||SNOW)?.45:EUROPE?.3:.8,smoothstep(.2,.0,slope)));
+ N=normalize(N+vec3(r0-rx,0.,r0-rz)*(EUROPE?1.5:3.4)*(1.-tree)*mix(1.,(DESERT||SNOW)?.45:EUROPE?.3:.8,smoothstep(.2,.0,slope)));
  vec3 rock=mix(vec3(.16,.13,.115),vec3(.36,.3,.25),smoothstep(.3,.7,rockN));rock=mix(rock,vec3(.075,.068,.07),uAsh*.75);
  float strata=smoothstep(.35,.65,texture2D(uNoise,vec2(h*.06,s.x*.004)).b);
  float wet=smoothstep(.9,.15,h+(n2-.5)*.5);
@@ -225,8 +225,12 @@ void main(){
  if(shine>0.){vec3 V=normalize(cameraPosition-vW),r=reflect(-V,normalize(N+vec3(n3-.5,0.,n2-.5)*.06));r.y=abs(r.y);lit=mix(lit,sky(r)*.85,shine*(.12+.75*pow(1.-max(V.y,0.),4.)));lit+=uSun*sh*shine*pow(max(dot(r,uSunDir),0.),180.)*.8;}
  if(h<0.&&uDry<.5)lit=mix(uShal*.5,lit,exp(h*.7));
 #if FLOOR
- lit=mix(lit,sky(normalize(vec3(vW.x-cameraPosition.x,0.,vW.z-cameraPosition.z))),smoothstep(900.,2200.,dist));
+ float gone=smoothstep(900.,2200.,dist);
+#else
+ /* Haze is drawn at a lower resolution, which would leave a dark line along the edge of far cliffs */
+ float gone=smoothstep(800.,1150.,dist)*step(.5,abs(uCoast.x));
 #endif
+ lit=mix(lit,sky(normalize(vec3(vW.x-cameraPosition.x,0.,vW.z-cameraPosition.z))),gone);
  gl_FragColor=vec4(lit,1.);}`;
 
 /* Clouds and fog are marched through at reduced resolution, stopping at whatever the depth buffer says is in the way */
