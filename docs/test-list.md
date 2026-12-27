@@ -89,7 +89,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] A mission that asks for a number of aircraft is won once that many are shot down
 - [x] A mission that asks for ground or sea targets keeps sending them, and is won once enough are destroyed
 - [x] A mission that asks for a place to be reached is won there
-- [ ] A mission with a boss is won by destroying it
+- [x] A mission with a boss is won by destroying it
 - [ ] Nothing can hurt the player once the mission is won
 - [ ] Winning ends in a debriefing, and no longer in the next sector
 - [ ] A mission has two safe points on the way, announced as they are passed

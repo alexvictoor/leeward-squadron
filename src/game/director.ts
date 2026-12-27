@@ -2,7 +2,7 @@
 import { startBoss } from './bosses';
 import { usefulItem } from './crates';
 import { difficulty } from './scoring';
-import { BOSS_DISTANCE } from './goals';
+import { BOSS_DISTANCE, win } from './goals';
 import { missionOf } from './missions';
 import type { Game } from './state';
 import { launchWave } from './waves';
@@ -22,7 +22,7 @@ export function direct(game: Game, dt: number) {
     if (left < 1000 && goal.boss !== 'flyingboat' && goal.boss !== 'heavy') game.islands.keepClear(200);
     if (left <= 0) startBoss(game, goal.boss);
   }
-  if (goal.type === 'reach' && run.distance >= goal.distance) run.won = true;
+  if (goal.type === 'reach' && run.distance >= goal.distance) win(game);
   if (run.wave > 0 || left < 260) return;
   const known = Math.floor(run.distance / STRETCH) + 1;
   /* Targets come at least every other time to whoever is sent for them */

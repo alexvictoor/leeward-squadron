@@ -1,6 +1,6 @@
 /* What hits do to enemies, and what destroying them is worth. */
 import { between } from '../math';
-import { countTowards } from './goals';
+import { countTowards, win } from './goals';
 import type { Game } from './state';
 import { addCrate, usefulItem } from './crates';
 import { type Enemy, goingDown, type Team } from './things';
@@ -22,7 +22,7 @@ function destroy(game: Game, enemy: Enemy) {
   run.score += enemy.score * multiplier(game);
   const { x, y, z } = enemy;
   countTowards(game, enemy);
-  if (enemy.boss) winSector(game);
+  if (enemy.boss) win(game);
   if (enemy.kind === 'ship') {
     enemy.sinking = 0;
     events.push({ type: 'destroyed', x, y, z, ship: true, size: enemy.boss ? 'boss' : 'large' });
@@ -53,15 +53,3 @@ function scoreTeam(game: Game, { x, y, z }: Enemy, team: Team) {
 
 /** 1 in the first sector, and more in each one after it. */
 export const difficulty = ({ run }: Game) => 1 + run.stage * 0.14 + run.loop * 0.4;
-
-function winSector({ run, rounds, events }: Game) {
-  run.boss = null;
-  run.leaving = 5.5;
-  rounds.length = 0;
-  events.push({
-    type: 'notice',
-    title: 'Sector clear',
-    detail: 'Climbing out to the next one',
-    seconds: 3.5,
-  });
-}

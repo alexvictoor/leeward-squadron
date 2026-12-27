@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { addAircraft } from '../../src/game/aircraft';
+import { BOSS_DISTANCE } from '../../src/game/goals';
 import { MISSIONS, type Goal } from '../../src/game/missions';
 import { damage } from '../../src/game/scoring';
 import type { Game } from '../../src/game/state';
@@ -56,4 +57,16 @@ test('a mission that asks for a place to be reached is won there', () => {
   expect(game.run.won).toBe(false);
   play(game, 0.5);
   expect(game.run.won).toBe(true);
+});
+
+test('a mission with a boss is won by destroying it, which clears enemy fire', () => {
+  const { game } = fly('boss');
+  game.run.distance = BOSS_DISTANCE;
+  play(game, 1);
+  game.rounds.push({ x: 0, y: 0, z: -400, vx: 0, vy: 0, vz: 1, size: 2 });
+  shootDown(game);
+  expect(game.run.won).toBe(false);
+  damage(game, game.run.boss!, 99999);
+  expect(game.run).toMatchObject({ won: true, boss: null });
+  expect(game.rounds).toHaveLength(0);
 });

@@ -13,5 +13,17 @@ export function countTowards(game: Game, enemy: Enemy) {
   const wanted = { down: 'aircraft', strike: 'ship', boss: null, reach: null }[goal.type];
   if (enemy.kind !== wanted || !('count' in goal)) return;
   run.done++;
-  if (run.done >= goal.count) run.won = true;
+  if (run.done >= goal.count) win(game);
+}
+
+const SECONDS_TO_LEAVE = 4.5;
+
+/** The goal has been reached: the enemy gives up, and the aircraft climbs out. */
+export function win({ run, rounds, events }: Game) {
+  if (run.won) return;
+  run.won = true;
+  run.boss = null;
+  run.leaving = SECONDS_TO_LEAVE;
+  rounds.length = 0;
+  events.push({ type: 'notice', title: 'Mission complete', detail: 'Climbing out for home', seconds: 3.5 });
 }
