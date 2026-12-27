@@ -106,7 +106,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] Flying a mission again pays a third, and keeps the better medal
 - [x] An upgrade costs money, gets dearer with each level, and stops at the last one
 - [x] Nothing can be bought without enough money
-- [ ] Each upgrade changes the aircraft: steering, armor, guns, bombs, rolls and wingmen
+- [x] Each upgrade changes the aircraft: steering, armor, guns, bombs, rolls and wingmen
 
 ## The way through the campaigns
 

@@ -76,3 +76,9 @@ test('a stunt upgrade refills the bar for rolls faster', () => {
   expect(after(0)).toBeCloseTo(18);
   expect(after(3)).toBeGreaterThan(35);
 });
+
+test('hired wingmen are there from take-off', () => {
+  const flying = (level: number) => withUpgrade('wingmen', level).wingmen.filter((w) => w.on).length;
+  expect(flying(0)).toBe(0);
+  expect(flying(1)).toBe(2);
+});

@@ -16,7 +16,7 @@ import { passSafePoints } from './safe';
 import { stepShell } from './shells';
 import { stepShip } from './ships';
 import { isEnemy, type Thing } from './things';
-import { moveWingmen } from './wingmen';
+import { callWingmen, moveWingmen } from './wingmen';
 
 const CRUISE_SPEED = 82;
 const BOSS_SPEED = 34;
@@ -54,6 +54,7 @@ function takeOff(game: Game, stage: number) {
   });
   clearSky(game);
   for (const w of game.wingmen) w.on = false;
+  if (game.career.upgrades.wingmen) callWingmen(game);
   Object.assign(game.plane, { vx: 0, vy: 0, fall: undefined });
   enter(game, stage);
 }
