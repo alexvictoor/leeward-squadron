@@ -65,3 +65,14 @@ test('bigger bomb racks carry more, and load faster', () => {
   play(game, 2);
   expect(game.run.bombs).toBe(8);
 });
+
+test('a stunt upgrade refills the bar for rolls faster', () => {
+  const after = (level: number) => {
+    const game = withUpgrade('roll', level);
+    game.run.stunt = 0;
+    play(game, 2);
+    return game.run.stunt;
+  };
+  expect(after(0)).toBeCloseTo(18);
+  expect(after(3)).toBeGreaterThan(35);
+});

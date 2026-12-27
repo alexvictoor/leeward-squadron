@@ -90,7 +90,7 @@ export function roll({ run, plane, events }: Game) {
   events.push({ type: 'rolled' });
 }
 
-export function restoreRoll({ run }: Game, dt: number) {
+export function restoreRoll({ run, career }: Game, dt: number) {
   run.roll = Math.max(0, run.roll - dt / ROLL_SECONDS);
-  run.stunt = Math.min(100, run.stunt + 9 * dt);
+  run.stunt = Math.min(100, run.stunt + fitting(career).stunt * dt);
 }

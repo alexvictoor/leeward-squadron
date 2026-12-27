@@ -133,6 +133,8 @@ export function fitting({ upgrades }: Career) {
     bombs: 3 + upgrades.bombs,
     /** Seconds to load a bomb. */
     loading: 4.5 / (1 + 0.22 * upgrades.bombs),
+    /** How fast the bar for rolls fills up, out of 100 a second. */
+    stunt: 9 * (1 + 0.35 * upgrades.roll),
     /** Damage of one bullet. */
     bullet: 1 + 0.3 * upgrades.guns,
   };
