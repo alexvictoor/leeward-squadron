@@ -1,13 +1,14 @@
 /* The player's bombs. */
 import { lerp } from '../math';
+import { fitting } from './career';
 import { damage } from './scoring';
 import { hullDistance, nearestOnDeck } from './ships';
 import { type Game, SEA, surface } from './state';
 import { alive, type Bomb, type Ship } from './things';
 
 export const SECONDS_TO_FALL = 1.15;
-const FULL_STOCK = 3;
-const SECONDS_TO_LOAD = 4.5;
+/* Bombs load faster while attacking a large ship */
+const BOSS_HURRY = 2.4;
 
 const DAMAGE = 46;
 const BLAST = 9;
@@ -45,10 +46,11 @@ export function dropBomb(game: Game) {
   events.push({ type: 'dropped' });
 }
 
-export function loadBombs({ run }: Game, dt: number) {
+export function loadBombs({ run, career }: Game, dt: number) {
+  const { bombs, loading } = fitting(career);
   run.bombWait -= dt;
-  if (run.bombs >= FULL_STOCK) return;
-  run.loading += dt / (run.boss?.kind === 'ship' ? 1.9 : SECONDS_TO_LOAD);
+  if (run.bombs >= bombs) return;
+  run.loading += (dt * (run.boss?.kind === 'ship' ? BOSS_HURRY : 1)) / loading;
   if (run.loading < 1) return;
   run.loading = 0;
   run.bombs++;

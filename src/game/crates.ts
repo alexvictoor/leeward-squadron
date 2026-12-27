@@ -43,8 +43,8 @@ const EFFECTS: Record<Item, (game: Game) => [title: string, detail?: string]> = 
     run.armor = Math.min(fitting(career).armor, run.armor + 2);
     return ['Repaired'];
   },
-  bomb({ run }) {
-    run.bombs = Math.min(5, run.bombs + 3);
+  bomb({ run, career }) {
+    run.bombs = Math.min(fitting(career).bombs + 2, run.bombs + 3);
     return ['Bombs loaded'];
   },
   wing(game) {

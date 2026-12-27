@@ -44,7 +44,7 @@ function takeOff(game: Game, stage: number) {
     leaving: 0,
     armor: fitting(game.career).armor,
     power: 1,
-    bombs: 3,
+    bombs: fitting(game.career).bombs,
     bombWait: 0,
     loading: 0,
     stunt: 100,

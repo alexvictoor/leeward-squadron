@@ -47,3 +47,21 @@ test('a better engine steers faster', () => {
   expect(x3 / x).toBeCloseTo(1.3);
   expect(y3 / y).toBeCloseTo(1.3);
 });
+
+test('bigger bomb racks carry more, and load faster', () => {
+  const game = withUpgrade('bombs', 3);
+  expect(game.run.bombs).toBe(6);
+  const secondsFor = (level: number) => {
+    const { run } = withUpgrade('bombs', level),
+      g = withUpgrade('bombs', level);
+    g.run.bombs = run.bombs - 1;
+    let frames = 0;
+    while (g.run.bombs < run.bombs && frames++ < 999) play(g, 1 / 60);
+    return frames / 60;
+  };
+  expect(secondsFor(0)).toBeCloseTo(4.5, 1);
+  expect(secondsFor(3)).toBeLessThan(2.8);
+  addCrate(game, 'bomb', game.plane.x, game.plane.y, -90);
+  play(game, 2);
+  expect(game.run.bombs).toBe(8);
+});

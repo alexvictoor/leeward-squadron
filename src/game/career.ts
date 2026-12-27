@@ -130,6 +130,9 @@ export function fitting({ upgrades }: Career) {
     armor: 5 + upgrades.armor,
     /** Speed to the sides, up and down, compared with a standard engine. */
     agility: 1 + 0.1 * upgrades.engine,
+    bombs: 3 + upgrades.bombs,
+    /** Seconds to load a bomb. */
+    loading: 4.5 / (1 + 0.22 * upgrades.bombs),
     /** Damage of one bullet. */
     bullet: 1 + 0.3 * upgrades.guns,
   };
