@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import type { Land } from '../game/missions';
 import { SEA } from '../game/state';
 import type { Archipelago } from '../land/archipelago';
+import { BLOCK, isTown, LANES, riverSide, ROW, squareIn, VILLAGE } from '../land/settlement';
 import { between, TAU } from '../math';
 import { Kit } from './models';
 
@@ -39,6 +40,35 @@ function jungleTree() {
   kit.add(clump(2.3, 0.8), leaf, at(2.4, 2.9, 0.9));
   kit.add(clump(2.2, 0.8), leaf, at(-2.1, 2.7, -1.2));
   kit.add(clump(1.9, 0.8), leaf, at(0.3, 2.3, 2.3));
+  return kit.done();
+}
+/** A stretch of hedge with a tree in it. */
+function hedge() {
+  const kit = new Kit(),
+    leaf = shaded('#22401a', '#6d8a3c', 6);
+  for (const [z, size] of [
+    [-4, 1.5],
+    [-1.4, 1.8],
+    [1.6, 1.6],
+    [4.2, 1.4],
+  ])
+    kit.add(clump(size, 0.9), leaf, at(0, 0.8, z));
+  kit.tube(0.16, 0.26, 2.6, 0, 1.6, 0.4, '#4d4030', 'y', 5);
+  kit.add(clump(2.1, 1), leaf, at(0, 4.4, 0.4));
+  return kit.done();
+}
+/** The slim trees along French roads. */
+function poplar() {
+  const kit = new Kit();
+  kit.tube(0.15, 0.22, 2, 0, 1, 0, '#5a4c3a', 'y', 5);
+  kit.add(clump(1.15, 3.3), shaded('#26451c', '#7a9a48', 10), at(0, 5, 0));
+  return kit.done();
+}
+function gardenTree() {
+  const kit = new Kit(),
+    leaf = shaded('#24431b', '#6f8f3e', 6);
+  kit.tube(0.14, 0.22, 2.4, 0, 1.2, 0, '#4d4030', 'y', 5);
+  kit.add(clump(1.7, 1.05), leaf, at(0, 3.7, 0));
   return kit.done();
 }
 /** Low thorn bushes. */
@@ -100,9 +130,18 @@ export class Forest {
     jungle: jungleTree(),
     desert: bush(),
     snow: fir(),
+    fields: hedge(),
+    coast: hedge(),
+    town: gardenTree(),
   };
   private readonly trees: THREE.InstancedMesh;
+  /** What stands in every third place: rocks in the desert, poplars along the road in the fields. */
+  private readonly others: Partial<Record<Land, THREE.BufferGeometry>> = {
+    desert: rocks(),
+    fields: poplar(),
+  };
   private readonly rocks: THREE.InstancedMesh;
+  private land: Land | null = null;
   private wet = false;
   private readonly places: { x: number; z: number }[];
 
@@ -111,15 +150,14 @@ export class Forest {
     private readonly islands: Archipelago,
     phone: boolean,
   ) {
-    const count = phone ? 170 : 460;
+    const count = phone ? 260 : 700;
     this.trees = new THREE.InstancedMesh(
       this.shapes.jungle,
       new THREE.MeshLambertMaterial({ vertexColors: true }),
       count,
     );
     this.trees.frustumCulled = this.trees.visible = false;
-    /* In the desert, every third place has rocks instead of a bush */
-    this.rocks = new THREE.InstancedMesh(rocks(), this.trees.material, count);
+    this.rocks = new THREE.InstancedMesh(this.others.desert, this.trees.material, count);
     this.rocks.frustumCulled = this.rocks.visible = false;
     this.places = Array.from({ length: count }, () => ({ x: 0, z: 0 }));
     scene.add(this.trees, this.rocks);
@@ -129,7 +167,10 @@ export class Forest {
   plant(land: Land | null, distance: number) {
     const shape = land && this.shapes[land];
     this.trees.visible = !!shape;
-    this.rocks.visible = land === 'desert';
+    const other = land && this.others[land];
+    this.rocks.visible = !!other;
+    if (other) this.rocks.geometry = other;
+    this.land = land;
     this.wet = land === 'jungle';
     if (!shape) return;
     this.trees.geometry = shape;
@@ -150,16 +191,58 @@ export class Forest {
     this.trees.instanceMatrix.needsUpdate = this.rocks.instanceMatrix.needsUpdate = true;
   }
 
+  /** A place beside a road, in a hedge or in a garden, or none if it would be in the way. `y` runs along the flight. */
+  private spot(i: number, y: number): { x: number; y: number; turn: number; size: number } | null {
+    const { land, islands } = this,
+      { sin, abs, floor, round } = Math,
+      row = floor(y / ROW),
+      village = land === 'fields' && [3, 4].includes(((row % VILLAGE) + VILLAGE) % VILLAGE);
+    const built = land === 'town' && isTown(row);
+    if (land === 'fields' && i % 3 === 0)
+      return village ? null : { x: i % 2 ? 7.6 : -7.6, y: round(y / 13) * 13, turn: 0, size: 1 };
+    if (built) {
+      if (i % 5 === 0) {
+        const bank = -142 - 20 * sin(y * 0.0043) - 7 * sin(y * 0.0131);
+        return { x: bank + (i % 2 ? 19.5 : -19.5), y: round(y / 12) * 12, turn: 0, size: 1 };
+      }
+      const block = floor(between(Math.random, -8, 8));
+      return block === squareIn(row) ? null : { x: (block + 0.5) * BLOCK, y, turn: i, size: 0.8 };
+    }
+    const place = { x: between(Math.random, -WIDE, WIDE) * 0.8, y, turn: 0, size: 1 };
+    if (islands.coast) {
+      const { shore } = islands.coast;
+      place.x = Math.sign(shore) * (abs(shore) + between(Math.random, 55, 330));
+    }
+    /* The borders of the fields that the ground shader paints */
+    if (i % 5 < 3) {
+      place.x = round((place.x + 9 * sin(y * 0.013)) / 58 - 0.5) * 58 + 29 - 9 * sin(y * 0.013);
+    } else {
+      place.y = round((y + 11 * sin(place.x * 0.017)) / 76) * 76 - 11 * sin(place.x * 0.017);
+      place.turn = Math.PI / 2;
+    }
+    const road = islands.coast ? abs(place.x) - abs(islands.coast.shore) - 95 : place.x;
+    const lanes = land === 'town' ? LANES.town : LANES.fields;
+    if (lanes.some((lane) => abs(road - lane) < 9) || (village && abs(place.x) < 70)) return null;
+    if (land === 'town' && riverSide(place.x, place.y) < 5) return null;
+    return place;
+  }
+
   private put(place: { x: number; z: number }, i: number, z: number, distance: number) {
-    const { islands } = this,
-      x = between(Math.random, -WIDE, WIDE);
+    const { islands, land } = this,
+      european = land === 'fields' || land === 'coast' || land === 'town';
+    const spot = european ? this.spot(i, z - distance) : null,
+      x = spot ? spot.x : between(Math.random, -WIDE, WIDE);
+    if (spot) z = spot.y + distance;
     Object.assign(place, { x, z });
     const height = Math.max(islands.groundAt(x, z), 0);
     const steep = Math.abs(Math.max(islands.groundAt(x + 4, z), 0) - height) > 3.2 || height > 45;
-    const matrix = new THREE.Matrix4().makeRotationY(between(Math.random, 0, TAU));
+    const matrix = new THREE.Matrix4().makeRotationY(spot ? spot.turn : between(Math.random, 0, TAU));
     /* On cliffs there is no hold */
-    const none = steep || (this.wet && height === 0 && water(x, z - distance) < 6);
-    const size = none ? 0 : between(Math.random, 0.7, 1.35),
+    const none =
+      (european && (!spot || (land === 'coast' && height < 5))) ||
+      steep ||
+      (this.wet && height === 0 && water(x, z - distance) < 6);
+    const size = none ? 0 : between(Math.random, 0.7, 1.35) * (spot?.size ?? 1),
       isRock = this.rocks.visible && i % 3 === 0;
     const sized = (scale: number) =>
       matrix
@@ -168,6 +251,6 @@ export class Forest {
         .setPosition(x, SEA + height - 0.2, z);
     this.trees.setMatrixAt(i, sized(isRock ? 0 : size));
     /* A few of the rocks are large */
-    this.rocks.setMatrixAt(i, sized(isRock ? size * (i % 5 ? 0.8 : 2.2) : 0));
+    this.rocks.setMatrixAt(i, sized(!isRock ? 0 : european ? size : size * (i % 5 ? 0.8 : 2.2)));
   }
 }

@@ -127,7 +127,7 @@ export class Menu {
         return {
           title: 'Leeward Squadron',
           text: isNew(this.game)
-            ? 'The Pacific, 1943. Take a Navy fighter through four campaigns, over open sea, jungle, desert and snow.'
+            ? 'The Second World War, 1943 to 1945. Take a Navy fighter through four campaigns in the Pacific and three in Europe.'
             : `${safe ? `Safe point ${safe.point} of 2 in ` : 'Next mission: '}${mission.name}. ${task(mission)}.`,
           go: allWon(career) ? 'tour' : 'fly',
           label: allWon(career)
@@ -176,15 +176,17 @@ export class Menu {
       { safe, medals } = career,
       mission = missionOf(run),
       { campaign } = placeOf(run.stage);
-    const tabs = make('div', 'tabs'),
-      list = make('div', 'missions');
+    const list = make('div', 'missions'),
+      theatres: HTMLElement[] = [];
     CAMPAIGNS.forEach((one, i) => {
+      if (one.theatre !== CAMPAIGNS[i - 1]?.theatre)
+        theatres.push(make('h2', '', one.theatre), make('div', 'tabs'));
       const first = MISSIONS.indexOf(one.missions[0]),
         won = one.missions.filter(({ id }) => id in medals).length;
       const tab = this.choice(one.name, isOpen(career, first) ? `${won} of 4 won` : 'Locked', i === campaign);
       const target = one.missions.findIndex(({ id }) => !(id in medals));
       tab.addEventListener('click', () => this.actions.choose(first + Math.max(target, 0)));
-      tabs.append(tab);
+      theatres.at(-1)!.append(tab);
     });
     CAMPAIGNS[campaign].missions.forEach((one) => {
       const stage = MISSIONS.indexOf(one),
@@ -218,7 +220,7 @@ export class Menu {
       label: saved ? 'Fly on from safe point' : 'Take off',
       closed: !open,
       over: saved ? 'Start over' : undefined,
-      content: [tabs, list],
+      content: [...theatres, list],
     };
   }
 

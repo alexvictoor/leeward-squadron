@@ -19,7 +19,9 @@ export function coastHeight({ shore, cliffs }: Coast, x: number, y: number): num
   const beach = 27 + 8 * sin(y * 0.0061 + 2);
   const sand = Math.min(inland / beach, 1) * 2.4;
   /* Buttresses and gullies */
-  const back = inland - beach + 2.6 * sin(y * 0.113) + 1.7 * sin(y * 0.271 + 2) + 1.1 * sin(y * 0.613);
+  const bend = y + 19 * sin(y * 0.037) + 7 * sin(y * 0.091 + 1);
+  const rough = 3.2 * sin(bend * 0.061) + 1.5 * sin(bend * 0.149 + 2) * (1 + sin(y * 0.023));
+  const back = inland - beach + rough + 0.7 * sin(bend * 0.47) * sin(y * 0.083);
   const top = 5 + cliffs * clamp(27 + 20 * sin(y * 0.0037 + 0.7) + 8 * sin(y * 0.0102), 0, 50);
   const rolling = (3 + 3 * sin(y * 0.013) * sin(inland * 0.021) + inland * 0.012) * smooth(20, 90, back);
   return sand + smooth(0, 9 + 12 * (1 - cliffs), back) * top + rolling;

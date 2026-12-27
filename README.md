@@ -1,6 +1,6 @@
 # Leeward Squadron
 
-A 3D Pacific air combat game for the browser, seen from behind your aircraft and set in 1943. Fly a US Navy fighter through four campaigns of four missions each, against Japanese fighters, bombers, warships and vehicles.
+A 3D air combat game for the browser, seen from behind your aircraft and set in the Second World War. Fly a US Navy fighter through seven campaigns of four missions each: four in the Pacific against Japanese forces, and three in Europe against German ones.
 
 **Play:** https://alexvictoor.github.io/leeward-squadron/
 
@@ -14,8 +14,11 @@ It works on computers and phones, and can be installed to play offline.
 | Green Hell | Jungle, rivers, lakes and limestone towers in New Guinea | A heavy bomber |
 | Red Desert | Dunes, rocks, table mountains and dust in north-west Australia | An armored train |
 | Aleutian Winter | Ice floes, snowfields and northern lights | A battleship |
+| French Coast | Chalk cliffs, sea stacks and long beaches on the Channel | A battleship |
+| Normandy | Hedgerows, fields and villages with their churches | An armored train |
+| Over Germany | Towns with half-timbered houses and church spires, beside a river | A heavy bomber |
 
-- **Missions** ask you to shoot down aircraft, destroy ships or vehicles, get through to the other side, or beat a boss. They open one after another. The next campaign opens once you have won two missions of the one before it.
+- **Missions** ask you to shoot down aircraft, destroy ships or vehicles, get through to the other side, or beat a boss. They open one after another. The next campaign opens once you have won two missions of the one before it. The Pacific and Europe are both open from the start.
 - **Safe points** are the two marks on the progress bar. After being shot down you go on from the last one, also on another day.
 - **Money** comes from everything you destroy. It is yours once you reach a safe point or win. What you earned since then is lost if you are shot down.
 - **Medals** depend on how often you were hit: at most once for gold, three times for silver. They raise the pay.
@@ -41,6 +44,8 @@ Guns are led on to the target you point near. Mountains are solid, so climb over
 - **Islands** are generated at start-up from ridged Perlin noise, then eroded by simulated rainfall. Sea and land shaders read the same height maps, which gives lagoons, surf and mountain shadows.
 - **Clouds** are volumetric: a shader marches through tiling 3D noise and lights each sample towards the sun. Tall peaks reach up into them, and they shade the sea and land below.
 - **Land** in the jungle, desert and snow is one shader that paints the plain and the mountains alike, so that they meet without a seam. Only the plain is flat to fly over: its dunes and hollows are light and shade.
+- **The coast** of France is one formula, `coastHeight`, that gives the height at any place along the flight. The rules and the shaders share it, so its cliffs are as solid as they look.
+- **Villages and towns** follow a plan in `settlement.ts`, which keeps houses off the roads and tall buildings out of the flight path. Houses are scenery: they cannot be hit.
 - **Fog** pools at sea level and thins with height, summed along each line of sight. Distant haze takes its colour from the sky at the horizon.
 
 ## Development
@@ -61,7 +66,7 @@ The rules know nothing about drawing. They change plain data and announce events
 
 | Folder | Contents |
 |---|---|
-| `src/land` | Noise, island shapes, erosion, and where islands stand |
+| `src/land` | Noise, island shapes, erosion, where islands stand, the coast, and the plan of villages and towns |
 | `src/game` | The rules: flying, shooting, scoring, enemies and bosses. `missions.ts` lists the campaigns, and `career.ts` has the money and upgrades |
 | `src/input` | Keys, mouse, touch, tilt, gamepad and screen direction |
 | `src/view` | Drawing with three.js, sound, readouts and the menu |

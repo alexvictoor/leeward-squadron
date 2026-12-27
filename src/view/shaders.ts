@@ -5,26 +5,43 @@ import { SEA } from '../game/state';
 const CLOUD_LO = 16;
 const CLOUD_HI = 78;
 
+/* The same sum as `coastHeight`, so change both together */
+const COAST = `
+uniform vec2 uCoast;uniform float uWay;
+float shoreAt(float y){return abs(uCoast.x)+14.*sin(y*.0043)+8.*sin(y*.0117+1.);}
+/* Height at some distance inland from the waterline */
+float coastAt(float d,float y){if(d<0.)return max(d*.05-max(-d-25.,0.)*.16,-40.);
+ float beach=27.+8.*sin(y*.0061+2.),sand=min(d/beach,1.)*2.4,bend=y+19.*sin(y*.037)+7.*sin(y*.091+1.);
+ float back=d-beach+3.2*sin(bend*.061)+1.5*sin(bend*.149+2.)*(1.+sin(y*.023))+.7*sin(bend*.47)*sin(y*.083);
+ float top=5.+uCoast.y*clamp(27.+20.*sin(y*.0037+.7)+8.*sin(y*.0102),0.,50.),roll=(3.+3.*sin(y*.013)*sin(d*.021)+d*.012)*smoothstep(20.,90.,back);
+ return sand+smoothstep(0.,9.+12.*(1.-uCoast.y),back)*top+roll;}
+float coast(vec2 p){if(uCoast.x==0.)return -40.;float y=p.y-uWay;return coastAt(p.x*sign(uCoast.x)-shoreAt(y),y);}
+`;
+
 const COMMON = `
 precision highp sampler3D;
 uniform float uTime,uDist,uCover,uDens,uFog,uHaze,uChop,uFlash;uniform vec3 uSunDir,uSun,uTop,uLow,uDeep,uShal;
-/* What the land is made of (0 tropic, 1 jungle, 2 desert, 3 snow), whether the plain is dry (0 or 1), and the tint of beaches */
+/* What the land is made of (0 tropic, 1 jungle, 2 desert, 3 snow, 4 coast, 5 fields, 6 town), whether the plain is dry (0 or 1), and the tint of beaches */
 uniform float uLand,uDry,uRidge,uAurora,uIce;uniform vec3 uShore;
 uniform sampler2D uWave,uNoise,uH0,uH1,uH2;uniform sampler3D uVol;uniform vec4 uIs[3];uniform float uIsH[3];
+#define DESERT (uLand>1.5&&uLand<2.5)
+#define SNOW (uLand>2.5&&uLand<3.5)
+#define EUROPE (uLand>3.5)
+${COAST}
 #define SEA ${SEA.toFixed(1)}
 #define CLO ${CLOUD_LO.toFixed(1)}
 #define CHI ${CLOUD_HI.toFixed(1)}
 float isl(sampler2D t,vec4 a,float H,vec2 p){if(H<=0.)return -40.;vec2 d=p-a.xy;float c=cos(a.z),s=sin(a.z);d=mat2(c,s,-s,c)*d/a.w;
  float m=max(abs(d.x),abs(d.y));if(m>=1.)return -40.;return mix(textureLod(t,(d*.5+.5)*.9955+.00225,0.).r*H,-40.,smoothstep(.86,1.,m));}
 /* Height of the ground above the waterline; negative under water */
-float ground(vec2 p){return max(isl(uH0,uIs[0],uIsH[0],p),max(isl(uH1,uIs[1],uIsH[1],p),isl(uH2,uIs[2],uIsH[2],p)));}
+float ground(vec2 p){return max(coast(p),max(isl(uH0,uIs[0],uIsH[0],p),max(isl(uH1,uIs[1],uIsH[1],p),isl(uH2,uIs[2],uIsH[2],p))));}
 /* Noise is turned away from the flight direction, otherwise its grid shows up as streaks running to the horizon */
 #define TURN mat2(.857,.515,-.515,.857)
 float cover(vec2 p){vec2 s=TURN*vec2(p.x+uTime*1.4,p.y-uDist);return textureLod(uNoise,s*.0021,0.).r*.62+textureLod(uNoise,s*.0074+.37,0.).g*.38;}
 /* Shade cast on the ground by the clouds overhead */
 float cloudShade(vec3 p){vec2 q=p.xz+uSunDir.xz/uSunDir.y*(mix(CLO,CHI,.35)-p.y);return 1.-.62*min(uDens,1.2)*smoothstep(.62-uCover*.35,.8-uCover*.3,cover(q));}
 /* Shade cast by mountains, by walking towards the sun across the height maps */
-float hillShade(vec3 p,float h){if(uIsH[0]+uIsH[1]+uIsH[2]<=0.)return 1.;float s=1.;vec3 d=uSunDir;float t=1.6;
+float hillShade(vec3 p,float h){if(uIsH[0]+uIsH[1]+uIsH[2]<=0.&&uCoast.x==0.)return 1.;float s=1.;vec3 d=uSunDir;float t=1.6;
  for(int i=0;i<HILL;i++){vec3 q=p+d*t;s=min(s,1.-clamp((ground(q.xz)-(q.y-SEA))*.55/(1.+t*.07),0.,1.));t*=HILLK;}return s;}
 /* The sky in any direction. Haze takes its colour from the sky at the horizon, which is what joins sea and sky */
 vec3 sky(vec3 d){float y=max(d.y,0.),mu=max(dot(d,uSunDir),0.);vec3 c=mix(uLow,uTop,pow(smoothstep(0.,.8,y),.62));return c+uSun*(pow(mu,6.)*.05+pow(mu,48.)*.14)+uFlash*vec3(.25,.3,.42);}
@@ -33,6 +50,10 @@ vec3 ambient(float up){return mix(uLow*.35,uTop,.55)*mix(.35,1.,up)+uFlash*vec3(
 `;
 
 export const WORLD_VS = `varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+
+/* The strip of land along a coast. Its grid is laid out from the waterline, so that beach and cliff edge stay sharp */
+export const COAST_VS = `varying vec3 vW;${COAST}
+void main(){float z=position.z+mod(uWay,18.),y=z-uWay;vW=vec3((position.x+shoreAt(y))*sign(uCoast.x),${SEA.toFixed(1)}+coastAt(position.x,y),z);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`;
 
 export const SKY_FS = `varying vec3 vW;${COMMON}
 void main(){vec3 d=normalize(vW-cameraPosition);vec3 c=sky(d);float mu=dot(d,uSunDir);
@@ -91,7 +112,7 @@ float nz(vec2 s){return texture2D(uNoise,s).b*.6+texture2D(uNoise,s*2.7).g*.4;}
 /* Tree crowns: rounded cells, returned as height so they also bend the light */
 float crowns(vec2 s){vec2 i=floor(s),f=fract(s);float m=1.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y);vec2 q=fract(sin(vec2(dot(mod(i+g,512.),vec2(127.1,311.7)),dot(mod(i+g,512.),vec2(269.5,183.3))))*43758.5);vec2 r=g+q*.8+.1-f;m=min(m,dot(r,r)*(1.+q.x*.8));}return sqrt(max(1.-m*1.5,0.));}
 /* Relief of the plain. It only bends the light: the ground that aircraft fly over is flat */
-float swell(vec2 s){float n=texture2D(uNoise,s*.0031).r;if(uLand>2.5)return n*34.+texture2D(uNoise,s*.017).g*3.;if(uLand>1.5){float p=fract(dot(s,vec2(.004,.0125))+texture2D(uNoise,s*.0007+.3).r*2.2+n*.35);return smoothstep(-.35,.72,p)*smoothstep(1.,.68,p)*(5.+5.*texture2D(uNoise,s*.0016).g)+sin(dot(s,vec2(.33,.21))+n*40.)*.1+texture2D(uNoise,s*.02).g*1.5;}return n*22.+texture2D(uNoise,s*.012).g*6.;}
+float swell(vec2 s){float n=texture2D(uNoise,s*.0031).r;if(EUROPE)return n*9.;if(SNOW)return n*34.+texture2D(uNoise,s*.017).g*3.;if(DESERT){float p=fract(dot(s,vec2(.004,.0125))+texture2D(uNoise,s*.0007+.3).r*2.2+n*.35);return smoothstep(-.35,.72,p)*smoothstep(1.,.68,p)*(5.+5.*texture2D(uNoise,s*.0016).g)+sin(dot(s,vec2(.33,.21))+n*40.)*.1+texture2D(uNoise,s*.02).g*1.5;}return n*22.+texture2D(uNoise,s*.012).g*6.;}
 /* Distance to the nearest river or lake of the jungle, negative in the water. forest.ts has the same sum, to keep trees dry */
 float water(vec2 s){float x=s.x,y=s.y;
  float d=abs(x-108.-34.*sin(y*.0061)-16.*sin(y*.0173))-16.;
@@ -99,6 +120,24 @@ float water(vec2 s){float x=s.x,y=s.y;
  d=min(d,abs(mod(y+46.*sin(x*.011)+14.*sin(x*.037),1500.)-750.)-8.);
  float k=floor(y/620.);vec2 c=vec2((mod(k,2.)*2.-1.)*(132.+24.*sin(k*2.4)),(k+.5)*620.);
  return min(d,length(vec2((x-c.x)*.75,y-c.y))-52.-12.*sin(k*1.7));}
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
+/* Small fields with hedges in between. The last value is the distance to the nearest hedge. forest.ts plants trees along the same lines */
+vec3 farmland(vec2 w,float near,float n,out float hedge){float u=(w.x+9.*sin(w.y*.013))/58.+.5,v=(w.y+11.*sin(w.x*.017))/76.;vec2 id=floor(vec2(u,v)),f=vec2(u,v)-id;
+ float k=hash(id),turn=step(.5,hash(id+7.)),row=turn>.5?w.x:w.y;hedge=min(min(f.x,1.-f.x)*58.,min(f.y,1.-f.y)*76.);
+ vec3 c=k<.42?mix(vec3(.13,.2,.05),vec3(.2,.27,.08),n):k<.6?mix(vec3(.42,.32,.12),vec3(.52,.41,.17),n):k<.76?mix(vec3(.25,.3,.1),vec3(.33,.37,.14),n):k<.9?mix(vec3(.2,.13,.075),vec3(.28,.19,.11),n):vec3(.2,.27,.07);
+ float lines=k<.42?.05:.2;c*=1.+lines*sin(row*(k>.76?2.1:1.4))*near;
+ c*=1.-.35*smoothstep(6.,2.,hedge);return mix(c,vec3(.035,.065,.022)*(.7+.8*n),smoothstep(2.7,1.5,hedge+(n-.5)*2.));}
+/* Distance from the river beside the towns, negative in the water, as riverSide in settlement.ts */
+float river(vec2 w){return abs(w.x+142.+20.*sin(w.y*.0043)+7.*sin(w.y*.0131))-15.;}
+float isTown(float row){return step(mod(floor(row/6.),5.),3.5);}
+/* Streets, back gardens and church squares, in the grid of settlement.ts */
+vec3 streets(vec2 w,float n,float far){float row=floor(w.y/60.),block=floor(w.x/30.);
+ float side=min(abs(mod(w.x+15.,30.)-15.),abs(mod(w.y+30.,60.)-30.));
+ float square=step(abs(mod(row,6.)-2.),.5)*step(abs(block-(mod(floor(row/6.),2.)>.5?2.:-3.)),.5);
+ vec3 stone=mix(vec3(.13,.125,.12),vec3(.2,.185,.17),n),yard=mix(vec3(.1,.14,.05),vec3(.2,.18,.11),n);
+ vec3 c=mix(stone,vec3(.3,.28,.25),smoothstep(3.6,3.8,side)*smoothstep(5.2,4.9,side));c=mix(c,yard,smoothstep(4.9,5.2,side)*(1.-square));c=mix(c,vec3(.42,.38,.32)*(.8+.4*n),square*smoothstep(3.8,4.2,side));
+ vec2 lot=floor(vec2(w.x/7.5,w.y/10.));vec3 roof=mix(vec3(.3,.1,.055),vec3(.46,.2,.11),hash(lot))*(.72+.5*step(.5,fract(w.x/7.5)));
+ return mix(c,roof,far*smoothstep(4.5,5.5,side)*(1.-square)*step(.12,hash(lot+3.)));}
 float feet(vec2 p){float h=ground(p);return mix(h,max(h,0.),uDry);}
 void main(){
  vec2 s=vec2(vW.x,vW.z-uDist);float dist=distance(vW,cameraPosition),near=smoothstep(330.,60.,dist);float e=mix(1.4,.5,near);
@@ -110,28 +149,46 @@ void main(){
  vec3 G=normalize(vec3(-hx,2.*e,-hz));
 #endif
  float hh=h*.5,slope=1.-G.y;
- if(uDry>0.&&h<12.&&dist<1400.){float w=swell(s);G=normalize(G+vec3(w-swell(s+vec2(3.,0.)),0.,w-swell(s+vec2(0.,3.)))/3.*smoothstep(12.,0.,h)*smoothstep(1400.,900.,dist));}
+ if(uDry>0.&&uLand<5.5&&h<12.&&dist<1400.){float w=swell(s);G=normalize(G+vec3(w-swell(s+vec2(3.,0.)),0.,w-swell(s+vec2(0.,3.)))/3.*smoothstep(12.,0.,h)*smoothstep(1400.,900.,dist));}
  float n1=nz(s*.012),n2=nz(s*.05+.3),n3=nz(s*.19+.7);
  float rockN=n2*.6+n3*.4,jungle=step(.5,uLand)*step(uLand,1.5),shine=0.;
  float tree=0.,grass=0.;vec2 q=s*mix(1.15,.5,jungle);float cr=0.;s+=h*vec2(.55,.4);vec3 N=G;
- if(uLand<1.5){
+ if(EUROPE){
+  grass=smoothstep(.42,.22,slope+(n3-.5)*.2)*max(smoothstep(2.,3.6,h+(n2-.5)),uDry);
+  tree=smoothstep(uDry>0.?3.:9.,uDry>0.?7.:12.,h+(n2-.5)*6.)*smoothstep(.42,.3,slope)*(uDry>0.?smoothstep(.36,.42,n1):smoothstep(.62,.66,n1));
+ }else if(uLand<1.5){
   tree=smoothstep(.52,.34,slope-jungle*.12+(n2-.5)*.35)*max(smoothstep(1.3,2.6,h+(n2-.5)*2.6),uDry)*(1.-smoothstep(22.+jungle*30.,33.+jungle*36.,hh+(n1-.5)*16.)*.96)*(1.-uAsh*smoothstep(12.,21.,hh+(n2-.5)*10.));
   grass=smoothstep(.6,.3,slope-jungle*.1+(n3-.5)*.3)*max(smoothstep(1.,2.,h),uDry)*(1.-uAsh*smoothstep(16.,25.,hh+(n2-.5)*9.));
   /* Clearings */
   tree*=1.-uDry*.75*smoothstep(.66,.7,n1+(n3-.5)*.12)*smoothstep(8.,0.,h);tree=mix(tree,max(tree,.8*smoothstep(.2,.1,slope)),jungle*uDry*(1.-smoothstep(.64,.7,n1)));
- }else if(uLand>2.5)tree=smoothstep(.5,.56,n1*.7+n2*.3)*smoothstep(.34,.2,slope)*max(smoothstep(1.5,3.,h),uDry)*smoothstep(17.,9.,hh+(n2-.5)*8.);
+ }else if(SNOW)tree=smoothstep(.5,.56,n1*.7+n2*.3)*smoothstep(.34,.2,slope)*max(smoothstep(1.5,3.,h),uDry)*smoothstep(17.,9.,hh+(n2-.5)*8.);
 #if DETAIL
  cr=.42;if(tree>.02&&near>0.){float c0=crowns(q);float cx=crowns(q+vec2(.22,0.)),cz=crowns(q+vec2(0.,.22));N=normalize(G+vec3(c0-cx,0.,c0-cz)*.95*tree*near);cr=mix(cr,c0,near);}
 #else
  cr=n3;
 #endif
  float r0=nz(s*.11),rx=nz(s*.11+vec2(.006,0.)),rz=nz(s*.11+vec2(0.,.006));
- N=normalize(N+vec3(r0-rx,0.,r0-rz)*3.4*(1.-tree)*mix(1.,uLand>1.5?.45:.8,smoothstep(.2,.0,slope)));
+ N=normalize(N+vec3(r0-rx,0.,r0-rz)*3.4*(1.-tree)*mix(1.,(DESERT||SNOW)?.45:EUROPE?.3:.8,smoothstep(.2,.0,slope)));
  vec3 rock=mix(vec3(.16,.13,.115),vec3(.36,.3,.25),smoothstep(.3,.7,rockN));rock=mix(rock,vec3(.075,.068,.07),uAsh*.75);
  float strata=smoothstep(.35,.65,texture2D(uNoise,vec2(h*.06,s.x*.004)).b);
  float wet=smoothstep(.9,.15,h+(n2-.5)*.5);
  vec3 c,sand=mix(vec3(.66,.57,.39),vec3(.52,.43,.28),n3)*uShore*mix(1.,.62,wet*(1.-uDry));sand=mix(sand,vec3(.2,.18,.17),uAsh*.35);
- if(uLand<1.5){
+ vec2 w=vec2(vW.x,vW.z-uDist);
+ if(EUROPE){
+  /* Chalk with lines of flint along the coast, and soil inland */
+  float flint=smoothstep(.55,.8,fract(h*.19+n1*.6))*smoothstep(.3,.6,n3),stain=texture2D(uNoise,vec2(dot(vW.xz-vec2(0.,uDist),vec2(.021)),h*.006)).g;
+  rock=uDry>0.?mix(vec3(.2,.16,.1),vec3(.34,.29,.2),rockN):mix(vec3(.56,.54,.48),vec3(.82,.8,.73),smoothstep(.25,.7,rockN*.6+strata*.4))*(1.-.38*flint)*(.72+.5*smoothstep(.3,.65,stain));
+  rock=mix(rock,vec3(.3,.32,.2),(1.-uDry)*smoothstep(5.,1.5,h)*.6);
+  float hedge=99.;vec3 field=farmland(w,near,n1*.5+n3*.5,hedge),turf=mix(vec3(.13,.2,.055),vec3(.25,.3,.1),n1*.6+n3*.4);
+  float inland=uDry>0.?smoothstep(5.,2.,h):smoothstep(48.,58.,vW.x*sign(uCoast.x)-shoreAt(vW.z-uWay))*smoothstep(.16,.09,slope);
+  c=mix(rock,mix(turf,field,inland),grass);
+  if(uLand>5.5){float built=isTown(floor(w.y/60.))*smoothstep(271.,269.,abs(w.x));c=mix(c,streets(w,n3,smoothstep(520.,680.,dist)),built*smoothstep(1.5,.5,h));
+   float quay=river(w);c=mix(c,vec3(.36,.34,.3),smoothstep(3.2,2.8,quay)*smoothstep(1.,.2,h));}
+  /* Roads outside towns */
+  float lane=uLand>5.5?(abs(w.x)<45.?abs(mod(w.x+15.,30.)-15.):99.)+99.*isTown(floor(w.y/60.)):uLand>4.5?abs(w.x):abs(vW.x*sign(uCoast.x)-abs(uCoast.x)-95.);
+  c=mix(c,mix(vec3(.15,.2,.06),vec3(.23,.2,.155)*(.8+.4*n3)*(1.-.25*smoothstep(.9,.2,abs(lane-2.))),smoothstep(4.4,3.9,lane)),smoothstep(6.6,5.6,lane)*smoothstep(1.5,.5,uDry>0.?h:0.)*grass);
+  vec3 leaf=mix(vec3(.03,.065,.022),vec3(.1,.15,.045),smoothstep(.3,.75,n2*.6+n1*.4))*(.45+.85*cr);c=mix(c,leaf,tree*(1.-smoothstep(6.6,5.6,lane)));
+ }else if(uLand<1.5){
   rock=mix(rock,mix(vec3(.17,.17,.15),vec3(.44,.43,.38),smoothstep(.3,.7,rockN)),jungle);rock*=.78+.4*strata;c=rock;
   c=mix(c,mix(vec3(.17,.26,.07),vec3(.32,.36,.12),n1),grass*.9);
   vec3 leaf=mix(vec3(.026,.075,.03),vec3(.1,.165,.05),smoothstep(.3,.75,n2*.6+n1*.4));leaf*=.45+.85*cr;leaf=mix(leaf,mix(vec3(.018,.052,.02),vec3(.062,.115,.032),smoothstep(.25,.8,n1*.5+n2*.3+n3*.2))*(.4+.95*cr),jungle);
@@ -151,19 +208,20 @@ void main(){
   c=mix(rock,white,snow);
   c=mix(c,mix(vec3(.02,.045,.04),white,smoothstep(.45,.95,cr)*.7),tree);
  }
- c=mix(c,sand,(1.-uDry)*smoothstep(2.3,1.1,h+(n2-.5)*1.6)*smoothstep(.45,.2,slope));
+ c=mix(c,sand,(1.-uDry)*smoothstep(EUROPE?3.4:2.3,EUROPE?2.4:1.1,h+(n2-.5)*1.6)*smoothstep(.45,.2,slope));
 #if FLOOR
  /* Water in the plain: rivers and lakes in the jungle, frozen lakes in the snow */
  float off=water(vec2(vW.x,s.y))+(n2-.5)*9.;
  if(jungle>.5){c=mix(c,vec3(.24,.19,.11),smoothstep(5.,0.,off));shine=smoothstep(.5,-.5,off);tree*=1.-smoothstep(5.,0.,off);}
- if(uLand>2.5)shine=smoothstep(.655,.665,texture2D(uNoise,s*.0036+.4).g+(n2-.5)*.05)*.75;
- if(shine>0.){N=normalize(mix(N,vec3(0.,1.,0.),shine));c=mix(c,uLand>2.5?vec3(.2,.34,.44):vec3(.09,.1,.05),shine);}
+ if(uLand>5.5)shine=smoothstep(.4,-.4,river(w));
+ if(SNOW)shine=smoothstep(.655,.665,texture2D(uNoise,s*.0036+.4).g+(n2-.5)*.05)*.75;
+ if(shine>0.){N=normalize(mix(N,vec3(0.,1.,0.),shine));c=mix(c,SNOW?vec3(.2,.34,.44):EUROPE?vec3(.06,.1,.09):vec3(.09,.1,.05),shine);}
 #endif
  float sh=cloudShade(vW)*hillShade(vW+G*.35,h);
  float dif=max(dot(N,uSunDir),0.);
  float ao=1.;if(dist<500.)ao=mix(clamp(1.-(feet(vW.xz+vec2(3.,0.))+feet(vW.xz-vec2(3.,0.))+feet(vW.xz+vec2(0.,3.))+feet(vW.xz-vec2(0.,3.))-4.*h)*.045,.35,1.15),1.,smoothstep(300.,500.,dist));
  vec3 lit=c*(uSun*dif*sh*.92+ambient(N.y*.5+.5)*ao*.95);
- lit+=c*uSun*vec3(.5,.7,.1)*tree*cr*.12*sh*step(uLand,1.5);
+ lit+=c*uSun*vec3(.5,.7,.1)*tree*cr*.12*sh*(DESERT||SNOW?0.:1.);
  if(shine>0.){vec3 V=normalize(cameraPosition-vW),r=reflect(-V,normalize(N+vec3(n3-.5,0.,n2-.5)*.06));r.y=abs(r.y);lit=mix(lit,sky(r)*.85,shine*(.12+.75*pow(1.-max(V.y,0.),4.)));lit+=uSun*sh*shine*pow(max(dot(r,uSunDir),0.),180.)*.8;}
  if(h<0.&&uDry<.5)lit=mix(uShal*.5,lit,exp(h*.7));
 #if FLOOR

@@ -156,16 +156,21 @@ test('winning a mission leads to the report, and on to the next one', () =>
     assert.deepEqual(problems, []);
   }));
 
-test('every mission can be drawn', () =>
-  withGame(DESKTOP, async ({ page, problems }) => {
-    for (let stage = 0; stage < 16; stage++) {
-      await page.evaluate((stage) => {
-        const { game, rules, step } = window.__game;
-        rules.begin(game, stage);
-        game.run.safe = Infinity;
-        for (let i = 0; i < 120; i++) step(0.05);
-      }, stage);
-      await wait(150);
-    }
-    assert.deepEqual(problems, []);
-  }));
+for (const [from, to] of [
+  [0, 9],
+  [10, 18],
+  [19, 27],
+])
+  test(`missions ${from} to ${to} can be drawn`, () =>
+    withGame(DESKTOP, async ({ page, problems }) => {
+      for (let stage = from; stage <= to; stage++) {
+        await page.evaluate((stage) => {
+          const { game, rules, step } = window.__game;
+          rules.begin(game, stage);
+          game.run.safe = Infinity;
+          for (let i = 0; i < 120; i++) step(0.05);
+        }, stage);
+        await wait(150);
+      }
+      assert.deepEqual(problems, []);
+    }));

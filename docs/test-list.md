@@ -149,7 +149,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] Buildings always stand in the same places, off the roads and out of the river
 - [x] Whatever stands where the player can fly is lower than the lowest flying height
 - [x] Every village has one church, and so has every quarter of a town
-- [ ] There is open country between two towns
+- [x] There is open country between two towns
 - [x] Vehicles drive on the roads
 - [x] Europe is open from the start, and its campaigns open one after another
 - [x] Campaigns get harder within each theatre

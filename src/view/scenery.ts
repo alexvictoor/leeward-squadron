@@ -7,8 +7,9 @@ import { type Archipelago, type Isle, SLOTS } from '../land/archipelago';
 import { createIsland, heightAt, type Island, type IslandKind } from '../land/island';
 import { layered } from '../land/noise';
 import { lerp, seeded } from '../math';
+import { Buildings } from './buildings';
 import { Forest } from './forest';
-import { CLOUD_FS, LAND_FS, MIX_FS, QUAD_VS, SEA_FS, SKY_FS, WORLD_VS } from './shaders';
+import { CLOUD_FS, COAST_VS, LAND_FS, MIX_FS, QUAD_VS, SEA_FS, SKY_FS, WORLD_VS } from './shaders';
 import { heightTexture, noiseTexture, volumeTexture, waveTexture } from './textures';
 
 const vector = () => ({ value: new THREE.Vector3() });
@@ -38,6 +39,8 @@ export const U = {
   uAurora: number(),
   uIce: number(),
   uShore: color(),
+  uCoast: { value: new THREE.Vector2() },
+  uWay: number(),
   uWave: texture(),
   uNoise: texture(),
   uVol: texture(),
@@ -130,7 +133,9 @@ export class Scenery {
   private readonly sea: THREE.Mesh;
   private readonly plain: THREE.Mesh;
   private readonly dome: THREE.Mesh;
+  private readonly shore: THREE.Mesh;
   private readonly forest: Forest;
+  private readonly buildings: Buildings;
   private palmsGrow = true;
   private readonly slots: SlotView[];
   private readonly shapes = new Map<Island, ShapeView>();
@@ -170,13 +175,23 @@ export class Scenery {
     );
     this.sea.position.set(0, SEA, -2200);
     this.plain.position.copy(this.sea.position);
+    this.shore = new THREE.Mesh(
+      shoreGeometry(phone),
+      material(LAND_FS, {
+        uniforms: { ...U, uAsh: number() },
+        defines: { ...defines, FLOOR: 0 },
+        vertexShader: COAST_VS,
+        side: THREE.DoubleSide,
+      }),
+    );
     this.forest = new Forest(this.scene, islands, phone);
+    this.buildings = new Buildings(this.scene, islands, phone);
     this.dome = new THREE.Mesh(
       new THREE.SphereGeometry(4000, 32, 20),
       material(SKY_FS, { side: THREE.BackSide, depthWrite: false }),
     );
     this.dome.renderOrder = -10;
-    for (const mesh of [this.sea, this.plain, this.dome]) {
+    for (const mesh of [this.sea, this.plain, this.shore, this.dome]) {
       mesh.frustumCulled = false;
       this.scene.add(mesh);
     }
@@ -245,10 +260,11 @@ export class Scenery {
     }
     this.followIslands();
     this.forest.move(speed * dt, U.uDist.value);
+    this.buildings.move(U.uDist.value);
   }
 
   /** Another mission: change what the land is made of, and what grows on it. */
-  settle({ land, sea, look }: Mission) {
+  settle({ land, sea, coast, look }: Mission) {
     U.uLand.value = LANDS.indexOf(land);
     U.uDry.value = sea ? 0 : 1;
     U.uShore.value.set(BEACHES[land]);
@@ -257,12 +273,16 @@ export class Scenery {
     U.uIce.value = look.ice ?? 0;
     this.sea.visible = sea;
     this.plain.visible = !sea;
+    this.shore.visible = !!coast;
+    U.uCoast.value.set(coast?.shore ?? 0, coast?.cliffs ?? 0);
     this.palmsGrow = sea && (land === 'tropic' || land === 'jungle');
     this.followIslands();
-    this.forest.plant(sea ? null : land, U.uDist.value);
+    this.forest.plant(sea && !coast ? null : land, U.uDist.value);
+    this.buildings.settle(land, coast, U.uDist.value);
   }
 
   followIslands() {
+    U.uWay.value = this.islands.way;
     this.islands.isles.forEach((isle, i) => {
       const { mesh, palms } = this.slots[i];
       if (isle.on) this.reshape(isle, i);
@@ -340,18 +360,43 @@ export class Scenery {
     this.mix.render(renderer);
   }
 
-  /** Prepare the shader of the plain while loading, because three.js skips whatever is hidden. */
+  /** Prepare the shaders of the plain, coast and houses while loading, because three.js skips whatever is hidden. */
   warmUp(renderer: THREE.WebGLRenderer, camera: THREE.Camera) {
-    const { visible } = this.plain;
-    this.plain.visible = true;
+    const hidden = [this.plain, this.shore, ...this.buildings.meshes].filter(({ visible }) => !visible);
+    for (const mesh of hidden) mesh.visible = true;
     renderer.compile(this.scene, camera);
-    this.plain.visible = visible;
+    for (const mesh of hidden) mesh.visible = false;
   }
 
   /** Add something that floats on the sea. */
   add(object: THREE.Object3D) {
     this.scene.add(object);
   }
+}
+
+/** A long grid along the flight, with x for the distance inland. It is finest where the beach meets the cliff. */
+function shoreGeometry(phone: boolean) {
+  const across = [-6, 0, 8, 16, 22, 26];
+  for (let d = 28; d < 52; d += phone ? 2.4 : 1.2) across.push(d);
+  across.push(54, 58, 64, 72, 84, 100, 125, 155, 200, 270, 380, 600, 1100, 2400);
+  /* Steps that divide 18, because the shader moves the grid by up to that much */
+  const ahead: number[] = [];
+  for (let z = 72; z > -2300; z -= z > -560 ? (phone ? 4.5 : 3) : z > -1000 ? 9 : 18) ahead.push(z);
+  const places: number[] = [],
+    triangles: number[] = [],
+    n = across.length;
+  ahead.forEach((z, j) => {
+    for (const x of across) places.push(x, 0, z);
+    if (j)
+      for (let i = 1; i < n; i++) {
+        const a = j * n + i;
+        triangles.push(a, a - 1, a - n, a - 1, a - n - 1, a - n);
+      }
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(places, 3));
+  geometry.setIndex(triangles);
+  return geometry;
 }
 
 function drawShape(island: Island, seed: number, segments: number): ShapeView {

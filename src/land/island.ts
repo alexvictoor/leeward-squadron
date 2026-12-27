@@ -39,7 +39,7 @@ const SHAPES: Record<IslandKind, Shape> = {
   hills(x, y, s) {
     const inland = 1 - (Math.hypot(x, y) + layered(x * 1.6 + s, y * 1.6, s, 3) * 0.35) / 0.85;
     if (inland < 0) return inland * 0.8;
-    return 0.01 + smooth(0, 0.75, inland) * (0.72 + layered(x * 2.4, y * 2.4 + s, s, 3) * 0.6);
+    return 0.01 + smooth(0, 1, inland) * (0.8 + layered(x * 2.4, y * 2.4 + s, s, 3) * 0.7);
   },
   dunes(x, y, s) {
     const inland = 1 - (Math.hypot(x, y) + layered(x * 2 + s, y * 2, s, 3) * 0.3) / 0.85;
@@ -190,8 +190,9 @@ export function createIsland(kind: IslandKind, seed: number, size: number, raind
       const edge = smooth(0.82, 0.99, Math.max(Math.abs(x), Math.abs(y)));
       heights[j * size + i] = Math.max(lerp(SHAPES[kind](x, y, seed), DEEP, edge), DEEP);
     }
-  /* Atolls are too flat for water to carve, and dunes swallow it */
-  if (kind !== 'atoll' && kind !== 'dunes') erode(heights, size, raindrops, seed * 1000 + 7);
+  /* Atolls are too flat for water to carve, dunes swallow it, and grass and woods protect the hills */
+  if (kind !== 'atoll' && kind !== 'dunes' && kind !== 'hills')
+    erode(heights, size, raindrops, seed * 1000 + 7);
   return { kind, size, heights };
 }
 

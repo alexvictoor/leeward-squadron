@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Leeward Squadron</title>
-<meta name="description" content="A 3D Pacific air combat game for the browser, seen from behind your aircraft. Fly a 1940s US Navy fighter through four campaigns over sea, jungle, desert and snow. Plays offline, and phones steer by tilting.">
+<meta name="description" content="A 3D Second World War air combat game for the browser, seen from behind your aircraft. Fly a 1940s US Navy fighter through seven campaigns, from Pacific islands, jungle, desert and snow to the coast of France, Normandy and Germany. Plays offline, and phones steer by tilting.">
 <link rel="icon" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-180.png">
 <link rel="manifest" href="/manifest.json">
@@ -81,7 +81,8 @@ button:disabled{opacity:.55;cursor:default}
 #view:empty{display:none}
 #view{max-width:620px;margin-bottom:18px}
 .tabs,.missions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.tabs{margin-bottom:16px}
+.tabs{margin-bottom:12px}
+#view h2{margin:0 0 5px;font:600 14px/1.2 Barlow,sans-serif;color:#cfd3cb}
 .missions{grid-template-columns:repeat(2,1fr)}
 .choice{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:4px;background:#20394be0;font:600 16px/1.2 Barlow,sans-serif;text-align:left}
 .choice b,.ware b{display:block;font-weight:600}
@@ -131,7 +132,7 @@ button:disabled{opacity:.55;cursor:default}
 <div id="panel">
   <div id="money" class="num" hidden></div>
   <h1 id="ttl">Leeward Squadron</h1>
-  <p id="msg">The Pacific, 1943. Take a Navy fighter through four campaigns, over open sea, jungle, desert and snow.</p>
+  <p id="msg">The Second World War, 1943 to 1945. Take a Navy fighter through four campaigns in the Pacific and three in Europe.</p>
   <p id="fail">The 3D engine could not start. This game needs a browser with WebGL 2.</p>
   <div id="view"></div>
   <div id="acts"><button id="go" disabled>Take off</button><button id="again" hidden>Start over</button><button id="toMap" hidden>Campaigns</button><button id="toShop" hidden>Workshop</button><button id="home">Back</button></div>

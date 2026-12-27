@@ -1,7 +1,7 @@
 /* Draws the state of the game, and turns its events into explosions and sound. The rules never depend on this. */
 import * as THREE from 'three';
 import { bombSight, SECONDS_TO_FALL } from '../game/bombs';
-import { missionOf } from '../game/missions';
+import { campaignOf, missionOf } from '../game/missions';
 import { SHELL_RADIUS, SHELL_SECONDS } from '../game/shells';
 import { HULLS } from '../game/ships';
 import { type Game, type GameEvent, SEA, surface, type Wingman } from '../game/state';
@@ -10,12 +10,14 @@ import { clamp, damp, lerp, TAU } from '../math';
 import { bombModel, crateModel } from './crates';
 import { Flakes, rain, RoundsView, TracersView, wake, wakeTick } from './effects';
 import { Explosions } from './explosions';
-import { type Model, type ModelName, ModelShop, type Silhouette, spin } from './models';
+import { type Model, type ModelName, modelFor, ModelShop, type Silhouette, spin } from './models';
 import type { Picture } from './renderer';
 import { type Scenery, U } from './scenery';
 import { engine, sfx } from './sound';
 
 type Actor = Partial<Model> & {
+  /** Under which name it is kept as a spare. */
+  name?: string;
   root: THREE.Object3D;
   shadow?: THREE.Mesh;
   wake?: THREE.Mesh;
@@ -193,10 +195,10 @@ export class View {
   private createActor(thing: Thing): Actor {
     switch (thing.kind) {
       case 'aircraft':
-        return this.createAircraft(thing.type);
+        return this.createAircraft(this.modelOf(thing));
       case 'ship': {
         const { length, beam } = HULLS[thing.type],
-          model = this.shop.make(thing.type),
+          model = this.shop.make(this.modelOf(thing)),
           foam = wake(length, beam);
         model.root.add(foam);
         return { ...model, wake: foam };
@@ -210,10 +212,21 @@ export class View {
     }
   }
 
+  /** The same part is played by other aircraft and vehicles in Europe. */
+  private modelOf({ type }: Aircraft | Ship): ModelName {
+    return modelFor(type, campaignOf(this.game.run).theatre);
+  }
+
+  private spareName(thing: Thing): string {
+    if (thing.kind === 'crate') return `crate ${thing.item}`;
+    return isEnemy(thing) ? this.modelOf(thing) : thing.kind;
+  }
+
   private actorFor(thing: Thing): Actor {
     let actor = this.actors.get(thing);
     if (actor) return actor;
-    actor = this.spares.get(spareName(thing))?.pop() ?? this.createActor(thing);
+    const name = this.spareName(thing);
+    actor = this.spares.get(name)?.pop() ?? { ...this.createActor(thing), name };
     this.actors.set(thing, actor);
     if (thing.kind === 'ship') this.scenery.add(actor.root);
     else this.picture.air.add(actor.root);
@@ -228,7 +241,7 @@ export class View {
       this.actors.delete(thing);
       actor.root.removeFromParent();
       if (actor.shadow) actor.shadow.visible = false;
-      const name = spareName(thing),
+      const name = actor.name!,
         spares = this.spares.get(name);
       if (spares) spares.push(actor);
       else this.spares.set(name, [actor]);
@@ -471,13 +484,6 @@ export class View {
     camera.updateMatrixWorld();
   }
 }
-
-const spareName = (thing: Thing) =>
-  thing.kind === 'crate'
-    ? `crate ${thing.item}`
-    : thing.kind === 'aircraft' || thing.kind === 'ship'
-      ? thing.type
-      : thing.kind;
 
 /** A ring that marks the spot, and one inside it that closes in until the shell bursts. */
 function shellRings(): Actor {

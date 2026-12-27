@@ -1,6 +1,7 @@
 /* Aircraft and ships, built from lofted sections. Aircraft are in metres with the nose towards -z. */
 import * as THREE from 'three';
 import { HULLS } from '../game/ships';
+import type { Theatre } from '../game/missions';
 import type { AircraftType, ShipType } from '../game/things';
 
 type RGB = { r: number; g: number; b: number };
@@ -21,7 +22,30 @@ interface Plan {
   /** Red disc on a flight deck. */
   sun?: Quad;
 }
-export type ModelName = 'player' | AircraftType | ShipType;
+export type ModelName =
+  | 'player'
+  | AircraftType
+  | ShipType
+  | 'messerschmitt'
+  | 'yellownose'
+  | 'focke'
+  | 'heinkel'
+  | 'condor'
+  | 'panzer'
+  | 'lorry';
+
+/** Who plays each part in Europe. The rules only know the parts, which are named after the Pacific. */
+const EUROPE: Partial<Record<AircraftType | ShipType, ModelName>> = {
+  zero: 'messerschmitt',
+  green: 'focke',
+  ace: 'yellownose',
+  bomber: 'heinkel',
+  heavy: 'condor',
+  tank: 'panzer',
+  truck: 'lorry',
+};
+export const modelFor = (type: AircraftType | ShipType, theatre: Theatre): ModelName =>
+  (theatre === 'Europe' && EUROPE[type]) || type;
 
 const C = (h: string) => new THREE.Color(h);
 /* Collects parts into one geometry with vertex colours */
@@ -431,6 +455,269 @@ function bomber(): Plan {
     scale: 0.62,
   };
 }
+/** Bf 109: a slim nose with a spinner, and narrow wings with square tips. */
+function messerschmitt(top: string, nose?: string): Plan {
+  const k = new Kit(),
+    belly = '#a9b8c0',
+    t = tone(top, belly);
+  const hull: Paint = (x, y, z, n) => (nose && z < -2.7 ? C(nose) : t(x, y, z, n));
+  k.add(
+    body([
+      [-3.9, 0.3, 0.33],
+      [-3.4, 0.42, 0.5, -0.02],
+      [-2, 0.46, 0.62, -0.02],
+      [-0.4, 0.46, 0.64, 0.02],
+      [1.2, 0.34, 0.5, 0.08],
+      [3.2, 0.15, 0.26, 0.16],
+      [4.6, 0.04, 0.09, 0.22],
+    ]),
+    hull,
+  );
+  k.add(
+    new THREE.SphereGeometry(0.31, 14, 10),
+    '#23282c',
+    new THREE.Matrix4().makeScale(1, 1, 2.1).setPosition(0, 0, -3.95),
+  );
+  both(
+    k,
+    [
+      [0.3, -0.36, -1.75, 2.15, 0.16],
+      [2, -0.18, -1.6, 1.85, 0.13],
+      [4, 0.04, -1.4, 1.5, 0.09],
+      [5.1, 0.16, -1.26, 1.24, 0.06],
+      [5.35, 0.19, -1.05, 0.8, 0.02],
+    ],
+    t,
+  );
+  both(
+    k,
+    [
+      [0.05, 0.62, 3.35, 0.95, 0.05],
+      [1.5, 0.62, 3.5, 0.7, 0.04],
+      [1.75, 0.62, 3.65, 0.4, 0.01],
+    ],
+    t,
+  );
+  k.add(
+    wing(
+      [
+        [0, 0.15, 2.9, 1.5, 0.05],
+        [0, 1.05, 3.45, 1.15, 0.04],
+        [0, 1.5, 3.85, 0.6, 0.01],
+      ],
+      1,
+      true,
+    ),
+    (_x, y, z) => C(nose && y > 0.4 && z > 4.05 ? nose : top),
+  );
+  /* An angular canopy that runs into the spine */
+  k.add(
+    body(
+      [
+        [-0.95, 0.1, 0.08, 0.55],
+        [-0.45, 0.3, 0.32, 0.64],
+        [0.7, 0.3, 0.34, 0.66],
+        [1.3, 0.18, 0.2, 0.55],
+      ],
+      8,
+    ),
+    '#12222c',
+  );
+  for (const z of [-0.4, 0.1, 0.65]) k.box(0.6, 0.04, 0.05, 0, 0.98, z, top);
+  for (const s of [-1, 1]) {
+    k.box(0.75, 0.16, 0.9, s * 1.5, -0.42, 0.1, belly);
+    k.tube(0.04, 0.04, 0.6, s * 0.16, 0.5, -3, '#15181b', 'z', 6);
+  }
+  return {
+    geo: k.done(),
+    props: [[0, 0, -4.1, 1.55]],
+    decal: [
+      [3.9, -0.65, 0.62, 2],
+      [-3.9, -0.65, 0.62, 2],
+      [0, 2.3, 0, 2],
+    ],
+    span: 10.8,
+    scale: 0.68,
+  };
+}
+/** Fw 190: a broad radial engine and a small bubble canopy. */
+function focke(): Plan {
+  const k = new Kit(),
+    top = '#5a6464',
+    t = tone(top, '#aebbc0');
+  const mottled: Paint = (x, y, z, n) =>
+    n > -0.25 && Math.sin(x * 2.1 + z * 1.3) * Math.sin(z * 1.9 - x) > 0.25 ? C('#454f4c') : t(x, y, z, n);
+  k.add(
+    body([
+      [-3, 0.62, 0.64],
+      [-1.8, 0.6, 0.68],
+      [0, 0.5, 0.68, 0.04],
+      [2, 0.3, 0.46, 0.1],
+      [4, 0.1, 0.22, 0.18],
+      [4.6, 0.03, 0.07, 0.22],
+    ]),
+    t,
+  );
+  lathe(0, 0, -3.35, 0.66, 1, k, '#d9a92c');
+  k.tube(0.5, 0.5, 0.05, 0, 0, -3.86, '#101316', 'z', 16);
+  k.add(
+    new THREE.SphereGeometry(0.3, 12, 8),
+    '#1f2427',
+    new THREE.Matrix4().makeScale(1, 1, 1.5).setPosition(0, 0, -3.95),
+  );
+  both(
+    k,
+    [
+      [0.3, -0.3, -1.95, 2.4, 0.18],
+      [2.2, -0.12, -1.75, 2.05, 0.14],
+      [4.2, 0.08, -1.45, 1.55, 0.09],
+      [5.2, 0.18, -1.22, 1.15, 0.05],
+      [5.5, 0.21, -0.95, 0.6, 0.01],
+    ],
+    mottled,
+  );
+  both(
+    k,
+    [
+      [0.1, 0.25, 3.2, 1.05, 0.06],
+      [1.6, 0.25, 3.35, 0.8, 0.04],
+      [1.85, 0.25, 3.5, 0.45, 0.01],
+    ],
+    t,
+  );
+  k.add(
+    wing(
+      [
+        [0, 0.2, 2.7, 1.75, 0.06],
+        [0, 1.2, 3.4, 1.2, 0.05],
+        [0, 1.65, 3.8, 0.7, 0.01],
+      ],
+      1,
+      true,
+    ),
+    t,
+  );
+  k.add(
+    body(
+      [
+        [-1, 0.1, 0.1, 0.58],
+        [-0.5, 0.3, 0.36, 0.68],
+        [0.3, 0.3, 0.38, 0.7],
+        [1.4, 0.06, 0.1, 0.55],
+      ],
+      12,
+    ),
+    '#12222c',
+  );
+  for (const x of [1, 2.1])
+    for (const s of [-1, 1]) k.tube(0.05, 0.05, 1, s * x, -0.2, -2.2, '#15181b', 'z', 6);
+  return {
+    geo: k.done(),
+    props: [[0, 0, -4.05, 1.7]],
+    decal: [
+      [3.9, -0.7, 0.66, 2],
+      [-3.9, -0.7, 0.66, 2],
+      [0, 2.2, 0, 2],
+    ],
+    span: 11.1,
+    scale: 0.68,
+  };
+}
+/** He 111: a glass nose, two slim engines and broad wings that curve at the back. */
+function heinkel(): Plan {
+  const k = new Kit(),
+    top = '#4a5648',
+    t = tone(top, '#9fb0ba');
+  const glazed: Paint = (x, y, z, n) =>
+    z < -6.9 ? C(Math.sin(z * 9) > 0.75 ? top : '#1b3440') : t(x, y, z, n);
+  k.add(
+    body(
+      [
+        [-9, 0.2, 0.2],
+        [-8.5, 0.72, 0.75],
+        [-7.6, 1, 1.05],
+        [-6.9, 1.1, 1.18],
+        [-5, 1.12, 1.25],
+        [1, 1.05, 1.2, 0.05],
+        [5.5, 0.6, 0.72, 0.2],
+        [8.6, 0.12, 0.2, 0.3],
+      ],
+      20,
+    ),
+    glazed,
+  );
+  both(
+    k,
+    [
+      [0.6, -0.35, -3.6, 5.4, 0.42],
+      [3.6, -0.1, -3.4, 5.1, 0.36],
+      [6.5, 0.25, -2.6, 3.9, 0.25],
+      [9.2, 0.6, -1.7, 2.5, 0.14],
+      [11, 0.82, -0.9, 1.2, 0.06],
+      [11.5, 0.88, -0.4, 0.4, 0.01],
+    ],
+    t,
+  );
+  both(
+    k,
+    [
+      [0.2, 0.5, 5.6, 2.4, 0.14],
+      [2.2, 0.5, 5.9, 2, 0.1],
+      [3.6, 0.5, 6.5, 1.1, 0.05],
+      [4, 0.5, 7, 0.3, 0.01],
+    ],
+    t,
+  );
+  k.add(
+    wing(
+      [
+        [0, 0.6, 5.4, 2.9, 0.12],
+        [0, 2.1, 6, 2.3, 0.08],
+        [0, 2.9, 6.8, 1.2, 0.02],
+      ],
+      1,
+      true,
+    ),
+    t,
+  );
+  for (const s of [-1, 1]) {
+    k.add(
+      body(
+        [
+          [-6.2, 0.38, 0.42, 0],
+          [-5.4, 0.6, 0.72, -0.08],
+          [-3.5, 0.66, 0.84, -0.12],
+          [-1, 0.5, 0.6, 0],
+          [1.6, 0.08, 0.1, 0.1],
+        ],
+        14,
+        s * 3.7,
+      ),
+      t,
+    );
+    k.add(
+      new THREE.SphereGeometry(0.38, 12, 8),
+      '#20262a',
+      new THREE.Matrix4().makeScale(1, 1, 1.7).setPosition(s * 3.7, 0, -6.25),
+    );
+  }
+  k.add(new THREE.SphereGeometry(0.6, 14, 8), '#152831', new THREE.Matrix4().setPosition(0, 1.1, 0.2));
+  k.tube(0.06, 0.06, 1.5, 0, 1.6, 1, '#0f1214', 'z', 6);
+  return {
+    geo: k.done(),
+    props: [
+      [3.7, 0, -6.6, 1.85],
+      [-3.7, 0, -6.6, 1.85],
+    ],
+    decal: [
+      [7.7, -0.6, 1.05, 2],
+      [-7.7, -0.6, 1.05, 2],
+      [0, 3.4, 0, 2],
+    ],
+    span: 23.4,
+    scale: 0.64,
+  };
+}
 function flyingboat(): Plan {
   const k = new Kit(),
     t = tone('#41543c', '#aab0a2'),
@@ -670,10 +957,8 @@ function battleship(): Plan {
 }
 
 /* ---------- Vehicles: front towards -z, ground at y = 0 ---------- */
-function tank(): Plan {
-  const k = new Kit(),
-    green = '#59623c',
-    dark = '#3f4630';
+function tank(green = '#59623c', dark = '#3f4630'): Plan {
+  const k = new Kit();
   for (const s of [-1, 1]) {
     k.box(0.75, 0.9, 5.4, s * 1.35, 0.55, 0, '#23211d');
     for (let i = 0; i < 5; i++) k.tube(0.4, 0.4, 0.82, s * 1.35, 0.48, -2 + i, '#4a4638', 'x', 10);
@@ -686,16 +971,16 @@ function tank(): Plan {
   k.tube(0.09, 0.12, 2.8, 0, 1.8, -2.4, '#2c2f26', 'z', 8);
   return { geo: k.done(), scale: HULLS.tank.scale };
 }
-function truck(): Plan {
+function truck(cab = '#59623c', bed = '#4d5536'): Plan {
   const k = new Kit(),
     cloth: Paint = (_x, y) => C(y > 2.4 ? '#8a8460' : '#6d6a4c');
   for (const s of [-1, 1])
     for (const z of [-2, 1.1, 2.3]) k.tube(0.45, 0.45, 0.35, s * 1.05, 0.45, z, '#1f1d1a', 'x', 12);
   k.box(1.9, 0.25, 6.2, 0, 0.85, 0, '#33352a');
-  k.box(1.5, 0.75, 1.5, 0, 1.3, -2.4, '#59623c');
-  k.box(1.9, 1.35, 1.2, 0, 1.6, -1.15, '#59623c');
+  k.box(1.5, 0.75, 1.5, 0, 1.3, -2.4, cab);
+  k.box(1.9, 1.35, 1.2, 0, 1.6, -1.15, cab);
   k.box(1.7, 0.5, 0.06, 0, 1.95, -1.77, '#152831');
-  k.box(2.1, 0.7, 3.5, 0, 1.3, 1.35, '#4d5536');
+  k.box(2.1, 0.7, 3.5, 0, 1.3, 1.35, bed);
   k.add(
     new THREE.CylinderGeometry(1.05, 1.05, 3.4, 14, 1, false, 0, Math.PI),
     cloth,
@@ -732,9 +1017,9 @@ function train(): Plan {
   return { geo: k.done(), scale: HULLS.train.scale };
 }
 /** Four engines and a long, pale body. */
-function heavy(): Plan {
+function heavy(top = '#6c6f52', belly = '#b9bcae', cowl = '#8f2a1c', mark = 0): Plan {
   const k = new Kit(),
-    t = tone('#6c6f52', '#b9bcae');
+    t = tone(top, belly);
   k.add(
     body(
       [
@@ -799,7 +1084,7 @@ function heavy(): Plan {
         ),
         t,
       );
-      lathe(s * x, y, -7.1, 0.9, 1.2, k, '#8f2a1c');
+      lathe(s * x, y, -7.1, 0.9, 1.2, k, cowl);
       k.tube(0.7, 0.7, 0.05, s * x, y, -7.72, '#0f1214', 'z');
     }
   for (const [y, z] of [
@@ -813,9 +1098,9 @@ function heavy(): Plan {
     geo: k.done(),
     props: engines.flatMap((x) => [-x, x]).map((x): Quad => [x, Math.abs(x) > 5 ? 0.25 : -0.1, -7.85, 2]),
     decal: [
-      [13, -1, 1.25, 0],
-      [-13, -1, 1.25, 0],
-      [0, 6, 1, 0],
+      [13, -1, 1.25, mark],
+      [-13, -1, 1.25, mark],
+      [0, 6, 1, mark],
     ],
     span: 37.5,
     scale: 1.15,
@@ -857,6 +1142,8 @@ float star5(vec2 p,float r){const vec2 k1=vec2(.809016994,-.587785252),k2=vec2(-
  diffuseColor.rgb*=(.86+.26*n)*(1.-.24*line*step(px,.09));
  for(int i=0;i<3;i++){vec4 d=uDec[i];if(d.z<=0.)continue;vec2 q=(g-d.xy)/d.z;float r=length(q),aa=max(fwidth(r),.001);
   if(d.w<.5){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.85,.8),smoothstep(1.12+aa,1.12-aa,r)*top);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.025,.02),smoothstep(1.+aa,1.-aa,r)*top);}
+  else if(d.w>1.5){/* A straight black cross with white edges, as on German wings */
+   vec2 p=abs(q);if(p.y>p.x)p=p.yx;float edge=max(p.x-1.,p.y-.34),core=max(p.x-1.,p.y-.2);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86),smoothstep(aa,-aa,edge)*top);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.015),smoothstep(aa,-aa,core)*top);}
   else{float bar=max(abs(q.x)-1.95,abs(q.y)-.27),blue=min(r-1.13,bar-.13);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.035,.11),smoothstep(aa,-aa,blue)*top);
    float w=min(star5(vec2(q.x,-q.y),1.),max(bar,1.-r));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.92),smoothstep(aa,-aa,w)*top);}}
  diffuseColor.rgb*=1.-.4*smoothstep(.35,.0,abs(abs(g.x)-.62))*smoothstep(-3.4,-2.6,g.y)*smoothstep(1.6,-2.6,g.y)*(.5+n);
@@ -898,6 +1185,13 @@ const drawPlans = (): Plans => ({
   tank: tank(),
   truck: truck(),
   train: train(),
+  messerschmitt: messerschmitt('#6d7a78'),
+  yellownose: messerschmitt('#4b5a4c', '#e3b21f'),
+  focke: focke(),
+  heinkel: heinkel(),
+  condor: heavy('#4d5a5c', '#a3b2ba', '#23292c', 2),
+  panzer: tank('#6f6a4e', '#4f4c3c'),
+  lorry: truck('#5b6163', '#4c5153'),
 });
 
 export interface Model {
