@@ -5,7 +5,8 @@ import type { addCrate } from './game/crates';
 import type { roll } from './game/player';
 import type { damage } from './game/scoring';
 import type { Game } from './game/state';
-import type { begin } from './game/update';
+import type { win } from './game/goals';
+import type { begin, visit } from './game/update';
 import type { launchWave } from './game/waves';
 import type { Pilot } from './input/pilot';
 import type { Direction, Turn } from './input/screen';
@@ -21,6 +22,8 @@ export interface Debug {
   step: (dt: number) => void;
   rules: {
     begin: typeof begin;
+    visit: typeof visit;
+    win: typeof win;
     startBoss: typeof startBoss;
     launchWave: typeof launchWave;
     addCrate: typeof addCrate;

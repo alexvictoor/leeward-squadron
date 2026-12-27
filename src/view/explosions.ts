@@ -1,5 +1,6 @@
 /* Fire, smoke and spray for everything that can happen. */
 import * as THREE from 'three';
+import type { Land } from '../game/missions';
 import { SEA } from '../game/state';
 import { between, TAU } from '../math';
 import { Particles } from './effects';
@@ -13,9 +14,18 @@ const spread = (speed: number): [number, number] => {
   return [Math.cos(angle) * speed, Math.sin(angle) * speed];
 };
 
+const DUST: Record<Land, string> = {
+  tropic: '#8a7355',
+  jungle: '#77694c',
+  desert: '#c07a48',
+  snow: '#eaf1f6',
+};
+
 export class Explosions {
   readonly fire: Particles;
   readonly smoke: Particles;
+  /** What bullets and wheels throw up. */
+  land: Land = 'tropic';
 
   constructor(air: THREE.Scene, phone: boolean) {
     this.smoke = new Particles(air, phone ? 700 : 1300, true, 5);
@@ -119,7 +129,8 @@ export class Explosions {
   }
 
   dirt(x: number, y: number, z: number, land: boolean) {
-    if (often(0.4)) this.smoke.put(x, y + 1, z, 0, 14, 0, land ? '#8a7355' : '#eef6f6', 1.2, 4, 0.5, 0.7, 24);
+    if (often(0.4))
+      this.smoke.put(x, y + 1, z, 0, 14, 0, land ? DUST[this.land] : '#eef6f6', 1.2, 4, 0.5, 0.7, 24);
   }
 
   muzzle(x: number, y: number, z: number) {

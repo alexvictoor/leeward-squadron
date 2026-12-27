@@ -238,3 +238,53 @@ export function rain(scene: THREE.Scene, n = 520) {
     g.attributes.position.needsUpdate = true;
   };
 }
+
+/* Snow and blown sand drift through a box around the camera */
+export class Flakes {
+  private readonly points;
+  private readonly places;
+  private readonly color = { value: new THREE.Color() };
+  private readonly size = { value: 1 };
+  private readonly alpha = { value: 0 };
+
+  constructor(scene: THREE.Scene, most = 900) {
+    this.places = new THREE.BufferAttribute(
+      Float32Array.from({ length: most * 3 }, (_, i) => (i % 3 === 2 ? rr(-110, 0) : rr(-45, 45))),
+      3,
+    );
+    const geometry = new THREE.BufferGeometry().setAttribute('position', this.places);
+    const material = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: { uH: screenH, uColor: this.color, uSize: this.size, uAlpha: this.alpha },
+      vertexShader:
+        'uniform float uH,uSize;varying float vA;void main(){vec4 m=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(uSize*uH/max(-m.z,1.),1.5,uH*.03);vA=smoothstep(2.,10.,-m.z)*smoothstep(110.,60.,-m.z);gl_Position=projectionMatrix*m;}',
+      fragmentShader:
+        'uniform vec3 uColor;uniform float uAlpha;varying float vA;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(uColor,smoothstep(1.,.2,r)*vA*uAlpha);}',
+    });
+    this.points = new THREE.Points(geometry, material);
+    this.points.frustumCulled = false;
+    scene.add(this.points);
+  }
+
+  update(dt: number, snow: number, dust: number, at: THREE.Vector3) {
+    const amount = Math.max(snow, dust);
+    this.points.visible = amount > 0;
+    if (!amount) return;
+    const sand = dust > snow;
+    this.color.value.set(sand ? '#d99a62' : '#ffffff');
+    this.size.value = sand ? 0.16 : 0.24;
+    this.alpha.value = 0.35 + 0.5 * amount;
+    this.points.position.copy(at);
+    const { array } = this.places;
+    this.points.geometry.setDrawRange(0, Math.round((array.length / 3) * amount));
+    const wrap = (value: number, low: number, high: number) =>
+      value < low ? value + high - low : value > high ? value - high + low : value;
+    for (let i = 0; i < array.length; i += 3) {
+      array[i] = wrap(array[i] + (sand ? 34 : 7) * dt, -45, 45);
+      array[i + 1] = wrap(array[i + 1] - (sand ? 2 : 11) * dt, -45, 45);
+      array[i + 2] = wrap(array[i + 2] + 70 * dt, -110, 0);
+    }
+    this.places.needsUpdate = true;
+  }
+}

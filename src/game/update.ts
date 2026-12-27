@@ -83,7 +83,7 @@ function enter({ run, career, events }: Game, stage: number) {
   run.stage = stage;
   run.loop = career.tour;
   const { name, brief } = missionOf(run);
-  events.push({ type: 'mission' }, { type: 'notice', title: name, detail: brief, seconds: 2.8 });
+  events.push({ type: 'notice', title: name, detail: brief, seconds: 2.8 });
 }
 
 export function pause({ run }: Game) {
@@ -145,7 +145,7 @@ function moveThings(game: Game, dt: number) {
   for (let i = things.length - 1; i >= 0; i--) if (things[i].gone) things.splice(i, 1);
 }
 
-/** Show the land of a mission behind the menu. */
+/** Show the land of a mission, behind the menu or to fly over it. */
 export function visit(game: Game, stage: number) {
   const { run, islands, plane } = game;
   clearSky(game);

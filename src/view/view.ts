@@ -8,7 +8,7 @@ import { type Game, type GameEvent, SEA, surface, type Wingman } from '../game/s
 import { type Aircraft, alive, isEnemy, type Ship, type Thing } from '../game/things';
 import { clamp, damp, lerp, TAU } from '../math';
 import { bombModel, crateModel } from './crates';
-import { rain, RoundsView, TracersView, wake, wakeTick } from './effects';
+import { Flakes, rain, RoundsView, TracersView, wake, wakeTick } from './effects';
 import { Explosions } from './explosions';
 import { type Model, type ModelName, ModelShop, type Silhouette, spin } from './models';
 import type { Picture } from './renderer';
@@ -35,6 +35,7 @@ export class View {
   private readonly rounds: RoundsView;
   private readonly tracers: TracersView;
   private readonly rainfall: ReturnType<typeof rain>;
+  private readonly flakes: Flakes;
   private readonly player: Actor;
   private readonly wingmen: Actor[];
   private readonly reticle = aimingMark(0.3);
@@ -66,6 +67,7 @@ export class View {
     this.rounds = new RoundsView(air);
     this.tracers = new TracersView(air);
     this.rainfall = rain(air);
+    this.flakes = new Flakes(air);
     this.player = this.createAircraft('player');
     this.wingmen = game.wingmen.map(() => this.createAircraft('player'));
     for (const { root } of this.wingmen) root.scale.setScalar(0.85);
@@ -125,7 +127,7 @@ export class View {
         const { x, y, z, ship, size } = event;
         this.shake = Math.max(this.shake, { small: 0.12, large: 0.4, boss: 1 }[size]);
         sfx.boom({ small: 0.8, large: 1.5, boss: 2.2 }[size]);
-        if (ship) return explosions.surfaceBlast(x, y, z, size === 'boss' ? 3.4 : 2);
+        if (ship) return explosions.surfaceBlast(x, y, z, { small: 1.3, large: 2, boss: 3.4 }[size]);
         return explosions.blast(x, y, z, { small: 1.25, large: 2.1, boss: 3 }[size]);
       }
       case 'crashed': {
@@ -161,7 +163,8 @@ export class View {
         return sfx.crate();
       case 'mission':
         this.paletteTime = 0;
-        return;
+        explosions.land = missionOf(game.run).land;
+        return this.scenery.settle(missionOf(game.run));
       case 'notice':
       case 'ended':
       case 'finished':
@@ -277,19 +280,28 @@ export class View {
   }
 
   private drawShip(e: Ship, { root, inner, hull, wake: foam }: Actor) {
-    const { x, z, t, yaw, sinking } = e;
-    let y = SEA + Math.sin(t * 1.1) * 0.2,
-      lean = Math.sin(t * 0.9) * 0.02;
-    if (sinking !== undefined) {
+    const { x, z, t, yaw, sinking } = e,
+      dry = !missionOf(this.game.run).sea,
+      large = HULLS[e.type].length > 50;
+    let y = dry ? surface(this.game, x, z) : SEA + Math.sin(t * 1.1) * 0.2,
+      lean = dry ? 0 : Math.sin(t * 0.9) * 0.02;
+    foam!.visible = !dry && sinking === undefined;
+    if (dry) {
+      /* Vehicles stay where they are and burn */
+      if (sinking !== undefined) this.explosions.sinking(e, HULLS[e.type].length, !!e.boss);
+      if (sinking !== undefined || e.hp < (e.boss?.full ?? 0) * 0.6) this.explosions.smoulderShip(x, z);
+      else if (!large && Math.random() < 0.3) this.explosions.dirt(x, y, z + 4, true);
+    } else if (sinking !== undefined) {
       y -= sinking * sinking * (e.boss ? 0.8 : 1.6);
       lean += sinking * 0.1;
-      foam!.visible = false;
       this.explosions.sinking(e, HULLS[e.type].length, !!e.boss);
     } else if (e.hp < (e.boss ? e.boss.full * 0.6 : 26)) this.explosions.smoulderShip(x, z);
     root.position.y = y;
     root.rotation.y = yaw;
     inner!.rotation.z = lean;
-    hull!.emissive.setRGB(1, 0.7, 0.45).multiplyScalar(e.flash * 0.12);
+    if (dry && sinking !== undefined)
+      hull!.emissive.setRGB(0.3, 0.09, 0.02).multiplyScalar(Math.max(0, 1 - sinking / 4));
+    else hull!.emissive.setRGB(1, 0.7, 0.45).multiplyScalar(e.flash * 0.12);
   }
 
   private drawWingman({ x, y, z, bank }: Wingman, { root, inner, shadow }: Actor) {
@@ -316,10 +328,12 @@ export class View {
     this.moveCamera(dt);
     this.rainAmount = damp(this.rainAmount, missionOf(this.game.run).look.rain, 1, dt);
     this.rainfall(dt, this.rainAmount, this.picture.camera.position);
+    const { snow = 0, dust = 0 } = missionOf(this.game.run).look;
+    this.flakes.update(dt, snow, dust, this.picture.camera.position);
     this.picture.render(dt, this.hit);
   }
 
-  /** Colours change over a few seconds when a sector begins. */
+  /** Take on the colours of a mission. While a large ship is near, clouds and fog make way. */
   private blendPalette(dt: number) {
     const { run } = this.game,
       { look } = missionOf(run),
@@ -329,7 +343,7 @@ export class View {
       if (Math.abs(this.clear - want) > 0.01) this.scenery.blendTo(look, 0.2, this.clear);
       return;
     }
-    const jump = this.paletteTime === 0 && run.mode === 'title';
+    const jump = this.paletteTime === 0;
     this.paletteTime += dt;
     this.scenery.blendTo(look, jump || this.paletteTime > 4.6 ? 1 : 1 - Math.exp(-1.5 * dt), this.clear);
     this.reflectionTime -= dt;
@@ -426,7 +440,7 @@ export class View {
       { run, plane, area, time } = game,
       { camera } = this.picture;
     const { portrait } = area,
-      title = run.mode === 'title' || run.mode === 'over';
+      title = run.mode === 'title' || run.mode === 'over' || run.mode === 'won';
     chase.title = damp(chase.title, title ? 1 : 0, title ? 1 : 2.4, dt);
     chase.x = damp(chase.x, plane.x, 7, dt);
     chase.y = damp(chase.y, plane.y, 7, dt);

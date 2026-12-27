@@ -5,9 +5,11 @@ import { startBoss } from './game/bosses';
 import { addCrate } from './game/crates';
 import { roll } from './game/player';
 import { damage } from './game/scoring';
-import { MISSIONS, missionOf } from './game/missions';
+import { buy, nextMission, nextTour, readCareer } from './game/career';
+import { win } from './game/goals';
+import { missionOf } from './game/missions';
 import { createGame, type Game, setPortrait } from './game/state';
-import { begin, flyAgain, pause, resume, update } from './game/update';
+import { begin, flyAgain, pause, resume, update, visit } from './game/update';
 import { launchWave } from './game/waves';
 import { type Action, GamepadReader } from './input/gamepad';
 import { Pilot } from './input/pilot';
@@ -17,9 +19,10 @@ import { Archipelago } from './land/archipelago';
 import { clamp } from './math';
 import { element, load, save } from './page';
 import { Hud } from './view/hud';
+import { type Go, Menu, type Page } from './view/menu';
 import { createRenderer, Picture } from './view/renderer';
 import { growIslands, Scenery } from './view/scenery';
-import { engine, setSound, soundOn, startSound, tune } from './view/sound';
+import { engine, setSound, sfx, soundOn, startSound, tune } from './view/sound';
 import { View } from './view/view';
 
 const coarse = matchMedia('(pointer:coarse)').matches;
@@ -122,6 +125,7 @@ async function boot() {
     random: Math.random,
     islands: new Archipelago(shapes, Math.random),
     best: load('best', 0),
+    career: readCareer(load<unknown>('career', null)),
   });
   const host = element('game');
   const scenery = new Scenery(game.islands, shapes, coarse);
@@ -139,24 +143,36 @@ function play(game: Game, picture: Picture, view: View, host: HTMLElement) {
 
   /* ---------- Menu ---------- */
 
-  function showMenu() {
-    const { name } = missionOf(run),
-      score = Math.floor(run.score).toLocaleString(),
-      { mode } = run;
-    element('ttl').textContent =
-      mode === 'pause' ? 'Paused' : mode === 'over' ? 'Shot down' : 'Leeward Squadron';
-    element('go').textContent =
-      mode === 'pause' ? 'Resume' : mode === 'over' ? `Fly again from ${name}` : 'Take off';
-    element('again').hidden = mode === 'title';
-    if (mode === 'over')
-      element('msg').textContent = `Score ${score}. Best ${Math.floor(run.best).toLocaleString()}.`;
-    if (mode === 'pause') element('msg').textContent = `${name}, score ${score}.`;
+  const keep = () => save('career', game.career);
+
+  const menu = new Menu(game, {
+    choose(stage) {
+      visit(game, stage);
+      showMenu();
+    },
+    buy(upgrade) {
+      if (!buy(game.career, upgrade)) return;
+      sfx.crate();
+      keep();
+      showMenu();
+      const button = document.querySelector<HTMLButtonElement>(`[data-buy=${upgrade}]`);
+      (button?.disabled ? element('go') : button)?.focus();
+    },
+  });
+
+  function showMenu(page?: Page) {
+    menu.show(page);
     element('inv').textContent = `Pitch: ${pilot.inverted ? 'inverted' : 'normal'}`;
     element('snd').textContent = `Sound: ${soundOn() ? 'on' : 'off'}`;
     element('str').textContent = `Steer: ${TILT_NAMES[settings.steer]}`;
     element('scr').textContent = `Screen: ${settings.direction}`;
-    document.body.classList.toggle('play', mode === 'play' || mode === 'dying');
-    document.body.classList.toggle('mid', mode === 'pause' || mode === 'over');
+  }
+
+  /** From the map back to the title, with the mission that comes next behind it. */
+  function goHome() {
+    if (menu.page === 'map' && run.mode === 'title') visit(game, nextMission(game.career));
+    showMenu('home');
+    element('go').focus();
   }
 
   function stop() {
@@ -165,7 +181,7 @@ function play(game: Game, picture: Picture, view: View, host: HTMLElement) {
     pilot.letGo();
     engine(0, 1);
     void keepAwake(false);
-    showMenu();
+    showMenu('home');
     element('go').focus();
   }
 
@@ -188,16 +204,29 @@ function play(game: Game, picture: Picture, view: View, host: HTMLElement) {
     if (tilt) pilot.steering = 'tilt';
     else if (coarse) pilot.steering = 'touch';
     Object.assign(pilot.target, { x: plane.x, y: plane.y });
-    showMenu();
+    keep();
+    showMenu('home');
     void keepAwake(true);
   }
 
-  const go = () =>
-    launch(() => {
-      if (run.mode === 'pause') resume(game);
-      else if (run.mode === 'over') flyAgain(game);
-      else begin(game, 0);
-    });
+  const fly: Record<Exclude<Go, 'back'>, () => void> = {
+    resume: () => resume(game),
+    again: () => flyAgain(game),
+    next: () => begin(game, nextMission(game.career)),
+    tour() {
+      nextTour(game.career);
+      begin(game, 0);
+    },
+    fly() {
+      if (game.career.safe?.mission === missionOf(run).id) flyAgain(game);
+      else begin(game, run.stage);
+    },
+  };
+  function go() {
+    if (element<HTMLButtonElement>('go').disabled) return;
+    if (menu.go === 'back') goHome();
+    else void launch(fly[menu.go]);
+  }
 
   let awake: WakeLockSentinel | undefined;
   async function keepAwake(on: boolean) {
@@ -257,7 +286,7 @@ function play(game: Game, picture: Picture, view: View, host: HTMLElement) {
   const act: Record<Action, () => void> = {
     roll: () => roll(game),
     bomb: () => dropBomb(game),
-    pause: () => (run.mode === 'play' ? stop() : run.mode !== 'dying' && void go()),
+    pause: () => (run.mode === 'play' ? stop() : run.mode !== 'dying' && go()),
   };
   const KEYS: Record<string, Action> = {
     KeyE: 'roll',
@@ -281,10 +310,14 @@ function play(game: Game, picture: Picture, view: View, host: HTMLElement) {
       return;
     }
     const onButton = (e.target as HTMLElement).tagName === 'BUTTON';
-    const starts = e.code === 'KeyP' || ((e.code === 'Enter' || e.code === 'Space') && !onButton);
-    if (e.repeat || !starts || run.mode === 'dying') return;
+    if (e.repeat || run.mode === 'dying') return;
+    if (e.code === 'Escape' && menu.page !== 'home') return goHome();
+    const starts =
+      (e.code === 'KeyP' && run.mode === 'pause') ||
+      ((e.code === 'Enter' || e.code === 'Space') && !onButton);
+    if (!starts) return;
     e.preventDefault();
-    void go();
+    go();
   });
   addEventListener('keyup', (e) => pilot.release(e.code));
 
@@ -339,8 +372,15 @@ function play(game: Game, picture: Picture, view: View, host: HTMLElement) {
   document.addEventListener('fullscreenchange', () => void lockScreen(run.mode === 'play'));
 
   const onClick = (id: string, action: () => void) => element(id).addEventListener('click', action);
-  onClick('go', () => void go());
-  onClick('again', () => void launch(() => begin(game, 0)));
+  onClick('go', go);
+  onClick('again', () => void launch(() => begin(game, run.stage)));
+  onClick('toShop', () => showMenu('shop'));
+  onClick('toMap', () => {
+    /* Leaves the mission. The safe point stays */
+    visit(game, run.mode === 'pause' ? run.stage : nextMission(game.career));
+    showMenu('map');
+  });
+  onClick('home', goHome);
   onClick('menuBtn', stop);
   onClick('inv', () => {
     pilot.inverted = !pilot.inverted;
@@ -382,10 +422,13 @@ function play(game: Game, picture: Picture, view: View, host: HTMLElement) {
     view.update(dt);
     for (const event of game.events) {
       if (event.type === 'notice') hud.notice(event.title, event.detail, event.seconds);
-      if (event.type === 'ended') {
+      if (event.type === 'saved') keep();
+      if (event.type === 'ended' || event.type === 'finished') {
         save('best', run.best);
         void keepAwake(false);
-        showMenu();
+        pilot.letGo();
+        engine(0, 1);
+        showMenu('home');
         element('go').focus();
       }
     }
@@ -421,23 +464,22 @@ function play(game: Game, picture: Picture, view: View, host: HTMLElement) {
     const seconds = (now - previous) / 1000,
       dt = clamp(seconds, 0.0001, 0.05);
     previous = now;
+    /* Before drawing, because a new size empties the picture */
+    keepSmooth(seconds);
     step(dt);
     view.render(dt);
     hud.update(game, dt);
     hum();
-    keepSmooth(seconds);
   }
 
   new ResizeObserver(resize).observe(host);
   resize();
-  /* Fly on for a while, so that there are islands behind the title */
-  game.islands.next = -950;
-  for (let i = 0; i < 330; i++) game.islands.update(0.05, 80, MISSIONS[0]);
+  visit(game, nextMission(game.career));
   view.update(0.016);
   view.render(0.016);
+  game.events.length = 0;
   showMenu();
   element('load').hidden = true;
-  element<HTMLButtonElement>('go').disabled = false;
   /* For the console and for the browser checks */
   window.__game = {
     game,
@@ -446,7 +488,7 @@ function play(game: Game, picture: Picture, view: View, host: HTMLElement) {
     screenState,
     settings,
     step,
-    rules: { begin, startBoss, launchWave, addCrate, damage, roll, dropBomb, bombSight },
+    rules: { begin, visit, win, startBoss, launchWave, addCrate, damage, roll, dropBomb, bombSight },
   };
   window.__ok = true;
   requestAnimationFrame(frame);

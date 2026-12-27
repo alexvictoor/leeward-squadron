@@ -1,12 +1,13 @@
 /* The world around the aircraft: sky, sea, islands, volumetric clouds and fog. */
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import type { Look } from '../game/missions';
+import type { Land, Look, Mission } from '../game/missions';
 import { SEA } from '../game/state';
 import { type Archipelago, type Isle, SLOTS } from '../land/archipelago';
 import { createIsland, heightAt, type Island, type IslandKind } from '../land/island';
 import { layered } from '../land/noise';
 import { lerp, seeded } from '../math';
+import { Forest } from './forest';
 import { CLOUD_FS, LAND_FS, MIX_FS, QUAD_VS, SEA_FS, SKY_FS, WORLD_VS } from './shaders';
 import { heightTexture, noiseTexture, volumeTexture, waveTexture } from './textures';
 
@@ -31,6 +32,12 @@ export const U = {
   uHaze: number(),
   uChop: number(),
   uFlash: number(),
+  uLand: number(),
+  uDry: number(),
+  uRidge: number(),
+  uAurora: number(),
+  uIce: number(),
+  uShore: color(),
   uWave: texture(),
   uNoise: texture(),
   uVol: texture(),
@@ -53,7 +60,21 @@ const ISLANDS: readonly [IslandKind, seed: number][] = [
   ['atoll', 1.9],
   ['islets', 6.6],
   ['islets', 2.8],
+  ['mesa', 8.1],
+  ['mesa', 3.3],
+  ['towers', 5.2],
+  ['towers', 1.7],
+  ['peaks', 6.4],
+  ['peaks', 2.9],
 ];
+
+const LANDS: readonly Land[] = ['tropic', 'jungle', 'desert', 'snow'];
+const BEACHES: Record<Land, string> = {
+  tropic: '#ffffff',
+  jungle: '#d6cdb8',
+  desert: '#ffcf9a',
+  snow: '#8b929c',
+};
 
 type Palm = [x: number, height: number, z: number, scale: number, turn: number];
 interface ShapeView {
@@ -72,7 +93,7 @@ interface SlotView {
 /** Let the page paint between slow steps. */
 const breathe = () => new Promise<void>((done) => setTimeout(done));
 
-/** Make the ten islands and the textures. Progress runs from 0 to 1. */
+/** Make the islands and the textures. Progress runs from 0 to 1. */
 export async function growIslands(phone: boolean, progress: (done: number) => void): Promise<Island[]> {
   U.uWave.value = waveTexture();
   U.uNoise.value = noiseTexture();
@@ -98,7 +119,10 @@ export class Scenery {
   private readonly sun = new THREE.DirectionalLight(0xffffff, 2.6);
   private readonly fill = new THREE.HemisphereLight(0xffffff, 0x334455, 1);
   private readonly sea: THREE.Mesh;
+  private readonly plain: THREE.Mesh;
   private readonly dome: THREE.Mesh;
+  private readonly forest: Forest;
+  private palmsGrow = true;
   private readonly slots: SlotView[];
   private readonly shapes = new Map<Island, ShapeView>();
   private readonly clouds;
@@ -131,13 +155,19 @@ export class Scenery {
       new THREE.ShaderMaterial({ uniforms: U, defines, vertexShader: WORLD_VS, fragmentShader, ...more });
 
     this.sea = new THREE.Mesh(new THREE.PlaneGeometry(9000, 4600).rotateX(-Math.PI / 2), material(SEA_FS));
+    this.plain = new THREE.Mesh(
+      this.sea.geometry,
+      material(LAND_FS, { uniforms: { ...U, uAsh: number() }, defines: { ...defines, FLOOR: 1 } }),
+    );
     this.sea.position.set(0, SEA, -2200);
+    this.plain.position.copy(this.sea.position);
+    this.forest = new Forest(this.scene, islands, phone);
     this.dome = new THREE.Mesh(
       new THREE.SphereGeometry(4000, 32, 20),
       material(SKY_FS, { side: THREE.BackSide, depthWrite: false }),
     );
     this.dome.renderOrder = -10;
-    for (const mesh of [this.sea, this.dome]) {
+    for (const mesh of [this.sea, this.plain, this.dome]) {
       mesh.frustumCulled = false;
       this.scene.add(mesh);
     }
@@ -148,7 +178,7 @@ export class Scenery {
       const ash = number();
       const mesh = new THREE.Mesh(
         new THREE.BufferGeometry(),
-        material(LAND_FS, { uniforms: { ...U, uSeed: number(i), uAsh: ash } }),
+        material(LAND_FS, { uniforms: { ...U, uAsh: ash }, defines: { ...defines, FLOOR: 0 } }),
       );
       const palms = new THREE.InstancedMesh(palm, palmMaterial, phone ? 90 : 240);
       for (const object of [mesh, palms]) {
@@ -205,13 +235,30 @@ export class Scenery {
       this.onLightning();
     }
     this.followIslands();
+    this.forest.move(speed * dt);
+  }
+
+  /** Another mission: change what the land is made of, and what grows on it. */
+  settle({ land, sea, look }: Mission) {
+    U.uLand.value = LANDS.indexOf(land);
+    U.uDry.value = sea ? 0 : 1;
+    U.uShore.value.set(BEACHES[land]);
+    U.uRidge.value = look.ridge ?? 0;
+    U.uAurora.value = look.aurora ?? 0;
+    U.uIce.value = look.ice ?? 0;
+    this.sea.visible = sea;
+    this.plain.visible = !sea;
+    this.palmsGrow = sea && (land === 'tropic' || land === 'jungle');
+    this.followIslands();
+    this.forest.plant(sea ? null : land);
   }
 
   followIslands() {
     this.islands.isles.forEach((isle, i) => {
       const { mesh, palms } = this.slots[i];
       if (isle.on) this.reshape(isle, i);
-      mesh.visible = palms.visible = isle.on;
+      mesh.visible = isle.on;
+      palms.visible = isle.on && this.palmsGrow;
       mesh.position.set(isle.x, SEA, isle.z);
       palms.position.copy(mesh.position);
       U.uIs.value[i].set(isle.x, isle.z, isle.turn, isle.size);
@@ -268,7 +315,7 @@ export class Scenery {
 
   render(renderer: THREE.WebGLRenderer, target: THREE.WebGLRenderTarget, camera: THREE.PerspectiveCamera) {
     this.dome.position.copy(camera.position);
-    this.sea.position.x = camera.position.x;
+    this.sea.position.x = this.plain.position.x = camera.position.x;
     renderer.setRenderTarget(this.target);
     renderer.clear();
     renderer.render(this.scene, camera);

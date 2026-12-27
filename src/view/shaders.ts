@@ -8,6 +8,8 @@ const CLOUD_HI = 78;
 const COMMON = `
 precision highp sampler3D;
 uniform float uTime,uDist,uCover,uDens,uFog,uHaze,uChop,uFlash;uniform vec3 uSunDir,uSun,uTop,uLow,uDeep,uShal;
+/* What the land is made of (0 tropic, 1 jungle, 2 desert, 3 snow), whether the plain is dry (0 or 1), and the tint of beaches */
+uniform float uLand,uDry,uRidge,uAurora,uIce;uniform vec3 uShore;
 uniform sampler2D uWave,uNoise,uH0,uH1,uH2;uniform sampler3D uVol;uniform vec4 uIs[3];uniform float uIsH[3];
 #define SEA ${SEA.toFixed(1)}
 #define CLO ${CLOUD_LO.toFixed(1)}
@@ -36,7 +38,14 @@ export const SKY_FS = `varying vec3 vW;${COMMON}
 void main(){vec3 d=normalize(vW-cameraPosition);vec3 c=sky(d);float mu=dot(d,uSunDir);
  /* High thin cloud, streaked by the wind */
  if(d.y>.02){vec2 q=d.xz/(d.y+.12);float n=texture2D(uNoise,q*vec2(.05,.13)+uTime*.0006).r*.6+texture2D(uNoise,q*vec2(.16,.42)+.3).g*.4;c=mix(c,uLow*1.05+uSun*.12*pow(max(mu,0.),3.),smoothstep(.46,.8,n)*.5*smoothstep(.02,.22,d.y));}
- c+=uSun*(smoothstep(.9992,.9996,mu)*5.*step(uCover,.6)+pow(max(mu,0.),700.)*.7);gl_FragColor=vec4(c,1.);}`;
+ c+=uSun*(smoothstep(.9992,.9996,mu)*5.*step(uCover,.6)+pow(max(mu,0.),700.)*.7);
+ if(uAurora>0.&&d.y>.01){vec2 q=d.xz/(d.y+.35);float n=texture2D(uNoise,vec2(q.x*.045+uTime*.0012,q.y*.02+uTime*.0006)).r,rays=texture2D(uNoise,vec2(q.x*.5+uTime*.004,q.y*.03)).g;
+  float band=pow(smoothstep(.15,.0,abs(n-.5)),2.);c+=uAurora*band*(.45+1.3*smoothstep(.3,.75,rays))*mix(vec3(.08,1.,.45),vec3(.5,.22,.95),smoothstep(.16,.55,d.y+rays*.1))*smoothstep(.0,.1,d.y)*1.7;
+  vec2 g=vec2(atan(d.x,-d.z),d.y)*70.,i=floor(g);float k=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5);c+=uAurora*step(.93,k)*smoothstep(.16,.0,length(fract(g)-.5))*vec3(.8,.9,1.)*(1.-band);}
+ /* Mountains on the horizon, in two ranges that take on the colour of the air */
+ if(uRidge>0.){float a=atan(d.x,-d.z);for(int i=0;i<2;i++){float k=float(i),n=texture2D(uNoise,vec2(a*(.16+k*.07)+k*.4,.37+k*.21)).r*.6+texture2D(uNoise,vec2(a*.71+k*.3,.71)).g*.3+texture2D(uNoise,vec2(a*2.9,.13+k*.3)).b*.1;
+  float top=uRidge*max(n-.33+.06*(1.-k),0.)*(.36-.1*k);vec3 far=mix(uLow,uTop*.6+uDeep*.15,.3+.22*k);c=mix(c,far,smoothstep(.0012,-.0012,d.y-top)*(1.-exp(-uRidge*4.)));}}
+ gl_FragColor=vec4(c,1.);}`;
 
 export const SEA_FS = `varying vec3 vW;${COMMON}
 void main(){
@@ -54,7 +63,7 @@ void main(){
  float reef=texture2D(uNoise,s*.021).g;thin*=mix(1.,smoothstep(.3,.62,reef),smoothstep(1.5,5.,depth)*.7);
  body=mix(body,uShal,clamp(thin*1.15,0.,1.));
  float ripple=texture2D(uWave,(s+wind)*.032).z;
- body=mix(body,vec3(.86,.78,.55)*(.82+.25*ripple),exp(-max(depth,0.)*.95)*.8);
+ body=mix(body,vec3(.86,.78,.55)*uShore*(.82+.25*ripple),exp(-max(depth,0.)*.95)*.8);
  float shade=cloudShade(vW)*(near>0.||h>-39.?hillShade(vW+vec3(0.,.3,0.),0.):1.);
  float dif=max(dot(N,uSunDir),0.);
  vec3 col=body*(uSun*dif*.42*shade+ambient(1.)*.72);
@@ -69,43 +78,92 @@ void main(){
  float surf=smoothstep(3.6,.2,depth)*smoothstep(-.1,.9,roll)*smoothstep(.36,.62,fn)+smoothstep(.8,.0,depth)*.75;
  float gust=texture2D(uNoise,s*.0043+.5).g;float cap=smoothstep(.3-uChop*.12,.62,b.z*.5+c.z*.55)*smoothstep(.45-uChop*.15,.75,gust)*smoothstep(.42,.66,texture2D(uNoise,mat2(.8,.6,-.6,.8)*s*.041).b*.6+texture2D(uNoise,s*.0137).b*.4)*(.05+uChop*.85);
  col=mix(col,(uSun*.3*shade+ambient(1.)*.85)*vec3(.95,1.,1.),clamp(surf+cap*.8,0.,.92));
+ /* Ice floes: cells with gaps of water in between */
+ if(uIce>0.){vec2 p=s*.045,i=floor(p),f=fract(p);float f1=9.,f2=9.,id=0.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y),q=fract(sin(vec2(dot(i+g,vec2(127.1,311.7)),dot(i+g,vec2(269.5,183.3))))*43758.5);vec2 r=g+q*.8+.1-f;float d=dot(r,r);if(d<f1){f2=f1;f1=d;id=q.x;}else f2=min(f2,d);}
+  float edge=sqrt(f2)-sqrt(f1)+(texture2D(uNoise,s*.06).b-.5)*.12,there=step(id,uIce*smoothstep(.36,.6,texture2D(uNoise,s*.0016).r+.06));
+  float floe=there*smoothstep(.1,.13,edge),rim=there*smoothstep(.05,.1,edge)-floe;vec3 lid=vec3(.62,.7,.78)*(.86+.28*texture2D(uNoise,s*.03).g)*(uSun*max(uSunDir.y,.15)*.75*shade+ambient(1.)*.8);
+  col=mix(col,lid,floe);col=mix(col,uShal*(uSun*.2+ambient(1.)),max(rim,0.)*.7);}
  col=mix(col,sky(normalize(vec3(-V.x,0.,-V.z))),smoothstep(900.,2200.,dist));
  gl_FragColor=vec4(col,1.);}`;
 
-export const LAND_FS = `varying vec3 vW;uniform float uSeed,uAsh;${COMMON}
+export const LAND_FS = `varying vec3 vW;uniform float uAsh;${COMMON}
 float nz(vec2 s){return texture2D(uNoise,s).b*.6+texture2D(uNoise,s*2.7).g*.4;}
 /* Tree crowns: rounded cells, returned as height so they also bend the light */
 float crowns(vec2 s){vec2 i=floor(s),f=fract(s);float m=1.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y);vec2 q=fract(sin(vec2(dot(mod(i+g,512.),vec2(127.1,311.7)),dot(mod(i+g,512.),vec2(269.5,183.3))))*43758.5);vec2 r=g+q*.8+.1-f;m=min(m,dot(r,r)*(1.+q.x*.8));}return sqrt(max(1.-m*1.5,0.));}
+/* Relief of the plain. It only bends the light: the ground that aircraft fly over is flat */
+float swell(vec2 s){float n=texture2D(uNoise,s*.0031).r;if(uLand>2.5)return n*34.+texture2D(uNoise,s*.017).g*3.;if(uLand>1.5)return (1.-abs(n-.5)*3.2)*15.+sin(dot(s,vec2(.33,.21))+n*40.)*.13+texture2D(uNoise,s*.02).g*3.;return n*22.+texture2D(uNoise,s*.012).g*6.;}
+/* Middle of the river that winds through the jungle */
+float river(float y){return 108.+34.*sin(y*.0061)+16.*sin(y*.0173);}
+float feet(vec2 p){float h=ground(p);return mix(h,max(h,0.),uDry);}
 void main(){
- vec2 s=vec2(vW.x,vW.z-uDist);float h=vW.y-SEA,dist=distance(vW,cameraPosition),near=smoothstep(330.,60.,dist),hh=h*.5;float e=mix(1.4,.5,near);
+ vec2 s=vec2(vW.x,vW.z-uDist);float dist=distance(vW,cameraPosition),near=smoothstep(330.,60.,dist);float e=mix(1.4,.5,near);
+#if FLOOR
+ float h=0.;vec3 G=vec3(0.,1.,0.);
+#else
+ float h=vW.y-SEA;
  float hx=ground(vW.xz+vec2(e,0.))-ground(vW.xz-vec2(e,0.)),hz=ground(vW.xz+vec2(0.,e))-ground(vW.xz-vec2(0.,e));
- vec3 G=normalize(vec3(-hx,2.*e,-hz));float slope=1.-G.y;
+ vec3 G=normalize(vec3(-hx,2.*e,-hz));
+#endif
+ float hh=h*.5,slope=1.-G.y;
+ if(uDry>0.){float w=swell(s);G=normalize(G+vec3(w-swell(s+vec2(3.,0.)),0.,w-swell(s+vec2(0.,3.)))/3.*smoothstep(12.,0.,h));}
  float n1=nz(s*.012),n2=nz(s*.05+.3),n3=nz(s*.19+.7);
- float rockN=n2*.6+n3*.4;
- float tree=smoothstep(.52,.34,slope+(n2-.5)*.35)*smoothstep(1.3,2.6,h+(n2-.5)*2.6)*(1.-smoothstep(22.,33.,hh+(n1-.5)*16.)*.96)*(1.-uAsh*smoothstep(12.,21.,hh+(n2-.5)*10.));
- float grass=smoothstep(.6,.3,slope+(n3-.5)*.3)*smoothstep(1.,2.,h)*(1.-uAsh*smoothstep(16.,25.,hh+(n2-.5)*9.));
- vec2 q=s*1.15;float cr=0.;s+=h*vec2(.55,.4);vec3 N=G;
+ float rockN=n2*.6+n3*.4,jungle=step(.5,uLand)*step(uLand,1.5),shine=0.;
+ float tree=0.,grass=0.;vec2 q=s*mix(1.15,.5,jungle);float cr=0.;s+=h*vec2(.55,.4);vec3 N=G;
+ if(uLand<1.5){
+  tree=smoothstep(.52,.34,slope-jungle*.12+(n2-.5)*.35)*max(smoothstep(1.3,2.6,h+(n2-.5)*2.6),uDry)*(1.-smoothstep(22.+jungle*30.,33.+jungle*36.,hh+(n1-.5)*16.)*.96)*(1.-uAsh*smoothstep(12.,21.,hh+(n2-.5)*10.));
+  grass=smoothstep(.6,.3,slope-jungle*.1+(n3-.5)*.3)*max(smoothstep(1.,2.,h),uDry)*(1.-uAsh*smoothstep(16.,25.,hh+(n2-.5)*9.));
+  /* Clearings */
+  tree*=1.-uDry*.75*smoothstep(.66,.7,n1+(n3-.5)*.12)*smoothstep(8.,0.,h);tree=mix(tree,max(tree,.8*smoothstep(.2,.1,slope)),jungle*uDry*(1.-smoothstep(.64,.7,n1)));
+ }else if(uLand>2.5)tree=smoothstep(.5,.56,n1*.7+n2*.3)*smoothstep(.34,.2,slope)*max(smoothstep(1.5,3.,h),uDry)*smoothstep(17.,9.,hh+(n2-.5)*8.);
 #if DETAIL
  cr=.42;if(tree>.02&&near>0.){float c0=crowns(q);float cx=crowns(q+vec2(.22,0.)),cz=crowns(q+vec2(0.,.22));N=normalize(G+vec3(c0-cx,0.,c0-cz)*.95*tree*near);cr=mix(cr,c0,near);}
 #else
  cr=n3;
 #endif
  float r0=nz(s*.11),rx=nz(s*.11+vec2(.006,0.)),rz=nz(s*.11+vec2(0.,.006));
- N=normalize(N+vec3(r0-rx,0.,r0-rz)*3.4*(1.-tree));
+ N=normalize(N+vec3(r0-rx,0.,r0-rz)*3.4*(1.-tree)*mix(1.,uLand>1.5?.45:.8,smoothstep(.2,.0,slope)));
  vec3 rock=mix(vec3(.16,.13,.115),vec3(.36,.3,.25),smoothstep(.3,.7,rockN));rock=mix(rock,vec3(.075,.068,.07),uAsh*.75);
- float strata=smoothstep(.35,.65,texture2D(uNoise,vec2(h*.06,s.x*.004)).b);rock*=.78+.4*strata;
- vec3 c=rock;
- c=mix(c,mix(vec3(.17,.26,.07),vec3(.32,.36,.12),n1),grass*.9);
- vec3 leaf=mix(vec3(.026,.075,.03),vec3(.1,.165,.05),smoothstep(.3,.75,n2*.6+n1*.4));leaf*=.45+.85*cr;
- c=mix(c,leaf,tree);
- float wet=smoothstep(.9,.15,h+(n2-.5)*.5);vec3 sand=mix(vec3(.66,.57,.39),vec3(.52,.43,.28),n3)*mix(1.,.62,wet);sand=mix(sand,vec3(.2,.18,.17),uAsh*.35);
- c=mix(c,sand,smoothstep(2.3,1.1,h+(n2-.5)*1.6)*smoothstep(.45,.2,slope));
+ float strata=smoothstep(.35,.65,texture2D(uNoise,vec2(h*.06,s.x*.004)).b);
+ float wet=smoothstep(.9,.15,h+(n2-.5)*.5);
+ vec3 c,sand=mix(vec3(.66,.57,.39),vec3(.52,.43,.28),n3)*uShore*mix(1.,.62,wet*(1.-uDry));sand=mix(sand,vec3(.2,.18,.17),uAsh*.35);
+ if(uLand<1.5){
+  rock=mix(rock,mix(vec3(.17,.17,.15),vec3(.44,.43,.38),smoothstep(.3,.7,rockN)),jungle);rock*=.78+.4*strata;c=rock;
+  c=mix(c,mix(vec3(.17,.26,.07),vec3(.32,.36,.12),n1),grass*.9);
+  vec3 leaf=mix(vec3(.026,.075,.03),vec3(.1,.165,.05),smoothstep(.3,.75,n2*.6+n1*.4));leaf*=.45+.85*cr;leaf=mix(leaf,mix(vec3(.018,.052,.02),vec3(.062,.115,.032),smoothstep(.25,.8,n1*.5+n2*.3+n3*.2))*(.4+.95*cr),jungle);
+  c=mix(c,leaf,tree);
+ }else if(uLand<2.5){
+  /* Red stone in layers, orange sand on everything gentle, and grey-green scrub */
+  float band=texture2D(uNoise,vec2(h*.035+n2*.02,.3)).g;
+  rock=mix(vec3(.25,.085,.045),vec3(.6,.27,.14),smoothstep(.3,.7,band*.7+rockN*.3))*(.72+.5*strata);rock=mix(rock,vec3(.66,.42,.27),smoothstep(.62,.7,band)*.6);
+  vec3 dune=mix(vec3(.55,.23,.1),vec3(.74,.42,.2),smoothstep(.25,.75,n1*.6+n3*.4));
+  c=mix(rock,dune,smoothstep(.3,.12,slope+(n3-.5)*.16));
+  float scrub=smoothstep(.55,.6,n3)*smoothstep(.42,.6,n1)*smoothstep(.25,.1,slope);c=mix(c,vec3(.17,.17,.09),scrub*.75);
+  c=mix(c,vec3(.6,.44,.31),uDry*smoothstep(.68,.78,texture2D(uNoise,s*.0042+.2).g)*smoothstep(3.,0.,h)*.5);
+ }else{
+  rock=mix(vec3(.075,.08,.095),vec3(.23,.235,.25),smoothstep(.3,.7,rockN))*(.75+.4*strata);
+  float snow=smoothstep(.56,.34,slope+(n3-.5)*.34)*max(smoothstep(.8,2.4,h+(n2-.5)*2.),uDry);
+  vec3 white=mix(vec3(.6,.66,.74),vec3(.74,.77,.8),smoothstep(.3,.7,n1*.5+n2*.5));
+  c=mix(rock,white,snow);
+  c=mix(c,mix(vec3(.02,.045,.04),white,smoothstep(.45,.95,cr)*.7),tree);
+ }
+ c=mix(c,sand,(1.-uDry)*smoothstep(2.3,1.1,h+(n2-.5)*1.6)*smoothstep(.45,.2,slope));
+#if FLOOR
+ /* Water in the plain: a river in the jungle, frozen lakes in the snow */
+ float off=abs(vW.x-river(s.y))+(n2-.5)*9.;
+ if(jungle>.5){c=mix(c,vec3(.24,.19,.11),smoothstep(21.,16.,off));shine=smoothstep(16.5,15.5,off);tree*=1.-smoothstep(21.,16.,off);}
+ if(uLand>2.5)shine=smoothstep(.655,.665,texture2D(uNoise,s*.0036+.4).g+(n2-.5)*.05)*.75;
+ if(shine>0.){N=normalize(mix(N,vec3(0.,1.,0.),shine));c=mix(c,uLand>2.5?vec3(.2,.34,.44):vec3(.09,.1,.05),shine);}
+#endif
  float sh=cloudShade(vW)*hillShade(vW+G*.35,h);
  float dif=max(dot(N,uSunDir),0.);
- float ao=clamp(1.-(ground(vW.xz+vec2(3.,0.))+ground(vW.xz-vec2(3.,0.))+ground(vW.xz+vec2(0.,3.))+ground(vW.xz-vec2(0.,3.))-4.*h)*.045,.35,1.15);
+ float ao=clamp(1.-(feet(vW.xz+vec2(3.,0.))+feet(vW.xz-vec2(3.,0.))+feet(vW.xz+vec2(0.,3.))+feet(vW.xz-vec2(0.,3.))-4.*h)*.045,.35,1.15);
  vec3 lit=c*(uSun*dif*sh*.92+ambient(N.y*.5+.5)*ao*.95);
- lit+=c*uSun*vec3(.5,.7,.1)*tree*cr*.12*sh;
- if(h<0.)lit=mix(uShal*.5,lit,exp(h*.7));
+ lit+=c*uSun*vec3(.5,.7,.1)*tree*cr*.12*sh*step(uLand,1.5);
+ if(shine>0.){vec3 V=normalize(cameraPosition-vW),r=reflect(-V,normalize(N+vec3(n3-.5,0.,n2-.5)*.06));r.y=abs(r.y);lit=mix(lit,sky(r)*.85,shine*(.12+.75*pow(1.-max(V.y,0.),4.)));lit+=uSun*sh*shine*pow(max(dot(r,uSunDir),0.),180.)*.8;}
+ if(h<0.&&uDry<.5)lit=mix(uShal*.5,lit,exp(h*.7));
+#if FLOOR
+ lit=mix(lit,sky(normalize(vec3(vW.x-cameraPosition.x,0.,vW.z-cameraPosition.z))),smoothstep(900.,2200.,dist));
+#endif
  gl_FragColor=vec4(lit,1.);}`;
 
 /* Clouds and fog are marched through at reduced resolution, stopping at whatever the depth buffer says is in the way */

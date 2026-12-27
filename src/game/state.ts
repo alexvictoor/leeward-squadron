@@ -146,7 +146,7 @@ export type GameEvent =
   | { type: 'hurt' }
   /** The player was shot down. */
   | { type: 'downed' }
-  /** Another mission begins, or is shown behind the menu. */
+  /** The land of another mission is laid out. */
   | { type: 'mission' }
   /** Something worth saving has changed in the career. */
   | { type: 'saved' }

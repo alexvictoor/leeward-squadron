@@ -25,7 +25,7 @@ export type ModelName = 'player' | AircraftType | ShipType;
 
 const C = (h: string) => new THREE.Color(h);
 /* Collects parts into one geometry with vertex colours */
-class Kit {
+export class Kit {
   private p: number[] = [];
   private n: number[] = [];
   private c: number[] = [];
@@ -669,6 +669,160 @@ function battleship(): Plan {
   return { geo: k.done(), scale: HULLS.battleship.scale };
 }
 
+/* ---------- Vehicles: front towards -z, ground at y = 0 ---------- */
+function tank(): Plan {
+  const k = new Kit(),
+    green = '#59623c',
+    dark = '#3f4630';
+  for (const s of [-1, 1]) {
+    k.box(0.75, 0.9, 5.4, s * 1.35, 0.55, 0, '#23211d');
+    for (let i = 0; i < 5; i++) k.tube(0.4, 0.4, 0.82, s * 1.35, 0.48, -2 + i, '#4a4638', 'x', 10);
+  }
+  k.box(2.1, 0.8, 5, 0, 0.95, 0, green);
+  k.box(3.3, 0.18, 5.2, 0, 1.2, 0, dark);
+  k.box(2.3, 0.35, 2, 0, 1.4, 1.2, green);
+  k.tube(0.95, 1.12, 0.8, 0, 1.75, -0.2, green, 'y', 12);
+  k.tube(0.42, 0.42, 0.25, 0.25, 2.25, 0.1, dark, 'y', 10);
+  k.tube(0.09, 0.12, 2.8, 0, 1.8, -2.4, '#2c2f26', 'z', 8);
+  return { geo: k.done(), scale: HULLS.tank.scale };
+}
+function truck(): Plan {
+  const k = new Kit(),
+    cloth: Paint = (_x, y) => C(y > 2.4 ? '#8a8460' : '#6d6a4c');
+  for (const s of [-1, 1])
+    for (const z of [-2, 1.1, 2.3]) k.tube(0.45, 0.45, 0.35, s * 1.05, 0.45, z, '#1f1d1a', 'x', 12);
+  k.box(1.9, 0.25, 6.2, 0, 0.85, 0, '#33352a');
+  k.box(1.5, 0.75, 1.5, 0, 1.3, -2.4, '#59623c');
+  k.box(1.9, 1.35, 1.2, 0, 1.6, -1.15, '#59623c');
+  k.box(1.7, 0.5, 0.06, 0, 1.95, -1.77, '#152831');
+  k.box(2.1, 0.7, 3.5, 0, 1.3, 1.35, '#4d5536');
+  k.add(
+    new THREE.CylinderGeometry(1.05, 1.05, 3.4, 14, 1, false, 0, Math.PI),
+    cloth,
+    new THREE.Matrix4()
+      .makeRotationZ(Math.PI / 2)
+      .premultiply(new THREE.Matrix4().makeRotationY(Math.PI / 2))
+      .setPosition(0, 1.7, 1.35),
+  );
+  return { geo: k.done(), scale: HULLS.truck.scale };
+}
+/** An engine, armored wagons with guns, and the rails it runs on. */
+function train(): Plan {
+  const k = new Kit(),
+    steel = '#8d979a',
+    dark = '#5c666a';
+  k.box(5, 0.16, 1400, 0, 0.06, 0, '#6d5c49');
+  for (const s of [-1, 1]) k.box(0.14, 0.24, 1400, s * 1.15, 0.24, 0, '#8d8478');
+  k.tube(1.35, 1.35, 9, 0, 2.6, -28, '#4a5256', 'z', 18);
+  k.tube(0.45, 0.6, 1.5, 0, 4.5, -31.5, '#1c1f21');
+  k.tube(0.6, 0.6, 0.8, 0, 4.1, -27.5, '#1c1f21');
+  k.box(3.3, 1.2, 12, 0, 1.2, -27.5, dark);
+  k.box(3.4, 3.2, 3.2, 0, 3.3, -22.4, steel);
+  for (let i = 0; i < 4; i++) {
+    const z = -13.5 + i * 13;
+    k.box(3.5, 2.7, 12, 0, 2.3, z, i % 2 ? steel : '#97a08c');
+    k.box(3.7, 0.25, 12.2, 0, 3.75, z, dark);
+    for (const s of [-1, 1])
+      for (let w = -4; w <= 4; w += 2) k.box(0.08, 0.35, 0.9, s * 1.77, 2.7, z + w, '#14181a');
+    turret(k, z - 3, 3.9, 0.85, -1);
+    turret(k, z + 3, 3.9, 0.85, 1);
+    for (const s of [-1, 1])
+      for (const w of [-4.4, -2.9, 2.9, 4.4]) k.tube(0.5, 0.5, 0.3, s * 1.2, 0.75, z + w, '#1b1d1e', 'x', 12);
+  }
+  return { geo: k.done(), scale: HULLS.train.scale };
+}
+/** Four engines and a long, pale body. */
+function heavy(): Plan {
+  const k = new Kit(),
+    t = tone('#6c6f52', '#b9bcae');
+  k.add(
+    body(
+      [
+        [-13.4, 0.5, 0.5],
+        [-12.6, 1.15, 1.2],
+        [-9, 1.35, 1.45],
+        [2, 1.35, 1.45],
+        [8, 0.95, 1.05, 0.2],
+        [13, 0.45, 0.55, 0.5],
+        [14.2, 0.15, 0.2, 0.6],
+      ],
+      22,
+    ),
+    t,
+  );
+  both(
+    k,
+    [
+      [0.7, -0.4, -5, 5.6, 0.55],
+      [6, 0, -4, 4.6, 0.42],
+      [12, 0.5, -2.7, 3.2, 0.26],
+      [17, 0.95, -1.4, 1.8, 0.12],
+      [18.6, 1.1, -0.7, 0.7, 0.04],
+    ],
+    t,
+  );
+  both(
+    k,
+    [
+      [0.2, 0.7, 9.8, 2.8, 0.2],
+      [3.6, 0.8, 10.5, 1.9, 0.13],
+      [5.6, 0.85, 11.2, 0.7, 0.04],
+    ],
+    t,
+  );
+  k.add(
+    wing(
+      [
+        [0, 0.8, 8.6, 4.6, 0.2],
+        [0, 3.6, 10.2, 2.9, 0.14],
+        [0, 5.4, 11.6, 1.1, 0.04],
+      ],
+      1,
+      true,
+    ),
+    t,
+  );
+  const engines = [4.4, 9.2];
+  for (const s of [-1, 1])
+    for (const x of engines) {
+      const y = x > 5 ? 0.25 : -0.1;
+      k.add(
+        body(
+          [
+            [-7, 0.8, 0.8, y],
+            [-4.5, 0.85, 0.85, y],
+            [-1.5, 0.4, 0.45, y],
+            [0, 0.1, 0.1, y],
+          ],
+          14,
+          s * x,
+        ),
+        t,
+      );
+      lathe(s * x, y, -7.1, 0.9, 1.2, k, '#8f2a1c');
+      k.tube(0.7, 0.7, 0.05, s * x, y, -7.72, '#0f1214', 'z');
+    }
+  for (const [y, z] of [
+    [1.35, -6.5],
+    [1.35, 3.5],
+    [0.55, 13.6],
+  ])
+    k.add(new THREE.SphereGeometry(0.8, 14, 8), '#152831', at(0, y, z));
+  k.add(new THREE.SphereGeometry(1.05, 16, 10), '#152831', at(0, 0.1, -12.6));
+  return {
+    geo: k.done(),
+    props: engines.flatMap((x) => [-x, x]).map((x): Quad => [x, Math.abs(x) > 5 ? 0.25 : -0.1, -7.85, 2]),
+    decal: [
+      [13, -1, 1.25, 0],
+      [-13, -1, 1.25, 0],
+      [0, 6, 1, 0],
+    ],
+    span: 37.5,
+    scale: 1.15,
+  };
+}
+const at = (x: number, y: number, z: number) => new THREE.Matrix4().setPosition(x, y, z);
+
 /* ---------- Materials ---------- */
 /* Insignia, panel lines, oil and exhaust are drawn in model space, so they stay sharp at any size */
 function paint(decal: Quad[], env: number, flash: { value: number }) {
@@ -740,10 +894,10 @@ const drawPlans = (): Plans => ({
   destroyer: destroyer(),
   carrier: carrier(),
   battleship: battleship(),
-  heavy: flyingboat(),
-  tank: destroyer(),
-  truck: destroyer(),
-  train: destroyer(),
+  heavy: heavy(),
+  tank: tank(),
+  truck: truck(),
+  train: train(),
 });
 
 export interface Model {
