@@ -11,7 +11,7 @@ const meet = (type: BossType) => {
 };
 
 test('a boss comes close, stays in front, and sweeps from side to side', () => {
-  for (const type of ['flyingboat', 'carrier', 'battleship'] as const) {
+  for (const type of ['flyingboat', 'heavy', 'carrier', 'battleship'] as const) {
     const { game, boss } = meet(type);
     play(game, 8);
     const seen: number[] = [];
@@ -51,7 +51,7 @@ test('every boss shoots, more often in later tours, and ship bosses also send sh
 });
 
 test('a boss calls for help from time to time', () => {
-  for (const type of ['flyingboat', 'carrier', 'battleship'] as const) {
+  for (const type of ['flyingboat', 'heavy', 'carrier', 'battleship', 'train'] as const) {
     const { game } = meet(type);
     play(game, 5);
     expect(
@@ -63,5 +63,17 @@ test('a boss calls for help from time to time', () => {
       game.things.some((t) => 'type' in t && t.type === 'zero'),
       type,
     ).toBe(true);
+  }
+});
+
+test('a train keeps to its rails, straight ahead', () => {
+  const { game, boss } = meet('train');
+  play(game, 8);
+  for (let i = 0; i < 20; i++) {
+    play(game, 1);
+    expect(boss.x).toBe(0);
+    expect(boss).toMatchObject({ yaw: 0 });
+    expect(boss.z).toBeGreaterThan(-300);
+    expect(boss.z).toBeLessThan(-80);
   }
 });

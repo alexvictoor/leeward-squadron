@@ -29,7 +29,7 @@ export interface BossState {
   bursts: number;
 }
 
-export type AircraftType = 'zero' | 'green' | 'ace' | 'bomber' | 'flyingboat';
+export type AircraftType = 'zero' | 'green' | 'ace' | 'bomber' | 'flyingboat' | 'heavy';
 
 export interface Aircraft extends Base {
   kind: 'aircraft';
@@ -63,7 +63,8 @@ export interface Aircraft extends Base {
   spin: number;
 }
 
-export type ShipType = 'destroyer' | 'carrier' | 'battleship';
+/** Everything on the surface: ships, and on land what takes their place. */
+export type ShipType = 'destroyer' | 'carrier' | 'battleship' | 'tank' | 'truck' | 'train';
 
 export interface Ship extends Base {
   kind: 'ship';

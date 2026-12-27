@@ -85,7 +85,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 
 ## Missions and safe points
 
-- [ ] There are four campaigns, and every mission has a name of its own, a goal, pay, and islands that suit its land
+- [x] There are four campaigns, and every mission has a name of its own, a goal, pay, and islands that suit its land
 - [ ] A mission that asks for a number of aircraft is won once that many are shot down
 - [ ] A mission that asks for ground or sea targets keeps sending them, and is won once enough are destroyed
 - [ ] A mission that asks for a place to be reached is won there

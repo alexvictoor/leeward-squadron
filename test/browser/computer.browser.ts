@@ -57,7 +57,7 @@ test('guns, crates, bombs, pause and losing work together', () =>
 
     await page.evaluate(() => {
       const { game, rules } = window.__game;
-      rules.launchWave(game, 'ship', null);
+      rules.launchWave(game, 'target', null);
       const ship = game.things.find((t) => t.kind === 'ship')!;
       Object.assign(ship, { x: game.plane.x + 4, z: -330, vx: 0, vz: 0, reload: 99 });
     });

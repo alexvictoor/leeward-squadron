@@ -17,6 +17,8 @@ interface Hull {
 const SECONDARY_GUNS = [-8, -2, 4, 10, 16].flatMap((z) => [-1, 1].map((side): Point => [side * 5.2, 5.4, z]));
 const CARRIER_GUNS = [-26, -14, 12, 24].flatMap((z) => [-8, 8].map((x): Point => [x, 6, z]));
 
+const TRAIN_GUNS = [-22, -8, 6, 20].flatMap((z) => [z, z + 5].map((at): Point => [0, 5, at]));
+
 /** Sizes of the ships, which their models share. */
 export const HULLS: Record<ShipType, Hull> = {
   destroyer: {
@@ -36,6 +38,9 @@ export const HULLS: Record<ShipType, Hull> = {
     scale: 2,
     guns: [[0, 5, -25], [0, 6.6, -17], [0, 5, 27], ...SECONDARY_GUNS],
   },
+  tank: { length: 14, beam: 7.5, scale: 1.9, guns: [[0, 1.6, -2.5]] },
+  truck: { length: 14, beam: 6, scale: 1.9, guns: [[0, 1.8, 1.5]] },
+  train: { length: 66 * 1.9, beam: 5 * 1.9, scale: 1.9, guns: TRAIN_GUNS },
 };
 
 /** Distance from a point on the water to the hull, negative on board. */

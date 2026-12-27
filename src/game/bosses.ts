@@ -15,11 +15,15 @@ export const BOSS_NAMES: Record<BossType, string> = {
   flyingboat: 'Flying boat',
   carrier: 'Carrier',
   battleship: 'Battleship',
+  heavy: 'Heavy bomber',
+  train: 'Armored train',
 };
 const GREETING: Record<BossType, string> = {
   flyingboat: 'Flying boat ahead',
   carrier: 'Enemy carrier',
   battleship: 'Enemy battleship',
+  heavy: 'Heavy bomber ahead',
+  train: 'Armored train ahead',
 };
 
 export function startBoss(game: Game, type: BossType) {
@@ -33,9 +37,9 @@ export function startBoss(game: Game, type: BossType) {
 
 function create(game: Game, type: BossType): Enemy {
   const hard = difficulty(game);
-  if (type !== 'flyingboat') {
-    const hp = (type === 'carrier' ? 1300 : 1550) * hard;
-    return addShip(game, type, { x: 0, z: -900, yaw: 0.3, hp, score: 12000 });
+  if (type !== 'flyingboat' && type !== 'heavy') {
+    const hp = (type === 'battleship' ? 1550 : 1300) * hard;
+    return addShip(game, type, { x: 0, z: -900, yaw: type === 'train' ? 0 : 0.3, hp, score: 12000 });
   }
   const boat = addAircraft(game, type, () => [0, -8, -520]);
   boat.hp *= hard;
@@ -121,8 +125,9 @@ function hover({ area }: Game, boat: Aircraft, dt: number) {
 
 function sail({ area }: Game, ship: Ship, dt: number) {
   const { x, t } = ship;
-  ship.x = damp(x, Math.sin(t * 0.3) * area.X * 0.55, 0.6, dt);
   ship.z = damp(ship.z, -205 + Math.sin(t * 0.23) * 40, 0.75, dt);
+  if (ship.type === 'train') return;
+  ship.x = damp(x, Math.sin(t * 0.3) * area.X * 0.55, 0.6, dt);
   ship.vx = (ship.x - x) / dt;
   ship.yaw = 0.2 + Math.sin(t * 0.3 + 1.2) * 0.28;
 }

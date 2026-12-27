@@ -1,0 +1,25 @@
+import { expect, test } from 'vitest';
+import { CAMPAIGNS, MISSIONS } from '../../src/game/missions';
+
+test('there are four campaigns, each over its own land, and every mission has a goal, pay and fitting islands', () => {
+  expect(CAMPAIGNS.map((c) => c.missions[0].land)).toEqual(['tropic', 'jungle', 'desert', 'snow']);
+  expect(MISSIONS).toHaveLength(16);
+  expect(new Set(MISSIONS.map((m) => m.id)).size).toBe(16);
+  for (const campaign of CAMPAIGNS) {
+    expect(campaign.missions).toHaveLength(4);
+    /* The last mission of a campaign is a fight against a boss */
+    expect(campaign.missions[3].goal.type).toBe('boss');
+    for (const { name, goal, pay, sea, kinds, waves } of campaign.missions) {
+      expect(pay, name).toBeGreaterThan(0);
+      /* Low islands only make sense in water, and ships too */
+      if (!sea)
+        expect(
+          kinds.filter((k) => k === 'atoll' || k === 'islets'),
+          name,
+        ).toEqual([]);
+      if (!sea && goal.type === 'boss')
+        expect(['carrier', 'battleship', 'flyingboat'], name).not.toContain(goal.boss);
+      expect(waves.length, name).toBeGreaterThan(3);
+    }
+  }
+});

@@ -13,6 +13,7 @@ const TYPES: Record<AircraftType, { hp: number; r: number; score: number }> = {
   ace: { hp: 36, r: 3.6, score: 900 },
   bomber: { hp: 52, r: 7, score: 800 },
   flyingboat: { hp: 1300, r: 11, score: 8000 },
+  heavy: { hp: 1300, r: 11, score: 8000 },
 };
 
 const UNPLACED = -999;
@@ -46,7 +47,8 @@ export function addAircraft(
     bursts: 0,
   };
   /* Bosses set their own strength */
-  if (type !== 'zero' && type !== 'flyingboat') aircraft.hp *= lerp(1, difficulty(game), 0.5);
+  if (type !== 'zero' && type !== 'flyingboat' && type !== 'heavy')
+    aircraft.hp *= lerp(1, difficulty(game), 0.5);
   if (team) {
     team.size++;
     team.left++;

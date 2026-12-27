@@ -740,6 +740,10 @@ const drawPlans = (): Plans => ({
   destroyer: destroyer(),
   carrier: carrier(),
   battleship: battleship(),
+  heavy: flyingboat(),
+  tank: destroyer(),
+  truck: destroyer(),
+  train: destroyer(),
 });
 
 export interface Model {

@@ -7,7 +7,7 @@ import { launchDestroyer } from './ships';
 import type { Game } from './state';
 import { type Item, newTeam, type Team } from './things';
 
-export const WAVES = ['vee', 'tail', 'swoop', 'pincer', 'turn', 'line', 'bomber', 'ace', 'ship'] as const;
+export const WAVES = ['vee', 'tail', 'swoop', 'pincer', 'turn', 'line', 'bomber', 'ace', 'target'] as const;
 export type Wave = (typeof WAVES)[number];
 
 export const launchWave = (game: Game, wave: Wave, drop: Item | null): number =>
@@ -91,6 +91,6 @@ const LAUNCH: Record<Wave, (game: Game, team: Team) => number> = {
     addAircraft(game, 'ace', path, { team: newTeam('gun') });
     return 5.5;
   },
-  /* Without sea room there is no ship, and the next wave comes at once */
-  ship: (game) => (launchDestroyer(game) ? 2.8 : 0.4),
+  /* Without room there is no ship, and the next wave comes at once */
+  target: (game) => (launchDestroyer(game) ? 2.8 : 0.4),
 };
