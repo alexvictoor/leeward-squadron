@@ -35,3 +35,15 @@ test('heavier guns do more damage with every bullet', () => {
   expect(damageDone(0)).toBeGreaterThan(5);
   expect(damageDone(3) / damageDone(0)).toBeCloseTo(1.9);
 });
+
+test('a better engine steers faster', () => {
+  const reach = (level: number) => {
+    const game = withUpgrade('engine', level);
+    play(game, 0.4, { x: 1, y: 1 });
+    return [game.plane.x, game.plane.y + 20];
+  };
+  const [x, y] = reach(0),
+    [x3, y3] = reach(3);
+  expect(x3 / x).toBeCloseTo(1.3);
+  expect(y3 / y).toBeCloseTo(1.3);
+});

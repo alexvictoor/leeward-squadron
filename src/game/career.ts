@@ -128,6 +128,8 @@ function readSafePoint({ mission, point, distance, done, power, score, hits }: R
 export function fitting({ upgrades }: Career) {
   return {
     armor: 5 + upgrades.armor,
+    /** Speed to the sides, up and down, compared with a standard engine. */
+    agility: 1 + 0.1 * upgrades.engine,
     /** Damage of one bullet. */
     bullet: 1 + 0.3 * upgrades.guns,
   };

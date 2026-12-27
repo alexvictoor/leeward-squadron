@@ -1,13 +1,15 @@
 /* The player's aircraft. */
 import { clamp, damp } from '../math';
+import { fitting } from './career';
 import { CENTRE, clearSky, type Command, type Game, SEA, surface } from './state';
 import { loseWingman } from './wingmen';
 
 export function fly(game: Game, dt: number, command: Command) {
   const { plane, area, run } = game;
-  const stick = run.mode === 'play' ? command : autopilot(game);
-  plane.vx = damp(plane.vx, stick.x * 52, 6.5, dt);
-  plane.vy = damp(plane.vy, stick.y * 40, 6.5, dt);
+  const stick = run.mode === 'play' ? command : autopilot(game),
+    { agility } = fitting(game.career);
+  plane.vx = damp(plane.vx, stick.x * 52 * agility, 6.5, dt);
+  plane.vy = damp(plane.vy, stick.y * 40 * agility, 6.5, dt);
   plane.x += plane.vx * dt;
   plane.y += plane.vy * dt;
   const x = clamp(plane.x, -area.X, area.X),
