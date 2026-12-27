@@ -1,6 +1,6 @@
 /* What lasts from one flight to the next: money, upgrades, medals and the last safe point. */
 
-import { MISSIONS, placeOf } from './missions';
+import { CAMPAIGNS, MISSIONS, placeOf } from './missions';
 
 export const UPGRADES = ['armor', 'guns', 'engine', 'bombs', 'roll', 'wingmen'] as const;
 export type Upgrade = (typeof UPGRADES)[number];
@@ -65,8 +65,9 @@ const isWon = ({ medals }: Career, stage: number) => MISSIONS[stage].id in medal
 export function isOpen(career: Career, stage: number): boolean {
   const { campaign, place } = placeOf(stage);
   if (place > 0) return isWon(career, stage - 1);
+  const first = CAMPAIGNS[campaign - 1]?.theatre !== CAMPAIGNS[campaign].theatre;
   /* The second mission of the campaign before this one */
-  return campaign === 0 || isWon(career, stage - 3);
+  return first || isWon(career, stage - 3);
 }
 
 export function nextMission(career: Career): number {

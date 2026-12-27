@@ -2,6 +2,9 @@ import { expect, test } from 'vitest';
 import { buy, isOpen, newCareer, nextMission, nextTour, priceOf, readCareer } from '../../src/game/career';
 import { MISSIONS } from '../../src/game/missions';
 
+/** The first mission in Europe. */
+const EUROPE = 16;
+
 test('an upgrade costs money, gets dearer with each level, and stops at the last one', () => {
   const career = newCareer();
   career.money = 100_000;
@@ -29,13 +32,13 @@ test('nothing can be bought without enough money', () => {
 test('missions open one after another, and the next campaign opens after two missions', () => {
   const career = newCareer();
   const open = () => MISSIONS.flatMap((_, i) => (isOpen(career, i) ? [i] : []));
-  expect(open()).toEqual([0]);
+  expect(open()).toEqual([0, EUROPE]);
   career.medals[MISSIONS[0].id] = 'bronze';
-  expect(open()).toEqual([0, 1]);
+  expect(open()).toEqual([0, 1, EUROPE]);
   career.medals[MISSIONS[1].id] = 'gold';
-  expect(open()).toEqual([0, 1, 2, 4]);
+  expect(open()).toEqual([0, 1, 2, 4, EUROPE]);
   career.medals[MISSIONS[4].id] = 'silver';
-  expect(open()).toEqual([0, 1, 2, 4, 5]);
+  expect(open()).toEqual([0, 1, 2, 4, 5, EUROPE]);
 });
 
 test('the next mission to fly is the one with a safe point, or else the first that is not won', () => {
@@ -103,4 +106,15 @@ test('damaged or missing values in a saved career fall back to a new start', () 
     score: 0,
     hits: 0,
   });
+});
+
+test('Europe is open from the start, and its campaigns open one after another', () => {
+  const career = newCareer(),
+    [coast, normandy] = [EUROPE, EUROPE + 4];
+  expect(isOpen(career, coast)).toBe(true);
+  expect(isOpen(career, coast + 1)).toBe(false);
+  expect(isOpen(career, normandy)).toBe(false);
+  career.medals = { [MISSIONS[coast].id]: 'bronze', [MISSIONS[coast + 1].id]: 'bronze' };
+  expect(isOpen(career, normandy)).toBe(true);
+  expect(nextMission(career)).toBe(0);
 });
