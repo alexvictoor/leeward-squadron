@@ -27,6 +27,8 @@ export interface Run {
   result: { medal: Medal; cash: number; pay: number } | null;
   /** Money earned since the last safe point. */
   cash: number;
+  /** Money that went down with the aircraft. */
+  lost: number;
   /** The goal has been reached. */
   won: boolean;
   /** Distance flown in this mission. */
@@ -207,6 +209,7 @@ export function createGame({
       loop: 0,
       done: 0,
       cash: 0,
+      lost: 0,
       point: 0,
       hits: 0,
       result: null,

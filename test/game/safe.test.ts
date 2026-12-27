@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { MISSIONS } from '../../src/game/missions';
+import { hurt } from '../../src/game/player';
 import type { Game } from '../../src/game/state';
 import { begin } from '../../src/game/update';
 import { play, quietGame } from './helpers';
@@ -29,4 +30,21 @@ test('a mission has two safe points on the way, announced as they are passed', (
   game.events.length = 0;
   play(game, 5);
   expect(game.events.filter((e) => e.type === 'saved')).toHaveLength(0);
+});
+
+const crash = (game: Game) => {
+  Object.assign(game.run, { armor: 1, safe: 0, roll: 0 });
+  hurt(game);
+  play(game, 3);
+};
+
+test('money is kept at a safe point, and lost when shot down before one', () => {
+  const game = along(1 / 3);
+  game.run.cash = 120;
+  play(game, 0.5);
+  expect(game.career.money).toBe(120);
+  game.run.cash = 80;
+  crash(game);
+  expect(game.run).toMatchObject({ mode: 'over', cash: 0, lost: 80 });
+  expect(game.career.money).toBe(120);
 });

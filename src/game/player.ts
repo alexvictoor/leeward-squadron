@@ -64,6 +64,8 @@ export function goDown(game: Game, dt: number) {
   plane.fall! += dt;
   if (run.over > 0) return;
   run.mode = 'over';
+  run.lost = run.cash;
+  run.cash = 0;
   run.best = Math.max(run.best, run.score);
   plane.fall = undefined;
   clearSky(game);
