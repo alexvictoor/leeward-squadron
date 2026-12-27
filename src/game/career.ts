@@ -7,7 +7,20 @@ export type Upgrade = (typeof UPGRADES)[number];
 
 export type Medal = 'bronze' | 'silver' | 'gold';
 
+/** Where a mission goes on after being shot down, or after coming back another day. */
+export interface SafePoint {
+  mission: string;
+  /** Safe points passed so far. */
+  point: number;
+  distance: number;
+  done: number;
+  power: number;
+  score: number;
+  hits: number;
+}
+
 export interface Career {
+  safe: SafePoint | null;
   money: number;
   /** The best medal of each mission that has been won, by its id. */
   medals: Record<string, Medal>;
@@ -26,6 +39,7 @@ export const PRICES: Record<Upgrade, readonly number[]> = {
 };
 
 export const newCareer = (): Career => ({
+  safe: null,
   money: 0,
   medals: {},
   upgrades: { armor: 0, guns: 0, engine: 0, bombs: 0, roll: 0, wingmen: 0 },
@@ -50,4 +64,12 @@ export function isOpen(career: Career, stage: number): boolean {
   if (place > 0) return isWon(career, stage - 1);
   /* The second mission of the campaign before this one */
   return campaign === 0 || isWon(career, stage - 3);
+}
+
+export function nextMission(career: Career): number {
+  if (career.safe) return MISSIONS.findIndex(({ id }) => id === career.safe!.mission);
+  return Math.max(
+    0,
+    MISSIONS.findIndex((_, stage) => !isWon(career, stage)),
+  );
 }
