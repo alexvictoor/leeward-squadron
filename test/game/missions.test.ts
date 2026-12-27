@@ -56,3 +56,7 @@ test('Europe has one campaign along a coast and two over land', () => {
     [false, false, false, false],
   ]);
 });
+
+test('the sea is on the left and the land on the right in every coast mission', () => {
+  for (const { coast, name } of MISSIONS) if (coast) expect(coast.shore, name).toBeGreaterThan(0);
+});
