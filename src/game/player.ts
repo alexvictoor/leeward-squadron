@@ -43,7 +43,7 @@ function followGround(game: Game, dt: number) {
 /** Take one hit. */
 export function hurt(game: Game) {
   const { run, plane, events } = game;
-  if (run.mode !== 'play' || run.safe > 0 || run.roll > 0) return;
+  if (run.mode !== 'play' || run.won || run.safe > 0 || run.roll > 0) return;
   run.armor--;
   run.safe = 1.8;
   run.chain = 0;
