@@ -109,7 +109,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 
 ## The way through the campaigns
 
-- [ ] Missions open one after another, and the next campaign opens after two missions
+- [x] Missions open one after another, and the next campaign opens after two missions
 - [ ] The next mission to fly is the one with a safe point, or else the first that is not won
 - [ ] After the last mission a harder tour can begin, which keeps the money and the upgrades
 - [ ] What was saved is read back, and damaged or missing values fall back to a new start

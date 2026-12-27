@@ -1,10 +1,16 @@
 /* What lasts from one flight to the next: money, upgrades, medals and the last safe point. */
 
+import { MISSIONS, placeOf } from './missions';
+
 export const UPGRADES = ['armor', 'guns', 'engine', 'bombs', 'roll', 'wingmen'] as const;
 export type Upgrade = (typeof UPGRADES)[number];
 
+export type Medal = 'bronze' | 'silver' | 'gold';
+
 export interface Career {
   money: number;
+  /** The best medal of each mission that has been won, by its id. */
+  medals: Record<string, Medal>;
   /** Levels bought. */
   upgrades: Record<Upgrade, number>;
 }
@@ -21,6 +27,7 @@ export const PRICES: Record<Upgrade, readonly number[]> = {
 
 export const newCareer = (): Career => ({
   money: 0,
+  medals: {},
   upgrades: { armor: 0, guns: 0, engine: 0, bombs: 0, roll: 0, wingmen: 0 },
 });
 
@@ -34,4 +41,13 @@ export function buy(career: Career, upgrade: Upgrade): boolean {
   career.money -= price;
   career.upgrades[upgrade]++;
   return true;
+}
+
+const isWon = ({ medals }: Career, stage: number) => MISSIONS[stage].id in medals;
+
+export function isOpen(career: Career, stage: number): boolean {
+  const { campaign, place } = placeOf(stage);
+  if (place > 0) return isWon(career, stage - 1);
+  /* The second mission of the campaign before this one */
+  return campaign === 0 || isWon(career, stage - 3);
 }
