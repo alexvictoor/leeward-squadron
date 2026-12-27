@@ -36,7 +36,7 @@ const SECONDS_TO_LEAVE = 4.5;
 
 /** The goal has been reached: the enemy gives up, and the aircraft climbs out. */
 export function win({ run, rounds, events }: Game) {
-  if (run.won) return;
+  if (run.won || run.mode !== 'play') return;
   run.won = true;
   run.boss = null;
   run.leaving = SECONDS_TO_LEAVE;

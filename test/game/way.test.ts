@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { BOSS_DISTANCE } from '../../src/game/goals';
+import { BOSS_DISTANCE, win } from '../../src/game/goals';
 import { MISSIONS } from '../../src/game/missions';
 import { HULLS } from '../../src/game/ships';
 import { begin, flyAgain } from '../../src/game/update';
@@ -46,4 +46,11 @@ test('the way of a large ship or a train is free of mountains', () => {
 test('the way is free after a safe point just before the boss, too', () => {
   for (const stage of LARGE)
     for (let seed = 1; seed <= 12; seed++) expect(highestAhead(seed, stage, 'safe point')).toBeLessThan(0);
+});
+
+test('a mission cannot be won while going down', () => {
+  const game = quietGame();
+  game.run.mode = 'dying';
+  win(game);
+  expect(game.run.won).toBe(false);
 });

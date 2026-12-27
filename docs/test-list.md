@@ -91,7 +91,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] A mission with a boss is won by destroying it
 - [x] Nothing can hurt the player once the mission is won
 - [x] The way of a large ship or a train is free of mountains, also after a safe point
-- [ ] A mission cannot be won while going down
+- [x] A mission cannot be won while going down
 - [ ] Hired wingmen come back at safe points
 - [ ] Columns of vehicles stay clear of mountains
 - [x] Winning ends in a report
