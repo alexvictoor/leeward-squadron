@@ -1,5 +1,6 @@
 /* Bullets in flight. They are fast, so a hit is looked for along the whole stretch covered since the last frame. */
 import { clamp } from '../math';
+import { fitting } from './career';
 import { hurt } from './player';
 import { damage } from './scoring';
 import { HULLS, hullDistance } from './ships';
@@ -46,7 +47,7 @@ function hitsEnemy(game: Game, tracer: Bullet, dt: number): boolean {
 function hitsShip(game: Game, { x, y, z }: Bullet, ship: Ship): boolean {
   const deck = SEA + (7 * HULLS[ship.type].scale) / 1.7;
   if (y >= deck || hullDistance(ship, x, z) >= 1) return false;
-  damage(game, ship, 1);
+  damage(game, ship, fitting(game.career).bullet);
   game.events.push({ type: 'spark', x, y, z, ship: true });
   return true;
 }
@@ -60,7 +61,7 @@ function hitsAircraft(game: Game, tracer: Bullet, e: Aircraft, dt: number): bool
     y = tracer.y - tracer.vy * ago;
   /* Aircraft are wider than they are tall, and bombers more so */
   if (Math.hypot((x - e.x) * (e.r > 5 ? 0.62 : 0.85), (y - e.y) * 1.15) >= e.r) return false;
-  damage(game, e, 1);
+  damage(game, e, fitting(game.career).bullet);
   game.events.push({ type: 'spark', x, y, z: e.z + 1, ship: false });
   return true;
 }

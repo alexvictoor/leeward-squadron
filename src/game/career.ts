@@ -126,5 +126,9 @@ function readSafePoint({ mission, point, distance, done, power, score, hits }: R
 
 /** What the aircraft can do with the upgrades it has. */
 export function fitting({ upgrades }: Career) {
-  return { armor: 5 + upgrades.armor };
+  return {
+    armor: 5 + upgrades.armor,
+    /** Damage of one bullet. */
+    bullet: 1 + 0.3 * upgrades.guns,
+  };
 }

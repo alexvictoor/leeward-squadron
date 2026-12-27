@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { addAircraft } from '../../src/game/aircraft';
 import type { Upgrade } from '../../src/game/career';
 import { addCrate } from '../../src/game/crates';
 import { begin } from '../../src/game/update';
@@ -22,4 +23,15 @@ test('stronger armor takes more hits, and repairs fill it up', () => {
   addCrate(game, 'fix', game.plane.x, game.plane.y, -90);
   play(game, 2);
   expect(game.run.armor).toBe(7);
+});
+
+test('heavier guns do more damage with every bullet', () => {
+  const damageDone = (level: number) => {
+    const game = withUpgrade('guns', level);
+    const enemy = addAircraft(game, 'bomber', () => [game.plane.x, game.plane.y, -100]);
+    play(game, 1, { fire: true });
+    return 52 - enemy.hp;
+  };
+  expect(damageDone(0)).toBeGreaterThan(5);
+  expect(damageDone(3) / damageDone(0)).toBeCloseTo(1.9);
 });
