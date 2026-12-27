@@ -23,3 +23,9 @@ test('there are four campaigns, each over its own land, and every mission has a 
     }
   }
 });
+
+test('there is no sea in the jungle and the desert', () => {
+  const dry = MISSIONS.filter(({ land }) => land === 'jungle' || land === 'desert');
+  expect(dry).toHaveLength(8);
+  expect(dry.filter(({ sea }) => sea).map(({ name }) => name)).toEqual([]);
+});
