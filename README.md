@@ -16,7 +16,7 @@ It works on computers and phones, and can be installed to play offline.
 | Aleutian Winter | Ice floes, snowfields and northern lights | A battleship |
 | French Coast | Chalk cliffs, sea stacks and long beaches on the Channel | A battleship |
 | Normandy | Rolling hills with hedgerows, fields and villages with their churches | An armored train |
-| Over Germany | Towns with half-timbered houses and church spires, beside a river | A heavy bomber |
+| Over Germany | Old towns with winding streets, parks, rivers and bridges | A heavy bomber |
 
 - **Missions** ask you to shoot down aircraft, destroy ships or vehicles, get through to the other side, or beat a boss. They open one after another. The next campaign opens once you have won two missions of the one before it. The Pacific and Europe are both open from the start.
 - **Safe points** are the two marks on the progress bar. After being shot down you go on from the last one, also on another day.
@@ -45,7 +45,7 @@ Guns are led on to the target you point near. Mountains are solid, so climb over
 - **Clouds** are volumetric: a shader marches through tiling 3D noise and lights each sample towards the sun. Tall peaks reach up into them, and they shade the sea and land below.
 - **Land** in the jungle, desert and snow is one shader that paints the plain and the mountains alike, so that they meet without a seam. Only the plain is flat to fly over: its dunes and hollows are light and shade.
 - **The coast** of France is one formula, `coastHeight`, that gives the height at any place along the flight. The rules and the shaders share it, so its cliffs are as solid as they look. The hills of Normandy work the same way, with `hillHeight`.
-- **Villages and towns** follow a plan in `settlement.ts`, which keeps houses off the roads and tall buildings out of the flight path. Houses are scenery: they cannot be hit.
+- **Villages and towns** follow a plan in `settlement.ts` and `town.ts`: winding streets, parks, rivers and bridges. The ground shader has the same formulas. The plan keeps houses off the roads and tall buildings out of the flight path. Houses are scenery: they cannot be hit.
 - **Fog** pools at sea level and thins with height, summed along each line of sight. Distant haze takes its colour from the sky at the horizon.
 
 ## Development
