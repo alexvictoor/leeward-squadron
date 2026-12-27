@@ -1,10 +1,28 @@
 # Leeward Squadron
 
-A 3D Pacific air combat game for the browser, seen from behind your aircraft and set in 1943. Fly a US Navy fighter over open ocean, volcanic islands, fog and storm fronts, against Japanese fighters, bombers and warships.
+A 3D Pacific air combat game for the browser, seen from behind your aircraft and set in 1943. Fly a US Navy fighter through four campaigns of four missions each, against Japanese fighters, bombers, warships and vehicles.
 
 **Play:** https://alexvictoor.github.io/leeward-squadron/
 
 It works on computers and phones, and can be installed to play offline.
+
+## Campaigns
+
+| Campaign | Where | Ends with |
+|---|---|---|
+| Coral Sea | Atolls, volcanic islands and a typhoon | An aircraft carrier |
+| Green Hell | Jungle, rivers and limestone towers in New Guinea | A heavy bomber |
+| Red Coast | Table mountains, dunes and dust in north-west Australia | An armored train |
+| Aleutian Winter | Ice floes, snowfields and northern lights | A battleship |
+
+- **Missions** ask you to shoot down aircraft, destroy ships or vehicles, get through to the other side, or beat a boss. They open one after another. The next campaign opens once you have won two missions of the one before it.
+- **Safe points** are the two marks on the progress bar. After being shot down you go on from the last one, also on another day.
+- **Money** comes from everything you destroy. It is yours once you reach a safe point or win. What you earned since then is lost if you are shot down.
+- **Medals** depend on how often you were hit: at most once for gold, three times for silver. They raise the pay.
+- **The workshop** sells armor, guns, engines, bomb racks, ailerons and wingmen.
+- **After the last mission** you can start another tour against a stronger enemy, with your money and aircraft.
+
+Progress is kept in the browser, on that device only.
 
 ## Controls
 
@@ -12,7 +30,7 @@ It works on computers and phones, and can be installed to play offline.
 |---|---|---|
 | Bank, climb and dive | Mouse, arrows or WASD | Tilt the phone, or drag |
 | Guns | Click or Space | Automatic |
-| Bomb ships | Right click, Shift or F | Bomb button |
+| Bomb ships and vehicles | Right click, Shift or F | Bomb button |
 | Barrel roll out of danger | E | Roll button |
 | Pause | P | Pause button |
 
@@ -22,6 +40,7 @@ Guns are led on to the target you point near. Mountains are solid, so climb over
 
 - **Islands** are generated at start-up from ridged Perlin noise, then eroded by simulated rainfall. Sea and land shaders read the same height maps, which gives lagoons, surf and mountain shadows.
 - **Clouds** are volumetric: a shader marches through tiling 3D noise and lights each sample towards the sun. Tall peaks reach up into them, and they shade the sea and land below.
+- **Land** in the jungle, desert and snow is one shader that paints the plain and the mountains alike, so that they meet without a seam. Only the plain is flat to fly over: its dunes and hollows are light and shade.
 - **Fog** pools at sea level and thins with height, summed along each line of sight. Distant haze takes its colour from the sky at the horizon.
 
 ## Development
@@ -33,7 +52,7 @@ npm install
 npm run dev           # play while you edit
 npm run test:watch    # run the tests on every change
 npm run build         # check types, run the tests, and build into dist/
-npm run test:browser  # play the built game in Chrome: controls, tilt, screen direction and offline
+npm run test:browser  # play the built game in Chrome: controls, tilt, saving, every mission and offline
 ```
 
 Every push runs the type check and the tests. Pushes to `main` are then built and published, which also updates installed copies.
@@ -43,9 +62,9 @@ The rules know nothing about drawing. They change plain data and announce events
 | Folder | Contents |
 |---|---|
 | `src/land` | Noise, island shapes, erosion, and where islands stand |
-| `src/game` | The rules: flying, shooting, scoring, enemies, bosses and sectors |
+| `src/game` | The rules: flying, shooting, scoring, enemies and bosses. `missions.ts` lists the campaigns, and `career.ts` has the money and upgrades |
 | `src/input` | Keys, mouse, touch, tilt, gamepad and screen direction |
-| `src/view` | Drawing with three.js, sound and readouts |
+| `src/view` | Drawing with three.js, sound, readouts and the menu |
 | `src/main.ts` | Connects the page to all of these |
 | `test` | Tests of the rules, and browser tests in `test/browser` |
 

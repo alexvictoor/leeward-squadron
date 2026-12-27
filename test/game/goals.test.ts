@@ -80,7 +80,7 @@ test('nothing can hurt the player once the mission is won', () => {
   expect(game.run.armor).toBe(5);
 });
 
-test('winning ends in a debriefing, and no longer in the next sector', () => {
+test('winning ends in a report', () => {
   const { game } = fly('down');
   shootDown(game);
   win(game);

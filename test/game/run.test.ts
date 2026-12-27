@@ -5,7 +5,7 @@ import { hurt } from '../../src/game/player';
 import { flyAgain, pause, resume } from '../../src/game/update';
 import { play, quietGame } from './helpers';
 
-test('a new run starts with full armor and three bombs in the first sector', () => {
+test('a new run starts with full armor and three bombs in the first mission', () => {
   const { run } = quietGame();
   expect(run).toMatchObject({ mode: 'play', stage: 0, loop: 0, score: 0, armor: 5, bombs: 3, power: 1 });
 });

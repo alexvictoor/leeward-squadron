@@ -31,7 +31,7 @@ export class Hud {
       { armor, bombs } = fitting(game.career);
     this.put('score', Math.floor(run.score), (v) => (element('score').textContent = v.toLocaleString()));
     this.put('chain', multiplier(game), (v) => (element('chain').textContent = v > 1 ? `×${v}` : ''));
-    this.put('sector', missionOf(run).name, (v) => {
+    this.put('mission', missionOf(run).name, (v) => {
       element('sname').textContent = v;
       safePoints(run).forEach((share, i) => (element(`safe${i + 1}`).style.left = `${share * 100}%`));
     });

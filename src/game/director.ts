@@ -1,4 +1,4 @@
-/* Decides what comes next in a sector. */
+/* Decides what comes next in a mission. */
 import { startBoss } from './bosses';
 import { usefulItem } from './crates';
 import { difficulty } from './scoring';

@@ -28,7 +28,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] Islands come towards the player and are reused once they are behind
 - [x] At most three islands exist at once
 - [x] A mountain in the flight path is low enough to climb over
-- [x] Only the island types of the current sector appear
+- [x] Only the island types of the current mission appear
 - [x] No island appears while the sea ahead is kept clear, which makes room for ships
 
 ## Combat and scoring
@@ -90,7 +90,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] A mission that asks for a place to be reached is won there
 - [x] A mission with a boss is won by destroying it
 - [x] Nothing can hurt the player once the mission is won
-- [x] Winning ends in a debriefing, and no longer in the next sector
+- [x] Winning ends in a report
 - [x] A mission has two safe points on the way, announced as they are passed
 - [x] Flying again after losing starts from the last safe point, with full armor and the guns and the progress of that moment
 - [x] Starting a mission from the beginning forgets its safe point

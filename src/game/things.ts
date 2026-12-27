@@ -35,7 +35,7 @@ export interface Aircraft extends Base {
   kind: 'aircraft';
   type: AircraftType;
   hp: number;
-  /** Set for the boss of a sector. */
+  /** Set for the boss of a mission. */
   boss?: BossState;
   /** Radius. */
   r: number;

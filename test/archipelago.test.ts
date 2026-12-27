@@ -24,7 +24,7 @@ test('an island is solid where it stands, including when it is turned and stretc
   expect(sea.groundAt(40 + 101, -400)).toBeLessThan(0);
 });
 
-test('only the island types of the current sector appear', () => {
+test('only the island types of the current mission appear', () => {
   const sea = create();
   const seen = new Set<string>();
   for (let i = 0; i < 60; i++) {

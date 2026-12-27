@@ -54,14 +54,14 @@ test('the nose points along the way through the air, and aircraft bank into turn
   expect(crossing.yaw).toBeGreaterThan(-1.2);
 });
 
-test('aircraft get tougher in later sectors and tours, except the basic Zero', () => {
+test('aircraft get tougher in later missions and tours, except the basic Zero', () => {
   const strength = (type: 'zero' | 'green' | 'bomber', stage: number, loop: number) => {
     const game = quietGame();
     Object.assign(game.run, { stage, loop });
     return addAircraft(game, type, () => null).hp;
   };
   expect(strength('bomber', 0, 0)).toBe(52);
-  /* Half of the extra difficulty, which is 0.28 in the third sector and 0.8 in the third tour */
+  /* Half of the extra difficulty, which is 0.28 in the third mission and 0.8 in the third tour */
   expect(strength('bomber', 2, 0)).toBeCloseTo(52 * 1.14);
   expect(strength('green', 0, 2)).toBeCloseTo(7 * 1.4);
   expect(strength('zero', 3, 3)).toBe(4);

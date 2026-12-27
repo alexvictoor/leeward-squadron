@@ -60,8 +60,8 @@ export class Archipelago {
   }
 
   /** Give an island a new shape and place, with its near edge at `z`. */
-  place(isle: Isle, sector: { kinds: readonly IslandKind[] }, z: number) {
-    const kind = this.pick(sector.kinds);
+  place(isle: Isle, mission: { kinds: readonly IslandKind[] }, z: number) {
+    const kind = this.pick(mission.kinds);
     const shape = this.pick(this.shapes.filter((s) => s.kind === kind));
     const flat = kind === 'atoll' || kind === 'islets';
     const inPath = this.random() < 0.42;
@@ -79,13 +79,13 @@ export class Archipelago {
   }
 
   /** Lay out land for a flight that is about to begin. */
-  arrange(sector: { kinds: readonly IslandKind[]; gap: readonly [number, number] }) {
+  arrange(mission: { kinds: readonly IslandKind[]; gap: readonly [number, number] }) {
     let edge = between(this.random, -350, -200);
     for (const isle of this.isles) {
       isle.on = false;
       if (edge < AHEAD) continue;
-      this.place(isle, sector, edge);
-      edge -= isle.size * 1.3 + between(this.random, ...sector.gap);
+      this.place(isle, mission, edge);
+      edge -= isle.size * 1.3 + between(this.random, ...mission.gap);
     }
     this.next = Math.max(AHEAD - edge, 0) + 40;
   }
@@ -93,13 +93,13 @@ export class Archipelago {
   update(
     dt: number,
     speed: number,
-    sector: { kinds: readonly IslandKind[]; gap: readonly [number, number] },
+    mission: { kinds: readonly IslandKind[]; gap: readonly [number, number] },
   ) {
     this.next -= speed * dt;
     if (this.next <= 0) {
       const free = this.isles.find((isle) => !isle.on);
-      if (free) this.place(free, sector, AHEAD);
-      this.next = free ? free.size * 1.3 + between(this.random, ...sector.gap) : 20;
+      if (free) this.place(free, mission, AHEAD);
+      this.next = free ? free.size * 1.3 + between(this.random, ...mission.gap) : 20;
     }
     for (const isle of this.isles) {
       if (!isle.on) continue;

@@ -8,14 +8,14 @@ import { play, quietGame } from './helpers';
 const CARRIER = MISSIONS.findIndex(({ goal }) => goal.type === 'boss' && goal.boss === 'carrier');
 
 /** A run without the quiet: waves arrive as they would for a player who cannot be hurt. */
-function busyGame(sector: number, seed = 5) {
+function busyGame(mission: number, seed = 5) {
   const game = quietGame(seed);
-  begin(game, sector);
+  begin(game, mission);
   game.run.safe = Infinity;
   return game;
 }
 
-test('waves arrive one after another, and later ones join in as the sector goes on', () => {
+test('waves arrive one after another, and later ones join in as the mission goes on', () => {
   const types = (seconds: number) => {
     const seen = new Set<string>();
     for (let seed = 1; seed <= 8; seed++) {

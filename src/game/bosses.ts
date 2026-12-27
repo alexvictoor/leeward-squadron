@@ -1,4 +1,4 @@
-/* The boss at the end of each sector. */
+/* The bosses that some missions end with. */
 import { between, clamp, damp } from '../math';
 import { addAircraft } from './aircraft';
 import { usefulItem } from './crates';

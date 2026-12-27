@@ -15,7 +15,7 @@ export type Mode = 'title' | 'play' | 'pause' | 'dying' | 'over' | 'won';
 
 export interface Run {
   mode: Mode;
-  /** Sector, from 0, and how many times all sectors have been flown. */
+  /** Mission, from 0, and how many times all missions have been won before. */
   stage: number;
   loop: number;
   /** Aircraft shot down or targets destroyed, whichever the mission asks for. */
@@ -56,9 +56,9 @@ export interface Run {
   reload: number;
   /** Seconds left of the fall after the last hit. */
   over: number;
-  /** The boss of the sector, while it fights. */
+  /** The boss of the mission, while it fights. */
   boss: Enemy | null;
-  /** Seconds before the next sector, once the boss is destroyed. */
+  /** Seconds before the report, once the mission is won. */
   leaving: number;
   /** Waves so far. */
   waves: number;
