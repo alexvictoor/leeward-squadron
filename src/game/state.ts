@@ -1,5 +1,5 @@
 /* Everything the rules know. The rules only change these values and announce events; drawing and sound follow. */
-import { type Career, newCareer } from './career';
+import { type Career, type Medal, newCareer } from './career';
 import type { Archipelago } from '../land/archipelago';
 import type { Random } from '../math';
 import type { Enemy, Thing } from './things';
@@ -19,6 +19,10 @@ export interface Run {
   loop: number;
   /** Aircraft shot down or targets destroyed, whichever the mission asks for. */
   done: number;
+  /** Hits taken in this mission. */
+  hits: number;
+  /** What the last mission brought in. */
+  result: { medal: Medal; cash: number; pay: number } | null;
   /** Money earned since the last safe point. */
   cash: number;
   /** The goal has been reached. */
@@ -139,6 +143,8 @@ export type GameEvent =
   | { type: 'downed' }
   /** Another sector begins. */
   | { type: 'sector' }
+  /** Something worth saving has changed in the career. */
+  | { type: 'saved' }
   /** The mission is won, and it is time for the debriefing. */
   | { type: 'finished' }
   /** The run is over, and the best score is up to date. */
@@ -199,6 +205,8 @@ export function createGame({
       loop: 0,
       done: 0,
       cash: 0,
+      hits: 0,
+      result: null,
       won: false,
       distance: 0,
       speed: 80,

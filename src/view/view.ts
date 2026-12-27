@@ -165,6 +165,7 @@ export class View {
       case 'notice':
       case 'ended':
       case 'finished':
+      case 'saved':
         return; /* For the readouts and the menu */
     }
   }

@@ -9,6 +9,7 @@ import { direct } from './director';
 import { findTarget, fireGuns } from './guns';
 import { fly, goDown, restoreRoll } from './player';
 import { MISSIONS, missionOf } from './missions';
+import { collectPay } from './pay';
 import { clearSky, type Command, type Game } from './state';
 import { stepShell } from './shells';
 import { stepShip } from './ships';
@@ -24,6 +25,8 @@ export function begin(game: Game, sector: number) {
     mode: 'play',
     done: 0,
     cash: 0,
+    hits: 0,
+    result: null,
     won: false,
     waves: 0,
     distance: 0,
@@ -54,6 +57,7 @@ function leave(game: Game, dt: number) {
   run.leaving -= dt;
   if (run.leaving > 0) return;
   run.mode = 'won';
+  collectPay(game);
   clearSky(game);
   game.events.push({ type: 'finished' });
 }

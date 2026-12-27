@@ -101,7 +101,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 ## Money and the workshop
 
 - [ ] Destroyed enemies earn money, which is kept at a safe point and lost when shot down before one
-- [ ] A won mission pays, and pays more for taking fewer hits
+- [x] A won mission pays, and pays more for taking fewer hits
 - [ ] Flying a mission again pays a third, and keeps the better medal
 - [x] An upgrade costs money, gets dearer with each level, and stops at the last one
 - [x] Nothing can be bought without enough money

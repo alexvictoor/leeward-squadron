@@ -45,6 +45,7 @@ export function hurt(game: Game) {
   const { run, plane, events } = game;
   if (run.mode !== 'play' || run.won || run.safe > 0 || run.roll > 0) return;
   run.armor--;
+  run.hits++;
   run.safe = 1.8;
   run.chain = 0;
   loseWingman(game);
