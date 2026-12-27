@@ -17,9 +17,10 @@ export function bank({ run, career, events }: Game) {
 export function collectPay(game: Game) {
   const { run, career } = game,
     { id, pay } = missionOf(run);
-  const medal = medalFor(run.hits);
-  run.result = { medal, cash: run.cash, pay: Math.round(pay * BONUS[medal]) };
-  career.medals[id] = medal;
+  const medal = medalFor(run.hits),
+    before = career.medals[id];
+  run.result = { medal, cash: run.cash, pay: Math.round((pay * BONUS[medal]) / (before ? 3 : 1)) };
+  if (!before || BONUS[medal] > BONUS[before]) career.medals[id] = medal;
   career.money += run.result.pay;
   bank(game);
 }

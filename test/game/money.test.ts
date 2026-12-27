@@ -44,3 +44,14 @@ test('a won mission pays, and pays more for taking fewer hits', () => {
   expect(bronze.career.money).toBe(10 + pay);
   expect(gold.run.result).toEqual({ medal: 'gold', cash: 10, pay: pay * 1.5 });
 });
+
+test('flying a mission again pays a third, and keeps the better medal', () => {
+  const game = winWith(0);
+  const before = game.career.money;
+  winWith(5, game);
+  expect(game.career.medals[id]).toBe('gold');
+  expect(game.career.money - before).toBe(10 + Math.round(pay / 3));
+  const other = winWith(5);
+  winWith(0, other);
+  expect(other.career.medals[id]).toBe('gold');
+});

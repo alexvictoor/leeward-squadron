@@ -102,7 +102,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 
 - [ ] Destroyed enemies earn money, which is kept at a safe point and lost when shot down before one
 - [x] A won mission pays, and pays more for taking fewer hits
-- [ ] Flying a mission again pays a third, and keeps the better medal
+- [x] Flying a mission again pays a third, and keeps the better medal
 - [x] An upgrade costs money, gets dearer with each level, and stops at the last one
 - [x] Nothing can be bought without enough money
 - [ ] Each upgrade changes the aircraft: steering, armor, guns, bombs, rolls and wingmen
