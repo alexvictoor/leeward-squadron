@@ -16,6 +16,7 @@ export function quietGame(seed = 5): Game {
   begin(game, 0);
   game.run.wave = Infinity;
   game.run.safe = 0;
+  game.islands.clear();
   game.islands.next = Infinity;
   return game;
 }

@@ -27,6 +27,7 @@ export function begin(game: Game, stage: number) {
 }
 
 function takeOff(game: Game, stage: number) {
+  if (game.run.stage !== stage || game.run.mode !== 'title') visit(game, stage);
   Object.assign(game.run, {
     mode: 'play',
     done: 0,

@@ -97,7 +97,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] Starting a mission from the beginning forgets its safe point
 - [x] Winning a mission forgets its safe point
 - [x] Choosing another mission shows its land behind the menu
-- [ ] The first mission of a flight already has land in sight
+- [x] The first mission of a flight already has land in sight
 
 ## Money and the workshop
 
