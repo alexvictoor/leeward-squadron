@@ -1,17 +1,17 @@
 import { expect, test } from 'vitest';
 import { damage } from '../../src/game/scoring';
-import { addShip, launchDestroyer } from '../../src/game/ships';
+import { addShip, launchTargets } from '../../src/game/ships';
 import { SEA } from '../../src/game/state';
 import { mountainAhead, play, quietGame } from './helpers';
 
 test('ships appear only where there is sea room', () => {
   const open = quietGame();
-  expect(launchDestroyer(open)).toBe(true);
+  expect(launchTargets(open)).toBe(true);
   expect(open.things).toHaveLength(1);
   const blocked = quietGame();
   mountainAhead(blocked, 720, 60);
   Object.assign(blocked.islands.isles[0], { size: 400 });
-  expect(launchDestroyer(blocked)).toBe(false);
+  expect(launchTargets(blocked)).toBe(false);
   expect(blocked.things).toHaveLength(0);
 });
 

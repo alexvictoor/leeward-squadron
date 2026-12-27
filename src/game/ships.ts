@@ -1,6 +1,7 @@
 /* Enemy ships. */
 import { between, clamp, lerp } from '../math';
 import { fan, type Point } from './gunnery';
+import { missionOf } from './missions';
 import { difficulty } from './scoring';
 import { addShell } from './shells';
 import { type Game, SEA } from './state';
@@ -78,28 +79,35 @@ export function addShip(
 const SPAWN = -720;
 const KNOTS = 7;
 
-/** Send a destroyer, if there is a stretch of open sea for it. */
-export function launchDestroyer(game: Game): boolean {
+/** Send a destroyer, or a column of vehicles over land, if there is a stretch without mountains for it. */
+export function launchTargets(game: Game): boolean {
   const { random, plane, area } = game;
   for (let attempt = 0; attempt < 10; attempt++) {
     const x = clamp(plane.x + between(random, -34, 34), -area.X, area.X);
     const yaw = between(random, -0.6, 0.6) + (random() < 0.5 ? Math.PI : 0);
-    if (!openSea(game, x, SPAWN)) continue;
-    const ship = addShip(game, 'destroyer', {
-      x,
-      z: SPAWN,
-      yaw,
-      hp: 46 * lerp(1, difficulty(game), 0.5),
-      score: 1200,
-    });
-    ship.vx = -Math.sin(yaw) * KNOTS;
-    ship.vz = -Math.cos(yaw) * KNOTS;
+    if (!isClear(game, x, SPAWN)) continue;
+    if (missionOf(game.run).sea) send(game, 'destroyer', x, SPAWN, yaw);
+    else COLUMN.forEach((type, i) => send(game, type, x, SPAWN + i * 27, 0));
     return true;
   }
   return false;
 }
 
-function openSea({ islands }: Game, x: number, z: number) {
+const COLUMN = ['tank', 'truck', 'truck'] as const;
+const TARGETS = {
+  destroyer: { hp: 46, score: 1200 },
+  tank: { hp: 34, score: 700 },
+  truck: { hp: 12, score: 300 },
+};
+
+function send(game: Game, type: keyof typeof TARGETS, x: number, z: number, yaw: number) {
+  const { hp, score } = TARGETS[type];
+  const target = addShip(game, type, { x, z, yaw, hp: hp * lerp(1, difficulty(game), 0.5), score });
+  target.vx = -Math.sin(yaw) * KNOTS;
+  target.vz = -Math.cos(yaw) * KNOTS;
+}
+
+function isClear({ islands }: Game, x: number, z: number) {
   for (let i = -2; i <= 2; i++)
     for (let j = -2; j <= 2; j++) if (islands.groundAt(x + i * 14, z + j * 16) > -0.9) return false;
   return true;

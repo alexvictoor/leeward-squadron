@@ -3,7 +3,7 @@ import { between, clamp, lerp } from '../math';
 import { addAircraft } from './aircraft';
 import { usefulItem } from './crates';
 import { cross, dive, headOn, heavy, overtake } from './paths';
-import { launchDestroyer } from './ships';
+import { launchTargets } from './ships';
 import type { Game } from './state';
 import { type Item, newTeam, type Team } from './things';
 
@@ -92,5 +92,5 @@ const LAUNCH: Record<Wave, (game: Game, team: Team) => number> = {
     return 5.5;
   },
   /* Without room there is no ship, and the next wave comes at once */
-  target: (game) => (launchDestroyer(game) ? 2.8 : 0.4),
+  target: (game) => (launchTargets(game) ? 2.8 : 0.4),
 };
