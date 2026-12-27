@@ -52,9 +52,9 @@ function bush() {
 /** Boulders of red stone, half in the sand. */
 function rocks() {
   const kit = new Kit(),
-    stone = shaded('#5a2415', '#b5633c', 2.6);
+    stone = shaded('#8a452c', '#d59a6c', 2.6);
   const boulder = (size: number, x: number, z: number) => {
-    const shape = new THREE.DodecahedronGeometry(size, 1),
+    const shape = new THREE.IcosahedronGeometry(size, 3),
       { position } = shape.attributes;
     for (let i = 0; i < position.count; i++) {
       const [px, py, pz] = [position.getX(i), position.getY(i), position.getZ(i)];
@@ -89,9 +89,9 @@ function water(x: number, y: number): number {
   const right = abs(x - 108 - 34 * sin(y * 0.0061) - 16 * sin(y * 0.0173)) - 16;
   const left = abs(x + 205 + 45 * sin(y * 0.0047) + 18 * sin(y * 0.0131)) - 11;
   const across = abs(mod(y + 46 * sin(x * 0.011) + 14 * sin(x * 0.037), 1500) - 750) - 8;
-  const k = floor(y / 900),
-    middle = (mod(k, 2) * 2 - 1) * (150 + 28 * sin(k * 2.4));
-  const lake = hypot((x - middle) * 0.75, y - (k + 0.5) * 900) - 44 - 12 * sin(k * 1.7);
+  const k = floor(y / 620),
+    middle = (mod(k, 2) * 2 - 1) * (132 + 24 * sin(k * 2.4));
+  const lake = hypot((x - middle) * 0.75, y - (k + 0.5) * 620) - 52 - 12 * sin(k * 1.7);
   return Math.min(right, left, across, lake);
 }
 

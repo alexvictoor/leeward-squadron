@@ -91,14 +91,14 @@ float nz(vec2 s){return texture2D(uNoise,s).b*.6+texture2D(uNoise,s*2.7).g*.4;}
 /* Tree crowns: rounded cells, returned as height so they also bend the light */
 float crowns(vec2 s){vec2 i=floor(s),f=fract(s);float m=1.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y);vec2 q=fract(sin(vec2(dot(mod(i+g,512.),vec2(127.1,311.7)),dot(mod(i+g,512.),vec2(269.5,183.3))))*43758.5);vec2 r=g+q*.8+.1-f;m=min(m,dot(r,r)*(1.+q.x*.8));}return sqrt(max(1.-m*1.5,0.));}
 /* Relief of the plain. It only bends the light: the ground that aircraft fly over is flat */
-float swell(vec2 s){float n=texture2D(uNoise,s*.0031).r;if(uLand>2.5)return n*34.+texture2D(uNoise,s*.017).g*3.;if(uLand>1.5){float p=fract(dot(s,vec2(.0052,.0148))+n*2.6);return (p<.74?smoothstep(-.35,.8,p):(1.-p)/.26)*8.+sin(dot(s,vec2(.33,.21))+n*40.)*.1+texture2D(uNoise,s*.02).g*1.5;}return n*22.+texture2D(uNoise,s*.012).g*6.;}
+float swell(vec2 s){float n=texture2D(uNoise,s*.0031).r;if(uLand>2.5)return n*34.+texture2D(uNoise,s*.017).g*3.;if(uLand>1.5){float p=fract(dot(s,vec2(.004,.0125))+texture2D(uNoise,s*.0007+.3).r*2.2+n*.35);return smoothstep(-.35,.72,p)*smoothstep(1.,.68,p)*(5.+5.*texture2D(uNoise,s*.0016).g)+sin(dot(s,vec2(.33,.21))+n*40.)*.1+texture2D(uNoise,s*.02).g*1.5;}return n*22.+texture2D(uNoise,s*.012).g*6.;}
 /* Distance to the nearest river or lake of the jungle, negative in the water. forest.ts has the same sum, to keep trees dry */
 float water(vec2 s){float x=s.x,y=s.y;
  float d=abs(x-108.-34.*sin(y*.0061)-16.*sin(y*.0173))-16.;
  d=min(d,abs(x+205.+45.*sin(y*.0047)+18.*sin(y*.0131))-11.);
  d=min(d,abs(mod(y+46.*sin(x*.011)+14.*sin(x*.037),1500.)-750.)-8.);
- float k=floor(y/900.);vec2 c=vec2((mod(k,2.)*2.-1.)*(150.+28.*sin(k*2.4)),(k+.5)*900.);
- return min(d,length(vec2((x-c.x)*.75,y-c.y))-44.-12.*sin(k*1.7));}
+ float k=floor(y/620.);vec2 c=vec2((mod(k,2.)*2.-1.)*(132.+24.*sin(k*2.4)),(k+.5)*620.);
+ return min(d,length(vec2((x-c.x)*.75,y-c.y))-52.-12.*sin(k*1.7));}
 float feet(vec2 p){float h=ground(p);return mix(h,max(h,0.),uDry);}
 void main(){
  vec2 s=vec2(vW.x,vW.z-uDist);float dist=distance(vW,cameraPosition),near=smoothstep(330.,60.,dist);float e=mix(1.4,.5,near);
@@ -106,7 +106,7 @@ void main(){
  float h=0.;vec3 G=vec3(0.,1.,0.);
 #else
  float h=vW.y-SEA;
- float hx=ground(vW.xz+vec2(e,0.))-ground(vW.xz-vec2(e,0.)),hz=ground(vW.xz+vec2(0.,e))-ground(vW.xz-vec2(0.,e));
+ float hx=feet(vW.xz+vec2(e,0.))-feet(vW.xz-vec2(e,0.)),hz=feet(vW.xz+vec2(0.,e))-feet(vW.xz-vec2(0.,e));
  vec3 G=normalize(vec3(-hx,2.*e,-hz));
 #endif
  float hh=h*.5,slope=1.-G.y;
