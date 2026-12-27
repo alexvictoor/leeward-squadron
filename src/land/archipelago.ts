@@ -1,9 +1,18 @@
 /* The islands around the aircraft. They drift towards it and are used again, with a new shape, once they are behind. */
 import { between, TAU, type Random } from '../math';
+import { type Coast, coastHeight } from './coast';
 import { heightAt, type Island, type IslandKind } from './island';
 
 /** The shaders have room for this many islands at once. */
 export const SLOTS = 3;
+
+/** What a mission says about its land. */
+export interface Terrain {
+  kinds: readonly IslandKind[];
+  /** The least and greatest gap between two islands. */
+  gap: readonly [number, number];
+  coast?: Coast;
+}
 
 export interface Isle {
   on: boolean;
@@ -26,6 +35,9 @@ export class Archipelago {
   readonly isles: Isle[];
   /** Distance to fly before the next island appears. */
   next = 120;
+  /** The shore along the flight, if there is one, and how far the flight has come along it. */
+  coast: Coast | null = null;
+  way = 0;
 
   constructor(
     private readonly shapes: readonly Island[],
@@ -44,7 +56,7 @@ export class Archipelago {
 
   /** Height of the ground above the waterline, negative under water. */
   groundAt(x: number, z: number): number {
-    let height = -1;
+    let height = this.coast ? Math.max(coastHeight(this.coast, x, z - this.way), -1) : -1;
     for (const isle of this.isles) {
       if (!isle.on) continue;
       const dx = x - isle.x,
@@ -79,7 +91,10 @@ export class Archipelago {
   }
 
   /** Lay out land for a flight that is about to begin. */
-  arrange(mission: { kinds: readonly IslandKind[]; gap: readonly [number, number] }) {
+  arrange(mission: Terrain) {
+    this.coast = mission.coast ?? null;
+    this.way = 0;
+    if (!mission.kinds.length) return this.clear();
     let edge = between(this.random, -350, -200);
     for (const isle of this.isles) {
       isle.on = false;
@@ -90,11 +105,8 @@ export class Archipelago {
     this.next = Math.max(AHEAD - edge, 0) + 40;
   }
 
-  update(
-    dt: number,
-    speed: number,
-    mission: { kinds: readonly IslandKind[]; gap: readonly [number, number] },
-  ) {
+  update(dt: number, speed: number, mission: Terrain) {
+    this.way += speed * dt;
     this.next -= speed * dt;
     if (this.next <= 0) {
       const free = this.isles.find((isle) => !isle.on);
