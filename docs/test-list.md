@@ -157,3 +157,8 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] The sea is on the left and the land on the right in every coast mission
 - [x] Hills in Normandy are wide, round and close together, on both sides of a flat valley with the road
 - [x] The hills come towards the player at the speed of the flight
+
+## Lower mountains and bigger islands
+
+- [x] No mountain is much higher than the aircraft can fly
+- [x] Islands in the sea are much wider than mountains on land

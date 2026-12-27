@@ -106,3 +106,18 @@ test('sea stacks stand in the water off a coast, and hills leave the way in the 
     }
   }
 });
+
+test('mountains are low, and islands in the sea are wider than mountains on land', () => {
+  const sizes = (sea: boolean, kinds: readonly ('volcano' | 'atoll')[]) => {
+    const land = create(),
+      [isle] = land.isles;
+    return Array.from({ length: 200 }, () => {
+      land.place(isle, { kinds, sea }, -300);
+      expect(isle.height).toBeLessThan(78);
+      return isle.size;
+    });
+  };
+  const mean = (list: number[]) => list.reduce((a, b) => a + b) / list.length;
+  expect(mean(sizes(true, ['volcano']))).toBeGreaterThan(1.4 * mean(sizes(false, ['volcano'])));
+  expect(mean(sizes(true, ['atoll']))).toBeGreaterThan(150);
+});

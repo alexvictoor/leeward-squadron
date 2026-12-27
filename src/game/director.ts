@@ -8,7 +8,7 @@ import type { Game } from './state';
 import { launchWave } from './waves';
 
 /** Distance before a large boss without new mountains, so that the last one has passed when it comes. */
-const ROOM = 1500;
+const ROOM = 1700;
 
 /** Another kind of wave joins in after every stretch. */
 const STRETCH = 330;
