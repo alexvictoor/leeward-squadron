@@ -123,3 +123,8 @@ function readSafePoint({ mission, point, distance, done, power, score, hits }: R
     hits: count(hits),
   };
 }
+
+/** What the aircraft can do with the upgrades it has. */
+export function fitting({ upgrades }: Career) {
+  return { armor: 5 + upgrades.armor };
+}

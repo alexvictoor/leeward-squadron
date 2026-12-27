@@ -1,5 +1,6 @@
 /* The course of a run, one frame at a time. */
 import { damp } from '../math';
+import { fitting } from './career';
 import { stepAircraft } from './aircraft';
 import { loadBombs, stepBomb } from './bombs';
 import { stepBoss } from './bosses';
@@ -41,7 +42,7 @@ function takeOff(game: Game, stage: number) {
     score: 0,
     chain: 0,
     leaving: 0,
-    armor: 5,
+    armor: fitting(game.career).armor,
     power: 1,
     bombs: 3,
     bombWait: 0,

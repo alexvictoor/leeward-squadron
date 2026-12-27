@@ -4,9 +4,7 @@ import { Archipelago } from '../../src/land/archipelago';
 import { createIsland, ISLAND_KINDS } from '../../src/land/island';
 import { seeded } from '../../src/math';
 
-const shapes = ISLAND_KINDS.map((kind) =>
-  createIsland(kind, 1.3, 64, 0),
-);
+const shapes = ISLAND_KINDS.map((kind) => createIsland(kind, 1.3, 64, 0));
 
 /** A run that has just started, over open sea, with nobody else around. */
 export function quietGame(seed = 5): Game {

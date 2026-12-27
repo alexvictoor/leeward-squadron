@@ -1,5 +1,6 @@
 /* Crates on parachutes, dropped by destroyed waves. */
 import { clamp, damp } from '../math';
+import { fitting } from './career';
 import { type Game, surface } from './state';
 import type { Crate, Item } from './things';
 import { callWingmen } from './wingmen';
@@ -38,8 +39,8 @@ const EFFECTS: Record<Item, (game: Game) => [title: string, detail?: string]> = 
     run.power = Math.min(4, run.power + 1);
     return [run.power === 4 ? 'Full guns' : 'More guns'];
   },
-  fix({ run }) {
-    run.armor = Math.min(5, run.armor + 2);
+  fix({ run, career }) {
+    run.armor = Math.min(fitting(career).armor, run.armor + 2);
     return ['Repaired'];
   },
   bomb({ run }) {
