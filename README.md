@@ -11,8 +11,8 @@ It works on computers and phones, and can be installed to play offline.
 | Campaign | Where | Ends with |
 |---|---|---|
 | Coral Sea | Atolls, volcanic islands and a typhoon | An aircraft carrier |
-| Green Hell | Jungle, rivers and limestone towers in New Guinea | A heavy bomber |
-| Red Coast | Table mountains, dunes and dust in north-west Australia | An armored train |
+| Green Hell | Jungle, rivers, lakes and limestone towers in New Guinea | A heavy bomber |
+| Red Desert | Dunes, rocks, table mountains and dust in north-west Australia | An armored train |
 | Aleutian Winter | Ice floes, snowfields and northern lights | A battleship |
 
 - **Missions** ask you to shoot down aircraft, destroy ships or vehicles, get through to the other side, or beat a boss. They open one after another. The next campaign opens once you have won two missions of the one before it.

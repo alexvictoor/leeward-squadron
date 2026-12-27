@@ -29,3 +29,13 @@ test('there is no sea in the jungle and the desert', () => {
   expect(dry).toHaveLength(8);
   expect(dry.filter(({ sea }) => sea).map(({ name }) => name)).toEqual([]);
 });
+
+test('every desert mission has dunes and mountains', () => {
+  for (const { land, kinds, name } of MISSIONS.filter((m) => m.land === 'desert')) {
+    expect(kinds, `${land} ${name}`).toContain('dunes');
+    expect(
+      kinds.some((kind) => kind !== 'dunes'),
+      name,
+    ).toBe(true);
+  }
+});

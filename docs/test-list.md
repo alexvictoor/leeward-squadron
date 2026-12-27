@@ -121,7 +121,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 ## Flying over land
 
 - [x] There is no sea in the jungle and the desert
-- [ ] Dunes are low ridges with one gentle and one steep side, and every desert mission has them
+- [x] Dunes are low ridges with one gentle and one steep side, and every desert mission has them
 - [x] Over land there are vehicles instead of ships
 - [x] What falls on land raises dust and no splash
 - [x] Mountains made for land: table mountains, towers and sharp peaks

@@ -11,6 +11,7 @@ export const ISLAND_KINDS = [
   'mesa',
   'towers',
   'peaks',
+  'dunes',
 ] as const;
 export type IslandKind = (typeof ISLAND_KINDS)[number];
 const DEEP = -0.5;
@@ -25,6 +26,15 @@ export interface Island {
 /* Each shape gives a height for x and y from -1 to 1. Negative heights are under water. `s` is the seed. */
 type Shape = (x: number, y: number, s: number) => number;
 const SHAPES: Record<IslandKind, Shape> = {
+  dunes(x, y, s) {
+    const inland = 1 - (Math.hypot(x, y) + layered(x * 2 + s, y * 2, s, 3) * 0.3) / 0.85;
+    if (inland < 0) return inland * 0.8;
+    const across = (y + x * 0.35) * 2.3 + layered(x * 1.3 + s, y * 1.3, s, 2) * 0.9;
+    const along = across - Math.floor(across);
+    /* The wind pushes sand up a gentle slope, and it slides down a steep one */
+    const crest = along < 0.74 ? smooth(-0.35, 0.8, along) : (1 - along) / 0.26;
+    return 0.01 + smooth(0, 0.4, inland) * crest * (0.33 + perlin(x * 2.5, y * 2.5 + s, 5) * 0.2);
+  },
   peaks(x, y, s) {
     const wobble = layered(x * 2.2 + s, y * 2.2, s, 4) * 0.4;
     const inland = 1 - (Math.hypot(x, y * 1.15) + wobble) / 0.85;
@@ -165,8 +175,8 @@ export function createIsland(kind: IslandKind, seed: number, size: number, raind
       const edge = smooth(0.82, 0.99, Math.max(Math.abs(x), Math.abs(y)));
       heights[j * size + i] = Math.max(lerp(SHAPES[kind](x, y, seed), DEEP, edge), DEEP);
     }
-  /* Atolls are too flat for water to carve */
-  if (kind !== 'atoll') erode(heights, size, raindrops, seed * 1000 + 7);
+  /* Atolls are too flat for water to carve, and dunes swallow it */
+  if (kind !== 'atoll' && kind !== 'dunes') erode(heights, size, raindrops, seed * 1000 + 7);
   return { kind, size, heights };
 }
 

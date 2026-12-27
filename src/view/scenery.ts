@@ -66,6 +66,8 @@ const ISLANDS: readonly [IslandKind, seed: number][] = [
   ['towers', 1.7],
   ['peaks', 6.4],
   ['peaks', 2.9],
+  ['dunes', 8.1],
+  ['dunes', 4.4],
 ];
 
 const LANDS: readonly Land[] = ['tropic', 'jungle', 'desert', 'snow'];
@@ -235,7 +237,7 @@ export class Scenery {
       this.onLightning();
     }
     this.followIslands();
-    this.forest.move(speed * dt);
+    this.forest.move(speed * dt, U.uDist.value);
   }
 
   /** Another mission: change what the land is made of, and what grows on it. */
@@ -250,7 +252,7 @@ export class Scenery {
     this.plain.visible = !sea;
     this.palmsGrow = sea && (land === 'tropic' || land === 'jungle');
     this.followIslands();
-    this.forest.plant(sea ? null : land);
+    this.forest.plant(sea ? null : land, U.uDist.value);
   }
 
   followIslands() {

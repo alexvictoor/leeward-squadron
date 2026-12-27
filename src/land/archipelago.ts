@@ -63,7 +63,7 @@ export class Archipelago {
   place(isle: Isle, mission: { kinds: readonly IslandKind[] }, z: number) {
     const kind = this.pick(mission.kinds);
     const shape = this.pick(this.shapes.filter((s) => s.kind === kind));
-    const flat = kind === 'atoll' || kind === 'islets';
+    const flat = kind === 'atoll' || kind === 'islets' || kind === 'dunes';
     const inPath = this.random() < 0.42;
     const size = flat ? between(this.random, 85, 130) : between(this.random, 105, 170);
     const side = this.random() < 0.5 ? -1 : 1;

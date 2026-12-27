@@ -85,3 +85,20 @@ test('sharp peaks reach higher than a mountain range, and little of them is near
   expect(highest('peaks')).toBeGreaterThan(highest('range') * 1.15);
   expect(share('peaks', 0.8, 1)).toBeLessThan(0.05);
 });
+
+test('dunes are low ridges with one gentle and one steep side', () => {
+  const dunes = createIsland('dunes', 8.1, 128, 5000);
+  const steps = { up: 0, down: 0 };
+  let highest = 0;
+  for (let x = -0.4; x <= 0.4; x += 0.1)
+    for (let y = -0.5; y < 0.5; y += 0.01) {
+      const here = heightAt(dunes, x, y),
+        next = heightAt(dunes, x, y + 0.01);
+      highest = Math.max(highest, here);
+      if (next > here) steps.up++;
+      else steps.down++;
+    }
+  expect(highest).toBeGreaterThan(0.2);
+  expect(highest).toBeLessThan(0.5);
+  expect(steps.up).toBeGreaterThan(steps.down * 1.6);
+});
