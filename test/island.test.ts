@@ -73,3 +73,8 @@ test('a table mountain is mostly flat top, with steep sides', () => {
   expect(share('mesa', 0.75, 1)).toBeGreaterThan(0.4);
   expect(share('mesa', 0.3, 0.6)).toBeLessThan(0.2);
 });
+
+test('towers of rock rise out of low ground', () => {
+  expect(share('towers', 0, 0.3)).toBeGreaterThan(0.45);
+  expect(share('towers', 0.5, 1)).toBeGreaterThan(0.12);
+});
