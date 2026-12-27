@@ -72,7 +72,7 @@ test('no new wave comes just before the boss', () => {
   expect(game.things).toHaveLength(0);
 });
 
-test('each campaign, each mission in it, and each tour is harder than the one before', () => {
+test('within a theatre, each campaign, each mission in it, and each tour is harder than the one before', () => {
   const at = (stage: number, tour = 0) => {
     const game = quietGame();
     game.career.tour = tour;
@@ -86,4 +86,10 @@ test('each campaign, each mission in it, and each tour is harder than the one be
   expect(at(4)).toBeLessThan(at(3));
   expect(at(15)).toBeGreaterThan(at(11));
   expect(at(0, 1)).toBeGreaterThan(at(0));
+  /* Europe starts between the first two campaigns of the Pacific, and ends about where the Pacific does */
+  expect(at(16)).toBeGreaterThan(at(0));
+  expect(at(16)).toBeLessThan(at(4));
+  expect(at(20)).toBeGreaterThan(at(16));
+  expect(at(24)).toBeGreaterThan(at(20));
+  expect(at(27)).toBeLessThan(at(15));
 });

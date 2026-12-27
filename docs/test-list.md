@@ -150,6 +150,6 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] Whatever stands where the player can fly is lower than the lowest flying height
 - [x] Every village has one church, and so has every quarter of a town
 - [ ] Vehicles drive on the roads
-- [ ] Europe is open from the start, and its campaigns open one after another
+- [x] Europe is open from the start, and its campaigns open one after another
 - [ ] Campaigns get harder within each theatre
 - [ ] The way of a battleship is clear of the coast
