@@ -30,7 +30,7 @@ export const priceOf = ({ upgrades }: Career, upgrade: Upgrade): number | null =
 
 export function buy(career: Career, upgrade: Upgrade): boolean {
   const price = priceOf(career, upgrade);
-  if (price === null) return false;
+  if (price === null || price > career.money) return false;
   career.money -= price;
   career.upgrades[upgrade]++;
   return true;

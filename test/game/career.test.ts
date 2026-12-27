@@ -16,3 +16,11 @@ test('an upgrade costs money, gets dearer with each level, and stops at the last
   expect(career.upgrades.armor).toBe(paid.length);
   expect(buy(career, 'armor')).toBe(false);
 });
+
+test('nothing can be bought without enough money', () => {
+  const career = newCareer();
+  career.money = priceOf(career, 'guns')! - 1;
+  const before = structuredClone(career);
+  expect(buy(career, 'guns')).toBe(false);
+  expect(career).toEqual(before);
+});
