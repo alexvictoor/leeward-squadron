@@ -171,12 +171,13 @@ export class Scenery {
     const material = (fragmentShader: string, more: THREE.ShaderMaterialParameters = {}) =>
       new THREE.ShaderMaterial({ uniforms: U, defines, vertexShader: WORLD_VS, fragmentShader, ...more });
 
-    this.sea = new THREE.Mesh(new THREE.PlaneGeometry(9000, 4600).rotateX(-Math.PI / 2), material(SEA_FS));
+    this.sea = new THREE.Mesh(new THREE.PlaneGeometry(9000, 6400).rotateX(-Math.PI / 2), material(SEA_FS));
     this.plain = new THREE.Mesh(
       this.sea.geometry,
       material(LAND_FS, { uniforms: { ...U, uAsh: number() }, defines: { ...defines, FLOOR: 1 } }),
     );
-    this.sea.position.set(0, SEA, -2200);
+    /* It reaches far behind as well, because the camera looks to the side at take-off */
+    this.sea.position.set(0, SEA, -1300);
     this.plain.position.copy(this.sea.position);
     const strip = (geometry: THREE.BufferGeometry, vertexShader: string) =>
       new THREE.Mesh(
@@ -391,6 +392,7 @@ function shoreGeometry(phone: boolean) {
   across.push(54, 58, 64, 72, 84, 100, 125, 155, 200, 270, 380, 600, 1100, 2400);
   /* Steps that divide 18, because the shader moves the grid by up to that much */
   const ahead: number[] = [];
+  for (let z = 720; z > 72; z -= 18) ahead.push(z);
   for (let z = 72; z > -2300; z -= z > -560 ? (phone ? 4.5 : 3) : z > -1000 ? 9 : 18) ahead.push(z);
   return stripGeometry(across, ahead);
 }
@@ -400,6 +402,7 @@ function hillGeometry(phone: boolean) {
   const right: number[] = [],
     ahead: number[] = [];
   for (let x = VALLEY; x < 1500; x *= 1 + (x < 400 ? 1 : 2) * (phone ? 0.09 : 0.055)) right.push(x);
+  for (let z = 720; z > 72; z -= 18) ahead.push(z);
   for (let z = 72; z > -1300; z -= phone || z < -500 ? 9 : 6) ahead.push(z);
   return stripGeometry([...right.map((x) => -x).reverse(), ...right], ahead, right.length);
 }
