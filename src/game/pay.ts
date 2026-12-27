@@ -23,5 +23,6 @@ export function collectPay(game: Game) {
   if (!before || BONUS[medal] > BONUS[before]) career.medals[id] = medal;
   career.money += run.result.pay;
   career.safe = null;
+  run.best = Math.max(run.best, run.score);
   bank(game);
 }

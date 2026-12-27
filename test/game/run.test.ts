@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { addAircraft } from '../../src/game/aircraft';
+import { win } from '../../src/game/goals';
 import { hurt } from '../../src/game/player';
 import { flyAgain, pause, resume } from '../../src/game/update';
 import { play, quietGame } from './helpers';
@@ -49,4 +50,12 @@ test('the sky is empty once a run is over', () => {
   expect(game.things).toHaveLength(1);
   play(game, 2);
   expect(game.things.length + game.rounds.length + game.tracers.length).toBe(0);
+});
+
+test('the best score counts when a mission is won, too', () => {
+  const game = quietGame();
+  Object.assign(game.run, { score: 1500, best: 900 });
+  win(game);
+  play(game, 6);
+  expect(game.run.best).toBe(1500);
 });
