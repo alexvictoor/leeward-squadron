@@ -84,3 +84,6 @@ export function nextTour(career: Career): boolean {
   Object.assign(career, { tour: career.tour + 1, medals: {}, safe: null });
   return true;
 }
+
+/** A career from storage. */
+export const readCareer = (saved: unknown): Career => saved as Career;

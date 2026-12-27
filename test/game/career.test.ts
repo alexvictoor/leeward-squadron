@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { buy, isOpen, newCareer, nextMission, nextTour, priceOf } from '../../src/game/career';
+import { buy, isOpen, newCareer, nextMission, nextTour, priceOf, readCareer } from '../../src/game/career';
 import { MISSIONS } from '../../src/game/missions';
 
 test('an upgrade costs money, gets dearer with each level, and stops at the last one', () => {
@@ -58,4 +58,13 @@ test('after the last mission a harder tour can begin, which keeps the money and 
   for (const { id } of MISSIONS) career.medals[id] = 'bronze';
   expect(nextTour(career)).toBe(true);
   expect(career).toMatchObject({ tour: 1, medals: {}, safe: null, money: 700, upgrades: { guns: 2 } });
+});
+
+test('a saved career is read back as it was', () => {
+  const career = newCareer();
+  Object.assign(career, { money: 1234, tour: 1 });
+  career.upgrades.bombs = 2;
+  career.medals[MISSIONS[0].id] = 'silver';
+  career.safe = { mission: MISSIONS[1].id, point: 2, distance: 3000, done: 3, power: 4, score: 5000, hits: 2 };
+  expect(readCareer(JSON.parse(JSON.stringify(career)))).toEqual(career);
 });
