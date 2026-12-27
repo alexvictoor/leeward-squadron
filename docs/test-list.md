@@ -152,4 +152,4 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] Vehicles drive on the roads
 - [x] Europe is open from the start, and its campaigns open one after another
 - [x] Campaigns get harder within each theatre
-- [ ] The way of a battleship is clear of the coast
+- [x] The way of a battleship is clear of the coast
