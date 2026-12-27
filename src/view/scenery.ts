@@ -331,6 +331,14 @@ export class Scenery {
     this.mix.render(renderer);
   }
 
+  /** Prepare the shader of the plain while loading, because three.js skips whatever is hidden. */
+  warmUp(renderer: THREE.WebGLRenderer, camera: THREE.Camera) {
+    const { visible } = this.plain;
+    this.plain.visible = true;
+    renderer.compile(this.scene, camera);
+    this.plain.visible = visible;
+  }
+
   /** Add something that floats on the sea. */
   add(object: THREE.Object3D) {
     this.scene.add(object);

@@ -130,6 +130,7 @@ async function boot() {
   const host = element('game');
   const scenery = new Scenery(game.islands, shapes, coarse);
   const picture = new Picture(createRenderer(host), scenery, host, coarse);
+  scenery.warmUp(picture.renderer, picture.camera);
   const view = new View(game, scenery, picture, coarse, calm);
   play(game, picture, view, host);
 }
