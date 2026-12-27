@@ -42,3 +42,8 @@ test('the way of a large ship or a train is free of mountains', () => {
   for (const stage of LARGE)
     for (let seed = 1; seed <= 12; seed++) expect(highestAhead(seed, stage, 'start')).toBeLessThan(0);
 });
+
+test('the way is free after a safe point just before the boss, too', () => {
+  for (const stage of LARGE)
+    for (let seed = 1; seed <= 12; seed++) expect(highestAhead(seed, stage, 'safe point')).toBeLessThan(0);
+});

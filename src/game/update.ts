@@ -9,6 +9,7 @@ import { stepCrate } from './crates';
 import { direct } from './director';
 import { findTarget, fireGuns } from './guns';
 import { fly, goDown, restoreRoll } from './player';
+import { BOSS_DISTANCE, needsRoom } from './goals';
 import { missionOf } from './missions';
 import { collectPay } from './pay';
 import { clearSky, type Command, type Game } from './state';
@@ -147,10 +148,13 @@ function moveThings(game: Game, dt: number) {
 
 /** Show the land of a mission, behind the menu or to fly over it. */
 export function visit(game: Game, stage: number) {
-  const { run, islands, plane } = game;
+  const { run, islands, plane } = game,
+    { safe } = game.career;
   clearSky(game);
   Object.assign(run, { mode: 'title', stage, roll: 0, won: false, leaving: 0 });
   plane.fall = undefined;
+  const { id, goal } = missionOf(run);
   islands.arrange(missionOf(run));
+  if (safe?.mission === id && needsRoom(goal)) islands.clearAfter(BOSS_DISTANCE - safe.distance);
   game.events.push({ type: 'mission' });
 }

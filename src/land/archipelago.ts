@@ -108,6 +108,11 @@ export class Archipelago {
     }
   }
 
+  /** Remove the islands that would not be behind yet after this distance. */
+  clearAfter(distance: number) {
+    for (const isle of this.isles) if (isle.z - isle.size + distance < BEHIND) isle.on = false;
+  }
+
   /** Hold back new islands for at least this distance. */
   keepClear(distance: number) {
     this.next = Math.max(this.next, distance);
