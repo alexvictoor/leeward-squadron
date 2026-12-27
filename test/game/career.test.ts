@@ -65,6 +65,42 @@ test('a saved career is read back as it was', () => {
   Object.assign(career, { money: 1234, tour: 1 });
   career.upgrades.bombs = 2;
   career.medals[MISSIONS[0].id] = 'silver';
-  career.safe = { mission: MISSIONS[1].id, point: 2, distance: 3000, done: 3, power: 4, score: 5000, hits: 2 };
+  career.safe = {
+    mission: MISSIONS[1].id,
+    point: 2,
+    distance: 3000,
+    done: 3,
+    power: 4,
+    score: 5000,
+    hits: 2,
+  };
   expect(readCareer(JSON.parse(JSON.stringify(career)))).toEqual(career);
+});
+
+test('damaged or missing values in a saved career fall back to a new start', () => {
+  for (const nothing of [null, undefined, 7, 'x', [], {}]) expect(readCareer(nothing)).toEqual(newCareer());
+  const damaged = {
+    money: -5,
+    tour: 'two',
+    upgrades: { armor: 99, guns: 1.5, engine: 'x', bombs: 1, other: 3 },
+    medals: { [MISSIONS[0].id]: 'wood', [MISSIONS[1].id]: 'gold', nowhere: 'gold' },
+    safe: { mission: 'nowhere', point: 1 },
+  };
+  expect(readCareer(damaged)).toEqual({
+    money: 0,
+    tour: 0,
+    upgrades: { armor: 3, guns: 0, engine: 0, bombs: 1, roll: 0, wingmen: 0 },
+    medals: { [MISSIONS[1].id]: 'gold' },
+    safe: null,
+  });
+  const safe = { mission: MISSIONS[0].id, point: 1, distance: null, done: 3, power: 9 };
+  expect(readCareer({ safe }).safe).toEqual({
+    mission: MISSIONS[0].id,
+    point: 1,
+    distance: 0,
+    done: 3,
+    power: 4,
+    score: 0,
+    hits: 0,
+  });
 });

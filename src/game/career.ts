@@ -85,5 +85,41 @@ export function nextTour(career: Career): boolean {
   return true;
 }
 
-/** A career from storage. */
-export const readCareer = (saved: unknown): Career => saved as Career;
+const MEDALS: readonly Medal[] = ['bronze', 'silver', 'gold'];
+
+/** A whole number from 0 up to `most`, or 0 for anything that is not a whole number. */
+const count = (value: unknown, most = Infinity) =>
+  Number.isInteger(value) ? Math.min(Math.max(value as number, 0), most) : 0;
+const amount = (value: unknown) => (Number.isFinite(value) ? Math.max(value as number, 0) : 0);
+const fields = (value: unknown) =>
+  (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>;
+
+/** A career from storage, where anything may have happened to it. */
+export function readCareer(saved: unknown): Career {
+  const { money, tour, upgrades, medals, safe } = fields(saved),
+    career = newCareer();
+  career.money = count(money);
+  career.tour = count(tour);
+  for (const upgrade of UPGRADES)
+    career.upgrades[upgrade] = count(fields(upgrades)[upgrade], PRICES[upgrade].length);
+  for (const { id } of MISSIONS) {
+    const medal = MEDALS.find((one) => one === fields(medals)[id]);
+    if (medal) career.medals[id] = medal;
+  }
+  career.safe = readSafePoint(fields(safe));
+  return career;
+}
+
+function readSafePoint({ mission, point, distance, done, power, score, hits }: Record<string, unknown>) {
+  const known = MISSIONS.find(({ id }) => id === mission);
+  if (!known) return null;
+  return {
+    mission: known.id,
+    point: count(point, 2),
+    distance: amount(distance),
+    done: count(done),
+    power: Math.max(1, count(power, 4)),
+    score: amount(score),
+    hits: count(hits),
+  };
+}
