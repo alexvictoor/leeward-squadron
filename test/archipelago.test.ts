@@ -79,3 +79,11 @@ test('no island appears while the sea ahead is kept clear', () => {
   }
   expect(sea.isles.some((isle) => isle.on)).toBe(false);
 });
+
+test('a place that has just been chosen already has land in sight, but none on top of the player', () => {
+  const sea = create();
+  sea.arrange(mountains);
+  expect(sea.isles.filter((isle) => isle.on).length).toBeGreaterThan(1);
+  for (const { z, size } of sea.isles) expect(z + size).toBeLessThan(-150);
+  expect(Math.max(...sea.isles.map(({ z, size }) => z + size))).toBeGreaterThan(-400);
+});

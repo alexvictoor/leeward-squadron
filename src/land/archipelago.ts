@@ -78,6 +78,18 @@ export class Archipelago {
     });
   }
 
+  /** Lay out land for a flight that is about to begin. */
+  arrange(sector: { kinds: readonly IslandKind[]; gap: readonly [number, number] }) {
+    let edge = between(this.random, -350, -200);
+    for (const isle of this.isles) {
+      isle.on = false;
+      if (edge < AHEAD) continue;
+      this.place(isle, sector, edge);
+      edge -= isle.size * 1.3 + between(this.random, ...sector.gap);
+    }
+    this.next = Math.max(AHEAD - edge, 0) + 40;
+  }
+
   update(
     dt: number,
     speed: number,
