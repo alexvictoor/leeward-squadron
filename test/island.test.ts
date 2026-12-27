@@ -78,3 +78,10 @@ test('towers of rock rise out of low ground', () => {
   expect(share('towers', 0, 0.3)).toBeGreaterThan(0.45);
   expect(share('towers', 0.5, 1)).toBeGreaterThan(0.12);
 });
+
+test('sharp peaks reach higher than a mountain range, and little of them is near the top', () => {
+  const highest = (kind: IslandKind) =>
+    createIsland(kind, 8.1, 96, 0).heights.reduce((a, b) => Math.max(a, b));
+  expect(highest('peaks')).toBeGreaterThan(highest('range') * 1.15);
+  expect(share('peaks', 0.8, 1)).toBeLessThan(0.05);
+});
