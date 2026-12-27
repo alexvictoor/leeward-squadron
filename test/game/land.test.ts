@@ -9,6 +9,8 @@ import { begin } from '../../src/game/update';
 import { launchWave } from '../../src/game/waves';
 import { play, quietGame } from './helpers';
 
+const TRAIL = MISSIONS.findIndex(({ id }) => id === 'trail');
+
 /** A quiet flight over solid ground, without mountains. */
 function overLand(seed = 5) {
   const game = quietGame(seed);
@@ -60,4 +62,26 @@ test('what falls on land raises dust and no splash', () => {
   }
   expect(landings.map((e) => e.type).sort()).toEqual(['bombed', 'crashed', 'dirt']);
   for (const { land } of landings) expect(land).toBe(true);
+});
+
+test('columns of vehicles stay clear of mountains', () => {
+  let sent = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const game = quietGame(seed);
+    begin(game, TRAIL);
+    Object.assign(game.run, { wave: Infinity, safe: Infinity });
+    game.islands.next = Infinity;
+    play(game, 1 + (seed % 5));
+    launchWave(game, 'target', null);
+    for (let i = 0; i < 90; i++) {
+      for (const v of game.things)
+        if (v.kind === 'ship') {
+          sent++;
+          expect(game.islands.groundAt(v.x, v.z)).toBeLessThan(0);
+        }
+      Object.assign(game.run, { wave: Infinity });
+      play(game, 0.1);
+    }
+  }
+  expect(sent).toBeGreaterThan(500);
 });

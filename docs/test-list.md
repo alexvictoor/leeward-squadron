@@ -93,7 +93,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] The way of a large ship or a train is free of mountains, also after a safe point
 - [x] A mission cannot be won while going down
 - [x] Hired wingmen come back at safe points
-- [ ] Columns of vehicles stay clear of mountains
+- [x] Columns of vehicles stay clear of mountains
 - [x] Winning ends in a report
 - [x] A mission has two safe points on the way, announced as they are passed
 - [x] Flying again after losing starts from the last safe point, with full armor and the guns and the progress of that moment

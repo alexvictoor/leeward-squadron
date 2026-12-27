@@ -81,12 +81,14 @@ const KNOTS = 7;
 
 /** Send a destroyer, or a column of vehicles over land, if there is a stretch without mountains for it. */
 export function launchTargets(game: Game): boolean {
-  const { random, plane, area } = game;
+  const { random, plane, area } = game,
+    { sea } = missionOf(game.run);
   for (let attempt = 0; attempt < 10; attempt++) {
     const x = clamp(plane.x + between(random, -34, 34), -area.X, area.X);
     const yaw = between(random, -0.6, 0.6) + (random() < 0.5 ? Math.PI : 0);
-    if (!isClear(game, x, SPAWN)) continue;
-    if (missionOf(game.run).sea) send(game, 'destroyer', x, SPAWN, yaw);
+    /* A column drives on for a while, and its last truck is far behind */
+    if (!isClear(game, x, SPAWN - (sea ? 32 : 120), SPAWN + (sea ? 32 : 80))) continue;
+    if (sea) send(game, 'destroyer', x, SPAWN, yaw);
     else COLUMN.forEach((type, i) => send(game, type, x, SPAWN + i * 27, 0));
     return true;
   }
@@ -107,9 +109,9 @@ function send(game: Game, type: keyof typeof TARGETS, x: number, z: number, yaw:
   target.vz = -Math.cos(yaw) * KNOTS;
 }
 
-function isClear({ islands }: Game, x: number, z: number) {
+function isClear({ islands }: Game, x: number, from: number, to: number) {
   for (let i = -2; i <= 2; i++)
-    for (let j = -2; j <= 2; j++) if (islands.groundAt(x + i * 14, z + j * 16) > -0.9) return false;
+    for (let z = from; z <= to; z += 16) if (islands.groundAt(x + i * 14, z) > -0.9) return false;
   return true;
 }
 
