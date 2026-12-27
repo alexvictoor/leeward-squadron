@@ -92,7 +92,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] Nothing can hurt the player once the mission is won
 - [x] The way of a large ship or a train is free of mountains, also after a safe point
 - [x] A mission cannot be won while going down
-- [ ] Hired wingmen come back at safe points
+- [x] Hired wingmen come back at safe points
 - [ ] Columns of vehicles stay clear of mountains
 - [x] Winning ends in a report
 - [x] A mission has two safe points on the way, announced as they are passed

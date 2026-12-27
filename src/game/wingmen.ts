@@ -3,7 +3,8 @@ import { clamp, damp } from '../math';
 import { type Game, surface } from './state';
 
 export function callWingmen({ wingmen, plane }: Game) {
-  for (const w of wingmen) Object.assign(w, { on: true, x: plane.x + w.side * 40, y: plane.y + 14, z: 26 });
+  for (const w of wingmen)
+    if (!w.on) Object.assign(w, { on: true, x: plane.x + w.side * 40, y: plane.y + 14, z: 26 });
 }
 
 export function loseWingman({ wingmen }: Game) {

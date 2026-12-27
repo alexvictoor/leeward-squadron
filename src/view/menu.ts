@@ -54,7 +54,7 @@ const WARES: Record<Upgrade, { name: string; now: (f: Fitting, level: number) =>
   roll: { name: 'Ailerons', now: (f) => `Rolls recover ${percent(f.stunt / 9)}` },
   wingmen: {
     name: 'Wingmen',
-    now: (_, level) => (level ? 'Two join you at take-off' : 'Fly with a crate only'),
+    now: (_, level) => (level ? 'Two join at take-off and safe points' : 'Fly with a crate only'),
   },
 };
 

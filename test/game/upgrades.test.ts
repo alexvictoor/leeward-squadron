@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { addAircraft } from '../../src/game/aircraft';
 import type { Upgrade } from '../../src/game/career';
 import { addCrate } from '../../src/game/crates';
+import { MISSIONS } from '../../src/game/missions';
 import { begin } from '../../src/game/update';
 import { play, quietGame } from './helpers';
 
@@ -81,4 +82,18 @@ test('hired wingmen are there from take-off', () => {
   const flying = (level: number) => withUpgrade('wingmen', level).wingmen.filter((w) => w.on).length;
   expect(flying(0)).toBe(0);
   expect(flying(1)).toBe(2);
+});
+
+test('hired wingmen come back at safe points, and others do not', () => {
+  const after = (level: number) => {
+    const game = withUpgrade('wingmen', level);
+    for (const w of game.wingmen) w.on = false;
+    const { goal } = MISSIONS[0];
+    game.run.done = 'count' in goal ? Math.ceil(goal.count / 3) : 0;
+    play(game, 0.1);
+    expect(game.run.point).toBe(1);
+    return game.wingmen.filter((w) => w.on).length;
+  };
+  expect(after(0)).toBe(0);
+  expect(after(1)).toBe(2);
 });

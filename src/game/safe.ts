@@ -3,6 +3,7 @@ import { progress } from './goals';
 import { missionOf } from './missions';
 import { bank } from './pay';
 import type { Game } from './state';
+import { callWingmen } from './wingmen';
 
 const HALFWAY = [1 / 3, 2 / 3];
 /** The second one is just before the boss. */
@@ -21,5 +22,6 @@ export function passSafePoints(game: Game) {
   career.safe = { mission: missionOf(run).id, point, distance, done, power, score, hits };
   const detail = run.cash ? `$${run.cash} is yours to keep` : 'You can go on from here';
   events.push({ type: 'notice', title: 'Safe point', detail, seconds: 2.2 });
+  if (career.upgrades.wingmen) callWingmen(game);
   bank(game);
 }
