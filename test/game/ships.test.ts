@@ -1,7 +1,10 @@
 import { expect, test } from 'vitest';
+import { MISSIONS } from '../../src/game/missions';
 import { damage } from '../../src/game/scoring';
 import { addShip, launchTargets } from '../../src/game/ships';
 import { SEA } from '../../src/game/state';
+import { begin } from '../../src/game/update';
+import { LANES } from '../../src/land/settlement';
 import { mountainAhead, play, quietGame } from './helpers';
 
 test('ships appear only where there is sea room', () => {
@@ -75,4 +78,19 @@ test('a destroyer shoots at the player with rounds and shells', () => {
     if (game.things.some((t) => t.kind === 'shell')) seen.add('shell');
   }
   expect([...seen].sort()).toEqual(['rounds', 'shell']);
+});
+
+test('vehicles drive on the roads, where there are any', () => {
+  for (const land of ['fields', 'town'] as const) {
+    const stage = MISSIONS.findIndex((mission) => mission.land === land);
+    let sent = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const game = quietGame(seed);
+      begin(game, stage);
+      if (!launchTargets(game)) continue;
+      sent++;
+      for (const { x } of game.things) expect(LANES[land]).toContain(x);
+    }
+    expect(sent).toBeGreaterThan(15);
+  }
 });

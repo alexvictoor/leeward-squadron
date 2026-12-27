@@ -151,5 +151,5 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] Every village has one church, and so has every quarter of a town
 - [ ] Vehicles drive on the roads
 - [x] Europe is open from the start, and its campaigns open one after another
-- [ ] Campaigns get harder within each theatre
+- [x] Campaigns get harder within each theatre
 - [ ] The way of a battleship is clear of the coast

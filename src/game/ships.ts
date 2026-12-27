@@ -1,4 +1,5 @@
 /* Enemy ships. */
+import { LANES } from '../land/settlement';
 import { between, clamp, lerp } from '../math';
 import { fan, type Point } from './gunnery';
 import { missionOf } from './missions';
@@ -82,9 +83,10 @@ const KNOTS = 7;
 /** Send a destroyer, or a column of vehicles over land, if there is a stretch without mountains for it. */
 export function launchTargets(game: Game): boolean {
   const { random, plane, area } = game,
-    { sea } = missionOf(game.run);
+    { sea, land } = missionOf(game.run);
   for (let attempt = 0; attempt < 10; attempt++) {
-    const x = clamp(plane.x + between(random, -34, 34), -area.X, area.X);
+    const near = clamp(plane.x + between(random, -34, 34), -area.X, area.X);
+    const x = land === 'fields' || land === 'town' ? nearest(LANES[land], near) : near;
     const yaw = between(random, -0.6, 0.6) + (random() < 0.5 ? Math.PI : 0);
     /* A column drives on for a while, and its last truck is far behind */
     if (!isClear(game, x, SPAWN - (sea ? 32 : 120), SPAWN + (sea ? 32 : 80))) continue;
@@ -94,6 +96,9 @@ export function launchTargets(game: Game): boolean {
   }
   return false;
 }
+
+const nearest = (list: readonly number[], x: number) =>
+  list.reduce((best, one) => (Math.abs(one - x) < Math.abs(best - x) ? one : best));
 
 const COLUMN = ['tank', 'truck', 'truck'] as const;
 const TARGETS = {
