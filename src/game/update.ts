@@ -141,3 +141,13 @@ function moveThings(game: Game, dt: number) {
   for (let i = 0; i < things.length; i++) stepThing(game, things[i], dt);
   for (let i = things.length - 1; i >= 0; i--) if (things[i].gone) things.splice(i, 1);
 }
+
+/** Show the land of a mission behind the menu. */
+export function visit(game: Game, stage: number) {
+  const { run, islands, plane } = game;
+  clearSky(game);
+  Object.assign(run, { mode: 'title', stage, roll: 0, won: false, leaving: 0 });
+  plane.fall = undefined;
+  islands.arrange(missionOf(run));
+  game.events.push({ type: 'mission' });
+}

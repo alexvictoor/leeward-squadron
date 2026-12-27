@@ -1,10 +1,10 @@
 import { type Command, createGame, type Game, IDLE } from '../../src/game/state';
 import { begin, update } from '../../src/game/update';
 import { Archipelago } from '../../src/land/archipelago';
-import { createIsland } from '../../src/land/island';
+import { createIsland, ISLAND_KINDS } from '../../src/land/island';
 import { seeded } from '../../src/math';
 
-const shapes = (['volcano', 'range', 'twin', 'atoll', 'islets'] as const).map((kind) =>
+const shapes = ISLAND_KINDS.map((kind) =>
   createIsland(kind, 1.3, 64, 0),
 );
 

@@ -96,7 +96,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] Flying again after losing starts from the last safe point, with full armor and the guns and the progress of that moment
 - [x] Starting a mission from the beginning forgets its safe point
 - [x] Winning a mission forgets its safe point
-- [ ] Choosing another mission shows its land behind the menu
+- [x] Choosing another mission shows its land behind the menu
 - [ ] The first mission of a flight already has land in sight
 
 ## Money and the workshop
