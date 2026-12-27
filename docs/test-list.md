@@ -146,7 +146,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] Cliffs rise steeply behind the beach, and a coast without cliffs stays low
 - [x] The coast comes towards the player at the speed of the flight, on the side the mission asks for
 - [x] Sea stacks and hills are islands like the others, and stay off a road or a coast
-- [ ] Buildings always stand in the same places, off the roads and out of the river
+- [x] Buildings always stand in the same places, off the roads and out of the river
 - [ ] Whatever stands where the player can fly is lower than the lowest flying height
 - [ ] Every village has one church, and so has every quarter of a town
 - [ ] Vehicles drive on the roads

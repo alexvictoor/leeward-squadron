@@ -90,7 +90,7 @@ function townRow(row: number, random: () => number): Building[] {
 
 /** The block of a row of a town that is a square with a church, if any. It is beside the way, now left, now right. */
 export const squareIn = (row: number): number | null =>
-  modulo(row, QUARTER) !== 2 ? null : modulo(Math.floor(row / QUARTER), 2) ? 1 : -3;
+  modulo(row, QUARTER) !== 2 ? null : modulo(Math.floor(row / QUARTER), 2) ? 2 : -3;
 
 /* Houses along the road and in a second row behind them, a church to the side, and farms in between villages */
 function fieldRow(row: number, random: () => number): Building[] {
