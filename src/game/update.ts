@@ -23,6 +23,7 @@ export function begin(game: Game, sector: number) {
   Object.assign(game.run, {
     mode: 'play',
     done: 0,
+    cash: 0,
     won: false,
     waves: 0,
     distance: 0,

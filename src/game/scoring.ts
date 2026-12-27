@@ -20,6 +20,7 @@ function destroy(game: Game, enemy: Enemy) {
   const { run, events, random } = game;
   run.chain = Math.min(run.chain + 1, LONGEST_CHAIN);
   run.score += enemy.score * multiplier(game);
+  run.cash += Math.round(enemy.score / 10);
   const { x, y, z } = enemy;
   countTowards(game, enemy);
   if (enemy.boss) win(game);
