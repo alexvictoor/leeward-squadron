@@ -54,3 +54,29 @@ test('a mission cannot be won while going down', () => {
   win(game);
   expect(game.run.won).toBe(false);
 });
+
+test('a battleship never runs aground on the coast', () => {
+  const stage = MISSIONS.findIndex(({ coast, goal }) => coast && goal.type === 'boss');
+  for (let seed = 1; seed <= 4; seed++) {
+    const game = quietGame(seed);
+    begin(game, stage);
+    game.run.distance = BOSS_DISTANCE - 20;
+    game.islands.way = seed * 1700;
+    let highest = -Infinity;
+    for (let i = 0; i < 400; i++) {
+      Object.assign(game.run, { safe: 9, wave: Infinity });
+      play(game, 0.1);
+      const { boss } = game.run;
+      if (boss?.kind !== 'ship') continue;
+      const { length, beam } = HULLS[boss.type],
+        [cos, sin] = [Math.cos(boss.yaw), Math.sin(boss.yaw)];
+      for (const across of [-beam / 2, beam / 2])
+        for (let along = -length / 2; along <= length / 2; along += length / 8) {
+          const x = boss.x + across * cos + along * sin,
+            z = boss.z - across * sin + along * cos;
+          highest = Math.max(highest, game.islands.groundAt(x, z));
+        }
+    }
+    expect(highest).toBeLessThan(-0.5);
+  }
+});
