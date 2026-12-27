@@ -33,6 +33,9 @@ export const BLOCK = 30;
 export const VILLAGE = 8;
 export const QUARTER = 6;
 const HALF_TOWN = 9;
+/** A town and the country behind it, in quarters, and how many of those are town. */
+const TOWNS = 5;
+const BUILT = 4;
 
 /** Distance from the river beside a town, negative in the water. The shaders have the same sum. */
 export const riverSide = (x: number, y: number) =>
@@ -43,8 +46,12 @@ const modulo = (a: number, b: number) => ((a % b) + b) % b;
 export function buildingsIn(land: Settled, row: number): Building[] {
   const random = seeded((modulo(row, 9973) + 1) * 104729 + 17);
   for (let i = 0; i < 3; i++) random();
-  return land === 'town' ? townRow(row, random) : fieldRow(row, random);
+  if (land === 'fields') return fieldRow(row, random);
+  return isTown(row) ? townRow(row, random) : farms(row, random);
 }
+
+/** Whether a row over the towns is built up, or open country. */
+export const isTown = (row: number) => modulo(Math.floor(row / QUARTER), TOWNS) < BUILT;
 
 const QUARTER_TURN = Math.PI / 2;
 
@@ -92,11 +99,11 @@ function townRow(row: number, random: () => number): Building[] {
 export const squareIn = (row: number): number | null =>
   modulo(row, QUARTER) !== 2 ? null : modulo(Math.floor(row / QUARTER), 2) ? 2 : -3;
 
-/* Houses along the road and in a second row behind them, a church to the side, and farms in between villages */
-function fieldRow(row: number, random: () => number): Building[] {
-  const place = modulo(row, VILLAGE),
-    found: Building[] = [];
-  const build = (kind: BuildingKind, x: number, y: number, more: Partial<Building> = {}) =>
+type Build = (kind: BuildingKind, x: number, y: number, more?: Partial<Building>) => void;
+
+const builder =
+  (found: Building[], row: number, random: () => number): Build =>
+  (kind, x, y, more) =>
     found.push({
       kind,
       x,
@@ -108,23 +115,36 @@ function fieldRow(row: number, random: () => number): Building[] {
       tint: random(),
       ...more,
     });
-  if (place === 3 || place === 4) {
-    for (const side of [-1, 1])
-      for (let i = 0; i < 4; i++) {
-        const y = 8 + i * 14.5 + random() * 2;
-        if (random() > 0.12) build('house', side * (12 + random() * 2), y);
-        if (random() < 0.6)
-          build('house', side * (29 + random() * 5), y, { turn: QUARTER_TURN + (random() - 0.5) * 0.5 });
-      }
-    const side = modulo(Math.floor(row / VILLAGE), 2) ? 1 : -1;
-    if (place === 3)
-      build('church', side * 56, 50, { turn: QUARTER_TURN * side, width: 8, depth: 17, height: 22 });
-  } else if (random() < 0.55) {
-    const x = (random() < 0.5 ? -1 : 1) * (62 + random() * 110),
-      y = 16 + random() * 24,
-      turn = random() * 3;
-    build('farm', x, y, { turn, depth: 14 });
-    build('house', x + Math.cos(turn) * 13, y - Math.sin(turn) * 13, { turn: turn + QUARTER_TURN });
-  }
+
+/* Houses along the road and in a second row behind them, a church to the side, and farms in between villages */
+function fieldRow(row: number, random: () => number): Building[] {
+  const place = modulo(row, VILLAGE);
+  if (place !== 3 && place !== 4) return farms(row, random);
+  const found: Building[] = [],
+    build = builder(found, row, random);
+  for (const side of [-1, 1])
+    for (let i = 0; i < 4; i++) {
+      const y = 8 + i * 14.5 + random() * 2;
+      if (random() > 0.12) build('house', side * (12 + random() * 2), y);
+      if (random() < 0.6)
+        build('house', side * (29 + random() * 5), y, { turn: QUARTER_TURN + (random() - 0.5) * 0.5 });
+    }
+  const side = modulo(Math.floor(row / VILLAGE), 2) ? 1 : -1;
+  if (place === 3)
+    build('church', side * 56, 50, { turn: QUARTER_TURN * side, width: 8, depth: 17, height: 22 });
+  return found;
+}
+
+function farms(row: number, random: () => number): Building[] {
+  const found: Building[] = [],
+    build = builder(found, row, random);
+  if (random() > 0.55) return found;
+  /* On the left only near the road, because towns have their river there */
+  const x = 62 + random() * 110,
+    y = 16 + random() * 24,
+    turn = random() * 3;
+  const side = modulo(row, 2) && x < 100 ? -1 : 1;
+  build('farm', side * x, y, { turn, depth: 14 });
+  build('house', side * x + Math.cos(turn) * 13, y - Math.sin(turn) * 13, { turn: turn + QUARTER_TURN });
   return found;
 }

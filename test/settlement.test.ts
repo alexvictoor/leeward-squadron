@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { SEA } from '../src/game/state';
-import { buildingsIn, LANES, QUARTER, riverSide, ROW, VILLAGE } from '../src/land/settlement';
+import { buildingsIn, isTown, LANES, QUARTER, riverSide, ROW, VILLAGE } from '../src/land/settlement';
 import { quietGame } from './game/helpers';
 
 const LANDS = ['fields', 'town'] as const;
@@ -37,6 +37,16 @@ test('every village has one church, and so has every quarter of a town', () => {
       .filter(({ kind }) => kind === 'church' || kind === 'cathedral').length;
   for (let n = -6; n < 6; n++) {
     expect(churches('fields', n * VILLAGE, VILLAGE)).toBe(1);
-    expect(churches('town', n * QUARTER, QUARTER)).toBe(1);
+    if (isTown(n * QUARTER)) expect(churches('town', n * QUARTER, QUARTER)).toBe(1);
   }
+});
+
+test('there is open country between two towns', () => {
+  const town = rows.filter(isTown),
+    country = rows.filter((row) => !isTown(row));
+  expect(town.length).toBeGreaterThan(country.length * 2);
+  expect(country.length).toBeGreaterThan(8);
+  const crowd = (list: number[]) => list.flatMap((row) => buildingsIn('town', row)).length / list.length;
+  expect(crowd(town)).toBeGreaterThan(100);
+  expect(crowd(country)).toBeLessThan(5);
 });
