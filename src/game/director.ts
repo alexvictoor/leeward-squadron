@@ -2,10 +2,13 @@
 import { startBoss } from './bosses';
 import { usefulItem } from './crates';
 import { difficulty } from './scoring';
-import { BOSS_DISTANCE, win } from './goals';
+import { BOSS_DISTANCE, needsRoom, win } from './goals';
 import { missionOf } from './missions';
 import type { Game } from './state';
 import { launchWave } from './waves';
+
+/** Distance before a large boss without new mountains, so that the last one has passed when it comes. */
+const ROOM = 1500;
 
 /** Another kind of wave joins in after every stretch. */
 const STRETCH = 330;
@@ -19,7 +22,7 @@ export function direct(game: Game, dt: number) {
   const { waves, goal } = missionOf(run);
   const left = goal.type === 'boss' ? BOSS_DISTANCE - run.distance : Infinity;
   if (goal.type === 'boss') {
-    if (left < 1000 && goal.boss !== 'flyingboat' && goal.boss !== 'heavy') game.islands.keepClear(200);
+    if (left < ROOM && needsRoom(goal)) game.islands.keepClear(200);
     if (left <= 0) startBoss(game, goal.boss);
   }
   if (goal.type === 'reach' && run.distance >= goal.distance) win(game);

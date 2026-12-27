@@ -1,10 +1,14 @@
 /* What wins a mission, and how far along the player is. */
-import { missionOf } from './missions';
+import { type Goal, missionOf } from './missions';
 import type { Game } from './state';
 import type { Enemy } from './things';
 
 /** Distance to fly before the boss of a mission appears. */
 export const BOSS_DISTANCE = 5600;
+
+/** Whether a boss follows, on the ground or on the water, that needs a way without mountains. */
+export const needsRoom = (goal: Goal) =>
+  goal.type === 'boss' && goal.boss !== 'flyingboat' && goal.boss !== 'heavy';
 
 /** How much of the mission is done, from 0 to 1. */
 export function progress(run: { stage: number; done: number; distance: number }): number {
