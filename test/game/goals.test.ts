@@ -79,3 +79,15 @@ test('nothing can hurt the player once the mission is won', () => {
   hurt(game);
   expect(game.run.armor).toBe(5);
 });
+
+test('winning ends in a debriefing, and no longer in the next sector', () => {
+  const { game } = fly('down');
+  shootDown(game);
+  win(game);
+  play(game, 3);
+  expect(game.run.mode).toBe('play');
+  play(game, 3);
+  expect(game.run).toMatchObject({ mode: 'won', stage: 0 });
+  expect(game.events).toContainEqual({ type: 'finished' });
+  expect(game.things).toHaveLength(0);
+});

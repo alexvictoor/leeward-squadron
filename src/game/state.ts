@@ -10,7 +10,7 @@ export const CENTRE = -20;
 /** Enemies come from this far ahead. */
 export const HORIZON = -460;
 
-export type Mode = 'title' | 'play' | 'pause' | 'dying' | 'over';
+export type Mode = 'title' | 'play' | 'pause' | 'dying' | 'over' | 'won';
 
 export interface Run {
   mode: Mode;
@@ -137,6 +137,8 @@ export type GameEvent =
   | { type: 'downed' }
   /** Another sector begins. */
   | { type: 'sector' }
+  /** The mission is won, and it is time for the debriefing. */
+  | { type: 'finished' }
   /** The run is over, and the best score is up to date. */
   | { type: 'ended' };
 

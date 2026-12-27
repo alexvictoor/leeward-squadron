@@ -52,13 +52,9 @@ function leave(game: Game, dt: number) {
   const { run } = game;
   run.leaving -= dt;
   if (run.leaving > 0) return;
-  Object.assign(run, {
-    distance: 0,
-    wave: 2.5,
-    armor: Math.min(5, run.armor + 1),
-    bombs: Math.max(3, run.bombs),
-  });
-  enter(game, run.stage + run.loop * MISSIONS.length + 1);
+  run.mode = 'won';
+  clearSky(game);
+  game.events.push({ type: 'finished' });
 }
 
 function enter({ run, events }: Game, sector: number) {

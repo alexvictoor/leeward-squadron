@@ -91,7 +91,7 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] A mission that asks for a place to be reached is won there
 - [x] A mission with a boss is won by destroying it
 - [x] Nothing can hurt the player once the mission is won
-- [ ] Winning ends in a debriefing, and no longer in the next sector
+- [x] Winning ends in a debriefing, and no longer in the next sector
 - [ ] A mission has two safe points on the way, announced as they are passed
 - [ ] Flying again after losing starts from the last safe point, with full armor and the guns and the progress of that moment
 - [ ] Starting a mission from the beginning forgets its safe point
