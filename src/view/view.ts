@@ -1,7 +1,7 @@
 /* Draws the state of the game, and turns its events into explosions and sound. The rules never depend on this. */
 import * as THREE from 'three';
 import { bombSight, SECONDS_TO_FALL } from '../game/bombs';
-import { SECTORS } from '../game/sectors';
+import { missionOf } from '../game/missions';
 import { SHELL_RADIUS, SHELL_SECONDS } from '../game/shells';
 import { HULLS } from '../game/ships';
 import { type Game, type GameEvent, SEA, surface, type Wingman } from '../game/state';
@@ -87,7 +87,7 @@ export class View {
       { run } = game;
     this.shake = Math.max(0, this.shake - dt * 1.7);
     this.hit = Math.max(0, this.hit - dt * 2);
-    this.scenery.update(dt, run.speed, SECTORS[run.stage].look);
+    this.scenery.update(dt, run.speed, missionOf(run).look);
     for (const event of game.events) this.show(event);
     this.drawThings();
     this.explosions.update(dt, run.speed);
@@ -312,7 +312,7 @@ export class View {
     this.drawPlayer();
     this.drawMarks();
     this.moveCamera(dt);
-    this.rainAmount = damp(this.rainAmount, SECTORS[this.game.run.stage].look.rain, 1, dt);
+    this.rainAmount = damp(this.rainAmount, missionOf(this.game.run).look.rain, 1, dt);
     this.rainfall(dt, this.rainAmount, this.picture.camera.position);
     this.picture.render(dt, this.hit);
   }
@@ -320,7 +320,7 @@ export class View {
   /** Colours change over a few seconds when a sector begins. */
   private blendPalette(dt: number) {
     const { run } = this.game,
-      { look } = SECTORS[run.stage],
+      { look } = missionOf(run),
       want = run.boss?.kind === 'ship' ? 1 : 0;
     this.clear = damp(this.clear, want, 0.8, dt);
     if (this.paletteTime >= PALETTE_SECONDS) {

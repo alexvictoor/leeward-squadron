@@ -4,7 +4,7 @@ import { addAircraft } from './aircraft';
 import { usefulItem } from './crates';
 import { fan, ring } from './gunnery';
 import { difficulty } from './scoring';
-import type { BossType } from './sectors';
+import type { BossType } from './missions';
 import { addShell } from './shells';
 import { addShip, gunPlace, HULLS } from './ships';
 import type { Game } from './state';

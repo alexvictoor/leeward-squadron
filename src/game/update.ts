@@ -8,7 +8,7 @@ import { stepCrate } from './crates';
 import { direct } from './director';
 import { findTarget, fireGuns } from './guns';
 import { fly, goDown, restoreRoll } from './player';
-import { SECTORS } from './sectors';
+import { MISSIONS, missionOf } from './missions';
 import { clearSky, type Command, type Game } from './state';
 import { stepShell } from './shells';
 import { stepShip } from './ships';
@@ -43,7 +43,7 @@ export function begin(game: Game, sector: number) {
 }
 
 /** Start over in the sector where the last run ended. */
-export const flyAgain = (game: Game) => begin(game, game.run.stage + game.run.loop * SECTORS.length);
+export const flyAgain = (game: Game) => begin(game, game.run.stage + game.run.loop * MISSIONS.length);
 
 function leave(game: Game, dt: number) {
   const { run } = game;
@@ -55,13 +55,13 @@ function leave(game: Game, dt: number) {
     armor: Math.min(5, run.armor + 1),
     bombs: Math.max(3, run.bombs),
   });
-  enter(game, run.stage + run.loop * SECTORS.length + 1);
+  enter(game, run.stage + run.loop * MISSIONS.length + 1);
 }
 
 function enter({ run, events }: Game, sector: number) {
-  run.stage = sector % SECTORS.length;
-  run.loop = Math.floor(sector / SECTORS.length);
-  const { name, brief } = SECTORS[run.stage];
+  run.stage = sector % MISSIONS.length;
+  run.loop = Math.floor(sector / MISSIONS.length);
+  const { name, brief } = missionOf(run);
   events.push(
     { type: 'sector' },
     { type: 'notice', title: name, detail: run.loop ? `Tour ${run.loop + 1}` : brief, seconds: 2.8 },
@@ -85,7 +85,7 @@ export function update(game: Game, dt: number, command: Command) {
     if (run.leaving > 0) leave(game, dt);
     else direct(game, dt);
   }
-  game.islands.update(dt, run.speed, SECTORS[run.stage]);
+  game.islands.update(dt, run.speed, missionOf(run));
   if (run.mode === 'dying') goDown(game, dt);
   else fly(game, dt, command);
   run.safe = Math.max(0, run.safe - dt);

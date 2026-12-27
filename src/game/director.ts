@@ -2,7 +2,7 @@
 import { startBoss } from './bosses';
 import { usefulItem } from './crates';
 import { difficulty } from './scoring';
-import { SECTORS } from './sectors';
+import { missionOf } from './missions';
 import type { Game } from './state';
 import { launchWave } from './waves';
 
@@ -17,7 +17,7 @@ export function direct(game: Game, dt: number) {
   run.distance += run.speed * dt;
   run.wave -= dt;
   const left = SECTOR_LENGTH - run.distance;
-  const { waves, boss } = SECTORS[run.stage];
+  const { waves, boss } = missionOf(run);
   if (left < 1000 && boss !== 'flyingboat') game.islands.keepClear(200);
   if (left <= 0) startBoss(game, boss);
   if (run.wave > 0 || left < 260) return;

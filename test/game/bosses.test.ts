@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { startBoss } from '../../src/game/bosses';
-import type { BossType } from '../../src/game/sectors';
+import type { BossType } from '../../src/game/missions';
 import { play, quietGame } from './helpers';
 
 const meet = (type: BossType) => {

@@ -83,6 +83,43 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] Pausing freezes everything
 - [x] The sky is empty once a run is over
 
+## Missions and safe points
+
+- [ ] There are four campaigns, and every mission has a name of its own, a goal, pay, and islands that suit its land
+- [ ] A mission that asks for a number of aircraft is won once that many are shot down
+- [ ] A mission that asks for ground or sea targets keeps sending them, and is won once enough are destroyed
+- [ ] A mission that asks for a place to be reached is won there
+- [ ] A mission with a boss is won by destroying it
+- [ ] Nothing can hurt the player once the mission is won
+- [ ] Winning ends in a debriefing, and no longer in the next sector
+- [ ] A mission has two safe points on the way, announced as they are passed
+- [ ] Flying again after losing starts from the last safe point, with full armor and the guns and the progress of that moment
+- [ ] Starting a mission from the beginning forgets its safe point
+- [ ] Choosing another mission shows its land behind the menu
+- [ ] The first mission of a flight already has land in sight
+
+## Money and the workshop
+
+- [ ] Destroyed enemies earn money, which is kept at a safe point and lost when shot down before one
+- [ ] A won mission pays, and pays more for taking fewer hits
+- [ ] Flying a mission again pays a third, and keeps the better medal
+- [ ] An upgrade costs money, gets dearer with each level, and stops at the last one
+- [ ] Nothing can be bought without enough money
+- [ ] Each upgrade changes the aircraft: steering, armor, guns, bombs, rolls and wingmen
+
+## The way through the campaigns
+
+- [ ] Missions open one after another, and the next campaign opens after two missions
+- [ ] The next mission to fly is the one with a safe point, or else the first that is not won
+- [ ] After the last mission a harder tour can begin, which keeps the money and the upgrades
+- [ ] What was saved is read back, and damaged or missing values fall back to a new start
+
+## Flying over land
+
+- [ ] Over land there are vehicles instead of ships
+- [ ] What falls on land raises dust and no splash
+- [ ] Mountains made for land: table mountains, towers and sharp peaks
+
 ## Controls
 
 - [x] Keys steer, and diagonals are not faster

@@ -1,7 +1,7 @@
 /* The world around the aircraft: sky, sea, islands, volumetric clouds and fog. */
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import type { Look } from '../game/sectors';
+import type { Look } from '../game/missions';
 import { SEA } from '../game/state';
 import { type Archipelago, type Isle, SLOTS } from '../land/archipelago';
 import { createIsland, heightAt, type Island, type IslandKind } from '../land/island';

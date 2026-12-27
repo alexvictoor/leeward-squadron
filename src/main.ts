@@ -5,7 +5,7 @@ import { startBoss } from './game/bosses';
 import { addCrate } from './game/crates';
 import { roll } from './game/player';
 import { damage } from './game/scoring';
-import { SECTORS } from './game/sectors';
+import { MISSIONS, missionOf } from './game/missions';
 import { createGame, type Game, setPortrait } from './game/state';
 import { begin, flyAgain, pause, resume, update } from './game/update';
 import { launchWave } from './game/waves';
@@ -140,7 +140,7 @@ function play(game: Game, picture: Picture, view: View, host: HTMLElement) {
   /* ---------- Menu ---------- */
 
   function showMenu() {
-    const { name } = SECTORS[run.stage],
+    const { name } = missionOf(run),
       score = Math.floor(run.score).toLocaleString(),
       { mode } = run;
     element('ttl').textContent =
@@ -394,7 +394,7 @@ function play(game: Game, picture: Picture, view: View, host: HTMLElement) {
 
   function hum() {
     tune.mode = run.mode === 'pause' ? 'silent' : run.mode === 'play' ? 'play' : 'title';
-    tune.key = SECTORS[run.stage].key;
+    tune.key = missionOf(run).key;
     tune.boss = run.boss !== null;
     const effort = 1 + Math.hypot(plane.vx, plane.vy) * 0.0035 + (run.roll > 0 ? 0.25 : 0);
     if (run.mode !== 'pause') engine(run.mode === 'play' ? 0.13 : 0, effort);
@@ -432,7 +432,7 @@ function play(game: Game, picture: Picture, view: View, host: HTMLElement) {
   resize();
   /* Fly on for a while, so that there are islands behind the title */
   game.islands.next = -950;
-  for (let i = 0; i < 330; i++) game.islands.update(0.05, 80, SECTORS[0]);
+  for (let i = 0; i < 330; i++) game.islands.update(0.05, 80, MISSIONS[0]);
   view.update(0.016);
   view.render(0.016);
   showMenu();

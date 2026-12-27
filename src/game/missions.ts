@@ -4,7 +4,7 @@ import type { Wave } from './waves';
 
 export type BossType = 'flyingboat' | 'carrier' | 'battleship';
 
-export interface Sector {
+export interface Mission {
   name: string;
   brief: string;
   /** Kinds of island, and the least and greatest stretch of sea between two of them. */
@@ -35,7 +35,7 @@ export interface Look {
   rain: number;
 }
 
-export const SECTORS: readonly Sector[] = [
+export const MISSIONS: readonly Mission[] = [
   {
     name: 'Lagoon Morning',
     brief: 'Clear skies over the atolls',
@@ -133,3 +133,6 @@ export const SECTORS: readonly Sector[] = [
     },
   },
 ];
+
+/** The mission being flown, or shown behind the menu. */
+export const missionOf = (run: { stage: number }): Mission => MISSIONS[run.stage];
