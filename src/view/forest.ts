@@ -150,7 +150,7 @@ export class Forest {
   /** What stands in every third place: rocks in the desert, poplars along the road in the fields. */
   private readonly others: Partial<Record<Land, THREE.BufferGeometry>> = {
     desert: rocks('#8a452c', '#d59a6c'),
-    coast: rocks('#6e6b60', '#c9c4b4'),
+    coast: rocks('#a39e8e', '#f4efe0'),
     fields: poplar(),
   };
   private readonly rocks: THREE.InstancedMesh;
@@ -271,15 +271,17 @@ export class Forest {
   private putBoulder(place: { x: number; z: number }, i: number, z: number, distance: number) {
     const { shore } = this.islands.coast!,
       y = z - distance,
-      x = Math.sign(shore) * (waterline(shore, y) + cliffFoot(y) + 3 - 13 * Math.random() ** 2);
+      x = Math.sign(shore) * (waterline(shore, y) + cliffFoot(y) - 1 - 12 * Math.random() ** 2);
     Object.assign(place, { x, z });
-    const size = between(Math.random, 0.3, 0.8) * (i % 5 ? 1 : 1.9);
+    /* None on the walls */
+    const ground = this.islands.groundAt(x, z);
+    const size = ground > 6 ? 0 : between(Math.random, 0.3, 0.8) * (i % 5 ? 1 : 1.9);
     this.rocks.setMatrixAt(
       i,
       new THREE.Matrix4()
         .makeRotationY(between(Math.random, 0, TAU))
         .scale(new THREE.Vector3(size, size, size))
-        .setPosition(x, SEA + this.islands.groundAt(x, z) - 0.2, z),
+        .setPosition(x, SEA + ground - 0.2, z),
     );
     this.trees.setMatrixAt(i, new THREE.Matrix4().makeScale(0, 0, 0).setPosition(x, SEA, z));
   }
