@@ -171,3 +171,9 @@ side by side, and are covered by the browser tests in `test/browser`.
 - [x] There are parks, and a church in every town
 - [x] Rivers cross the way, and every street crosses them on a bridge
 - [x] Vehicles follow the bends of the main street
+
+## Cliffs that look weathered
+
+- [x] The edge of a cliff rises and falls, and valleys come down to the beach
+- [x] A wall is steep in some places and broken into ledges or slopes in others
+- [x] The foot and the top of a wall do not follow the same line

@@ -597,7 +597,7 @@ export const CAMPAIGNS: readonly Campaign[] = [
         land: 'coast',
         kinds: ['stacks'],
         gap: [120, 420],
-        coast: { shore: 48, cliffs: 1 },
+        coast: { shore: 44, cliffs: 1 },
         waves: ['vee', 'tail', 'swoop', 'vee', 'target', 'turn', 'line', 'bomber'],
         key: 45,
         look: {
@@ -655,7 +655,7 @@ export const CAMPAIGNS: readonly Campaign[] = [
         land: 'coast',
         kinds: ['stacks'],
         gap: [60, 300],
-        coast: { shore: 46, cliffs: 1 },
+        coast: { shore: 42, cliffs: 1 },
         waves: ['pincer', 'line', 'turn', 'tail', 'bomber', 'target', 'ace'],
         key: 40,
         look: {

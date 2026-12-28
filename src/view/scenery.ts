@@ -10,7 +10,18 @@ import { layered } from '../land/noise';
 import { lerp, seeded } from '../math';
 import { Buildings } from './buildings';
 import { Forest } from './forest';
-import { CLOUD_FS, COAST_VS, HILLS_VS, LAND_FS, MIX_FS, QUAD_VS, SEA_FS, SKY_FS, WORLD_VS } from './shaders';
+import {
+  CLOUD_FS,
+  COAST_VS,
+  FOOT,
+  HILLS_VS,
+  LAND_FS,
+  MIX_FS,
+  QUAD_VS,
+  SEA_FS,
+  SKY_FS,
+  WORLD_VS,
+} from './shaders';
 import { heightTexture, noiseTexture, volumeTexture, waveTexture } from './textures';
 
 const vector = () => ({ value: new THREE.Vector3() });
@@ -390,13 +401,18 @@ export class Scenery {
 
 /** A long grid along the flight, with x for the distance inland. It is finest where the beach meets the cliff. */
 function shoreGeometry(phone: boolean) {
-  const across = [-6, 0, 8, 16, 22, 26];
-  for (let d = 28; d < 52; d += phone ? 2.4 : 1.2) across.push(d);
-  across.push(54, 58, 64, 72, 84, 100, 125, 155, 200, 270, 380, 600, 1100, 2400);
+  const across = [-6, 0, 8, 15, 20];
+  for (let d = -7; d < 28; d += (phone ? 1.6 : 0.8) * (d < 11 ? 1 : 1.8)) across.push(FOOT + d);
+  across.push(60, 65, 72, 82, 95, 112, 135, 165, 210, 280, 390, 600, 1100, 2400);
   /* Steps that divide 18, because the shader moves the grid by up to that much */
   const ahead: number[] = [];
   for (let z = 720; z > 72; z -= 18) ahead.push(z);
-  for (let z = 72; z > -2300; z -= z > -560 ? (phone ? 4.5 : 3) : z > -1000 ? 9 : 18) ahead.push(z);
+  for (
+    let z = 72;
+    z > -2300;
+    z -= z > -350 ? (phone ? 3 : 1.5) : z > -700 ? (phone ? 4.5 : 3) : z > -1000 ? 9 : 18
+  )
+    ahead.push(z);
   return stripGeometry(across, ahead);
 }
 

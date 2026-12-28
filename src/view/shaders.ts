@@ -2,6 +2,9 @@
 import { SEA } from '../game/state';
 import { VALLEY } from '../land/hills';
 
+/** Where the foot of the cliffs is in the grid of a coast. */
+export const FOOT = 30;
+
 /* Height of the cloud layer */
 const CLOUD_LO = 16;
 const CLOUD_HI = 78;
@@ -14,12 +17,18 @@ float hillAt(float x,float y){float u=x+34.*sin(y*.0071+1.),v=y+46.*sin(x*.0083)
  return uHills*smoothstep(${VALLEY.toFixed(1)},125.,abs(x))*(round_*(.55+.3*sin(y*.0043+x*.006))+broad*.3);}
 float hills(vec2 p){return uHills==0.||abs(p.x)<=${VALLEY.toFixed(1)}?-40.:hillAt(p.x,p.y-uWay);}
 float shoreAt(float y){return abs(uCoast.x)+14.*sin(y*.0043)+8.*sin(y*.0117+1.);}
+float footAt(float y){float bend=y+19.*sin(y*.037)+26.*sin(y*.0163+1.);
+ return 40.+8.*sin(y*.0061+2.)+4.*sin(y*.0167)-(7.+5.*sin(y*.0113+2.))*abs(sin(bend*.033))-1.6*abs(sin(bend*.083+1.3))*(1.+sin(y*.023));}
 /* Height at some distance inland from the waterline */
 float coastAt(float d,float y){if(d<0.)return max(d*.05-max(-d-25.,0.)*.16,-40.);
- float beach=27.+8.*sin(y*.0061+2.),sand=min(d/beach,1.)*2.4,bend=y+19.*sin(y*.037)+7.*sin(y*.091+1.);
- float back=d-beach+3.2*sin(bend*.061)+1.5*sin(bend*.149+2.)*(1.+sin(y*.023))+.7*sin(bend*.47)*sin(y*.083);
- float top=5.+uCoast.y*clamp(27.+20.*sin(y*.0037+.7)+8.*sin(y*.0102),0.,50.),roll=(3.+3.*sin(y*.013)*sin(d*.021)+d*.012)*smoothstep(20.,90.,back);
- return sand+smoothstep(0.,9.+12.*(1.-uCoast.y),back)*top+roll;}
+ float foot=footAt(y),back=d-foot,sand=min(d/foot,1.)*2.4,C=uCoast.y;
+ float roll=(3.+3.*sin(y*.013)*sin(d*.021)+d*.012)*smoothstep(20.,90.,back);if(back<-12.)return sand;
+ float valley=1.-smoothstep(.04,.42,abs(sin(y*.0052+.6+.3*sin(y*.0031))));
+ float top=5.+C*clamp(33.+11.*sin(y*.0037+.7)+7.*sin(y*.0112),0.,50.)*(1.-.88*valley*(1.-smoothstep(15.,80.,back)));if(back>45.)return sand+top+roll;
+ float wide=8.+13.*(1.-C)+C*(20.*smoothstep(.1,.9,sin(y*.0137+2.*sin(y*.0041)))+9.*valley);
+ float u=y+11.*sin(y*.053+1.)+4.*sin(y*.171+d*.25),rise=clamp((back+C*((1.2+sin(y*.0271))*sin(u*.117+d*.5)+(.8+.7*sin(y*.0391+2.))*sin(u*.271-d*.8)))/wide,0.,1.);
+ float stair=clamp(rise+(.5+.5*sin(y*.0093))*sin(rise*18.85+1.5*sin(y*.017))*.2*rise*(1.-rise),0.,1.);
+ return sand+stair*(1.5-.5*stair*stair)*top+C*6.*max(sin(y*.041+1.3*sin(y*.017)),0.)*smoothstep(-8.,1.,back)*(1.-stair)+roll;}
 float coast(vec2 p){if(uCoast.x==0.)return -40.;float y=p.y-uWay;return coastAt(p.x*sign(uCoast.x)-shoreAt(y),y);}
 `;
 
@@ -56,9 +65,9 @@ vec3 ambient(float up){return mix(uLow*.35,uTop,.55)*mix(.35,1.,up)+uFlash*vec3(
 
 export const WORLD_VS = `varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 
-/* The strip of land along a coast. Its grid is laid out from the waterline, so that beach and cliff edge stay sharp */
+/* The strip of land along a coast. Its grid follows the waterline and the foot of the cliffs, so that both stay sharp */
 export const COAST_VS = `varying vec3 vW;${COAST}
-void main(){float z=position.z+mod(uWay,18.),y=z-uWay;vW=vec3((position.x+shoreAt(y))*sign(uCoast.x),${SEA.toFixed(1)}+coastAt(position.x,y),z);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`;
+void main(){float z=position.z+mod(uWay,18.),y=z-uWay,foot=footAt(y),d=position.x<${FOOT}.?position.x*max(foot/${FOOT}.,step(position.x,0.)):position.x+foot-${FOOT}.;vW=vec3((d+shoreAt(y))*sign(uCoast.x),${SEA.toFixed(1)}+coastAt(d,y),z);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`;
 
 /* Rolling hills on both sides of the valley. They sink into the plain where haze hides them, before the grid ends */
 export const HILLS_VS = `varying vec3 vW;${COAST}
@@ -191,6 +200,9 @@ void main(){
 #endif
  float r0=nz(s*.11),rx=nz(s*.11+vec2(.006,0.)),rz=nz(s*.11+vec2(0.,.006));
  N=normalize(N+vec3(r0-rx,0.,r0-rz)*(EUROPE?1.5:3.4)*(1.-tree)*mix(1.,(DESERT||SNOW)?.45:EUROPE?.3:.8,smoothstep(.2,.0,slope)));
+ /* Broken stone on steep walls: bumps along the wall and up it, which the noise over the ground cannot give */
+ if(EUROPE&&uDry<.5&&slope>.25){vec2 u=vec2(vW.z-uDist,h);float b0=texture2D(uNoise,u*vec2(.03,.045)).g+.22*texture2D(uNoise,u*vec2(.1,.13)).b,ba=texture2D(uNoise,(u+vec2(.5,0.))*vec2(.03,.045)).g+.22*texture2D(uNoise,(u+vec2(.5,0.))*vec2(.1,.13)).b,bh=texture2D(uNoise,(u+vec2(0.,.5))*vec2(.03,.045)).g+.22*texture2D(uNoise,(u+vec2(0.,.5))*vec2(.1,.13)).b;
+  N=normalize(N+vec3(0.,b0-bh,b0-ba)*2.6*smoothstep(.25,.5,slope)*smoothstep(700.,250.,dist));}
  vec3 rock=mix(vec3(.16,.13,.115),vec3(.36,.3,.25),smoothstep(.3,.7,rockN));rock=mix(rock,vec3(.075,.068,.07),uAsh*.75);
  float strata=smoothstep(.35,.65,texture2D(uNoise,vec2(h*.06,s.x*.004)).b);
  float wet=smoothstep(.9,.15,h+(n2-.5)*.5);
@@ -199,8 +211,16 @@ void main(){
  if(EUROPE){
   /* Chalk with lines of flint along the coast, and soil inland */
   float flint=smoothstep(.55,.8,fract(h*.19+n1*.6))*smoothstep(.3,.6,n3),stain=texture2D(uNoise,vec2(dot(vW.xz-vec2(0.,uDist),vec2(.021)),h*.006)).g;
+  float along=vW.z-uDist;
   rock=uDry>0.?mix(vec3(.2,.16,.1),vec3(.34,.29,.2),rockN):mix(vec3(.56,.54,.48),vec3(.82,.8,.73),smoothstep(.25,.7,rockN*.6+strata*.4))*(1.-.38*flint)*(.72+.5*smoothstep(.3,.65,stain));
-  rock=mix(rock,vec3(.3,.32,.2),(1.-uDry)*smoothstep(5.,1.5,h)*.6);
+  if(uDry<.5){
+   /* Broad stretches differ: fresh white falls, weathered grey, and ochre where clay washed down from the top */
+   grass*=1.-step(.5,uCoast.y)*smoothstep(10.,7.,h+(n3-.5)*3.)*smoothstep(.36,.46,n1);
+   vec2 wall=vec2(along,h);float broad=texture2D(uNoise,wall*vec2(.0045,.004)+.13).r,streak=texture2D(uNoise,wall*vec2(.05,.0045)+.6).g,crack=texture2D(uNoise,wall*vec2(.022,.03)+n3*.02).b;
+   rock*=mix(vec3(.62,.64,.62),vec3(1.12),smoothstep(.36,.6,broad+(n2-.5)*.3));
+   rock=mix(rock,vec3(.5,.36,.19)*(.7+.6*n3),smoothstep(.5,.68,streak)*smoothstep(.35,.62,texture2D(uNoise,wall*vec2(.007,.011)+.4).g)*.75);
+   rock*=1.-.5*smoothstep(.035,.0,abs(crack-.5))*smoothstep(.45,.6,n2);
+   rock=mix(rock,vec3(.13,.15,.09),smoothstep(6.,2.5,h+(n2-.5)*5.)*smoothstep(.35,.55,slope)*.7);}
   float hedge=99.;vec3 field=farmland(w,near,n1*.5+n3*.5,hedge),turf=mix(vec3(.13,.2,.055),vec3(.25,.3,.1),n1*.6+n3*.4);
   float inland=uHills>0.?1.:uDry>0.?smoothstep(5.,2.,h):smoothstep(48.,58.,vW.x*sign(uCoast.x)-shoreAt(vW.z-uWay))*smoothstep(.16,.09,slope);
   c=mix(rock,mix(turf,field,inland),grass);

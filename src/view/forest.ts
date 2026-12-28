@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import type { Land } from '../game/missions';
 import { SEA } from '../game/state';
 import type { Archipelago } from '../land/archipelago';
+import { cliffFoot, waterline } from '../land/coast';
 import { roadAt, ROW, VILLAGE } from '../land/settlement';
 import {
   blockAt,
@@ -90,10 +91,10 @@ function bush() {
   kit.add(clump(0.7, 0.6), leaf, at(1.1, 0.4, 0.3));
   return kit.done();
 }
-/** Boulders of red stone, half in the sand. */
-function rocks() {
+/** Boulders, half in the sand. */
+function rocks(dark: string, light: string) {
   const kit = new Kit(),
-    stone = shaded('#8a452c', '#d59a6c', 2.6);
+    stone = shaded(dark, light, 2.6);
   const boulder = (size: number, x: number, z: number) => {
     const shape = new THREE.IcosahedronGeometry(size, 3),
       { position } = shape.attributes;
@@ -148,7 +149,8 @@ export class Forest {
   private readonly trees: THREE.InstancedMesh;
   /** What stands in every third place: rocks in the desert, poplars along the road in the fields. */
   private readonly others: Partial<Record<Land, THREE.BufferGeometry>> = {
-    desert: rocks(),
+    desert: rocks('#8a452c', '#d59a6c'),
+    coast: rocks('#6e6b60', '#c9c4b4'),
     fields: poplar(),
   };
   private readonly rocks: THREE.InstancedMesh;
@@ -179,7 +181,9 @@ export class Forest {
     const shape = land && this.shapes[land];
     this.trees.visible = !!shape;
     const other = land && this.others[land];
-    this.rocks.visible = !!other;
+    /* On a coast they have fallen from the cliffs */
+    const { coast } = this.islands;
+    this.rocks.visible = !!other && (!coast || coast.cliffs > 0.5);
     if (other) this.rocks.geometry = other;
     this.land = land;
     this.wet = land === 'jungle';
@@ -263,7 +267,26 @@ export class Forest {
     return null;
   }
 
+  /** On the beach, close to the foot of the cliffs. */
+  private putBoulder(place: { x: number; z: number }, i: number, z: number, distance: number) {
+    const { shore } = this.islands.coast!,
+      y = z - distance,
+      x = Math.sign(shore) * (waterline(shore, y) + cliffFoot(y) + 3 - 13 * Math.random() ** 2);
+    Object.assign(place, { x, z });
+    const size = between(Math.random, 0.3, 0.8) * (i % 5 ? 1 : 1.9);
+    this.rocks.setMatrixAt(
+      i,
+      new THREE.Matrix4()
+        .makeRotationY(between(Math.random, 0, TAU))
+        .scale(new THREE.Vector3(size, size, size))
+        .setPosition(x, SEA + this.islands.groundAt(x, z) - 0.2, z),
+    );
+    this.trees.setMatrixAt(i, new THREE.Matrix4().makeScale(0, 0, 0).setPosition(x, SEA, z));
+  }
+
   private put(place: { x: number; z: number }, i: number, z: number, distance: number) {
+    if (this.land === 'coast' && this.rocks.visible && i % 3 === 0)
+      return this.putBoulder(place, i, z, distance);
     const { islands, land } = this,
       european = land === 'fields' || land === 'coast' || land === 'town';
     const spot = european ? this.spot(i, z - distance) : null,
